@@ -1,0 +1,108 @@
+---
+title: 05 The Long Night
+description: Suba antes que o frio vença, tente de novo quando ele vencer, vá a uma caverna, volte, e guarde a noite inteira em um arquivo.
+manual: narrative-demo
+section: examples
+order: 5
+updatedAt: 2026-12-23
+---
+import Callout from '@components/docs/Callout.astro';
+import FlowGraph from '@components/docs/FlowGraph.astro';
+import MediaSlot from '@components/media/MediaSlot.astro';
+import climb from '@/content/graphs/climb.json';
+import echoes from '@/content/graphs/echoes.json';
+import night from '@/content/graphs/long-night.json';
+
+**Levels:** `L_05_LongNight` e `L_05_Cave`. **Graphs:** `NG_LongNight`, `NG_Climb` e `NG_Echoes`.
+
+"Light the fire, and then climb before the cold wins. If you freeze, you wake up at the fire, and the braziers are dark again." (Acenda a fogueira, e depois suba antes que o frio vença. Se você congelar, acorda na fogueira, e os braseiros estão apagados de novo.) Depois do topo, algo brilha na caverna atrás do acampamento.
+
+<MediaSlot src="/media/narrative-demo/long-night-play.mp4" alt="O frio vence, e o jogador tenta a subida de novo" />
+
+## O que ele ensina
+
+- **Narrative Checkpoint** e **Return To Narrative Checkpoint**.
+- A parte difícil em um **Narrative Subgraph**, com dois finais.
+- Uma história que continua em outro level.
+- Guardar o estado no seu próprio **Save Game**.
+
+## A noite
+
+<FlowGraph {...night} caption="NG_LongNight, a narrativa da montanha." />
+
+<MediaSlot src="/media/narrative-demo/long-night-graph.png" alt="NG_LongNight no editor" windowTitle="NG_LongNight" />
+
+O Checkpoint vem logo depois que a fogueira é acesa. Em **Narrative Facts** ele tem `Camp.Brazier`, e com ela todas as tags abaixo. Quando o jogador congela, os três braseiros voltam a ser como eram naquele momento: apagados. A fogueira continua acesa, porque não está na lista.
+
+**When Level Changes** está em **Continue**, no **Narrative Player Policy** do graph. É por isso que o Beat "A light answers from below" (Uma luz responde lá de baixo) pode esperar por algo que só existe na caverna.
+
+## A subida
+
+<FlowGraph {...climb} caption="NG_Climb. Três braseiros contra 20 segundos de frio." />
+
+<MediaSlot src="/media/narrative-demo/climb-graph.png" alt="NG_Climb no editor" windowTitle="NG_Climb" />
+
+Ela termina como `Summit` ou como `Froze`, e cada Outcome é uma saída do Subgraph. As Tasks esperam por **Conditions**, e não por eventos: um braseiro que já está aceso conta na hora.
+
+O **Wait** tem um **Narrative Player Text**, então o jogador vê "The cold" (O frio) com os segundos que faltam.
+
+## A caverna
+
+<FlowGraph {...echoes} caption="NG_Echoes, a narrativa da caverna." />
+
+<MediaSlot src="/media/narrative-demo/echoes-graph.png" alt="NG_Echoes no editor" windowTitle="NG_Echoes" />
+
+Ela é do level dela. Sair no meio a pausa, e voltar continua do mesmo ponto, sem nada para configurar.
+
+O lampião tem **When Too Early** em **Wait For Narrative**. Quem vai à caverna antes da subida o encontra, e ainda não pode pegar.
+
+<MediaSlot src="/media/narrative-demo/cave-level.png" alt="O level da caverna" />
+
+## Os levels
+
+| Actor | O que faz |
+| --- | --- |
+| Fire Area | **On Overlap**, envia `Camp.Fire`. É o primeiro e o último passo da noite |
+| Camp Fire, Flame One, Two e Three | **While** o Fact dela é verdadeiro: visível, com uma luz |
+| Signal, Slab | **While** `Camp.Summit is True`: o sinal acende, e a laje que fecha a caverna se move |
+| Light From Below | **While** `Camp.Summit is True`, e `Camp.Lantern is True` invertida: visível |
+| Lantern At Home | **While** `Camp.Lantern is True`: visível, com uma luz |
+| Low, Mid e High Area | Na caverna. **On Overlap**, enviam `Echo.Low`, `Echo.Mid` e `Echo.High` |
+| Sleeping Wall | Na caverna. **While** `Cave.Open is True`: se move |
+| The Lantern | Na caverna. **While** `Camp.Lantern is True`: escondido |
+
+**Light From Below** é uma regra com duas Conditions, uma delas com **Invert**. Ela só brilha entre o topo e o lampião.
+
+## Os Blueprints
+
+**`BP_Brazier`** escreve um Fact direto, sem um evento. Ele tem dois campos: **Fact**, e **Only After**, com `Camp.Fire`.
+
+```text no-numbers
+Event ActorBeginOverlap  >  Cast to Pawn  >  Is Player Controlled?
+  >  Get Narrative Fact As Integer (Only After) > 0 ?  >  Set Narrative Fact As Integer (Fact, 1)
+```
+
+<MediaSlot src="/blueprints/brazier.txt" alt="BP_Brazier: Event Graph" />
+
+**`BP_Passage`** abre o level que está no campo **Level** dele, quando um jogador entra. Não faz mais nada: o plugin leva a história junto.
+
+**`BP_Journal`** é o save. São três no acampamento, com uma **Action** diferente em cada um:
+
+| Placa | Action | O que faz |
+| --- | --- | --- |
+| WRITE (Escrever) | `Save` | **Create Save Game Object** (`BP_CampSave`), **Get Narrative State**, **Save Game to Slot** |
+| READ (Ler) | `Load` | **Load Game from Slot**, **Restore Narrative State** |
+| TEAR THE PAGE (Rasgar a página) | `New` | **Reset Narrative State** |
+
+`BP_CampSave` é um Save Game comum com uma variável, do tipo **Narrative State**. É tudo que você precisa adicionar a um save que o seu jogo já tem.
+
+<MediaSlot src="/blueprints/journal.txt" alt="BP_Journal: Event Graph" />
+
+<Callout variant="tip" title="Escreva no meio da subida">
+  Depois pare, jogue de novo e leia. Os braseiros que estavam acesos estão acesos, e o frio tem os segundos que faltavam.
+</Callout>
+
+## Experimente
+
+- Remova `Camp.Brazier` do Checkpoint. Depois de congelar, os braseiros continuam acesos, e cada tentativa fica mais fácil.
+- Ligue **Count While Away** no **Wait** do frio, escreva, e volte mais tarde.

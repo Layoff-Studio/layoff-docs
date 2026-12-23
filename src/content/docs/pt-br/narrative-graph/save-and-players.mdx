@@ -1,0 +1,150 @@
+---
+title: Save, Checkpoints e jogadores
+description: Continue a história depois de fechar o jogo, tente de novo uma parte difícil e escolha o que acontece quando jogadores saem, voltam ou trocam de level.
+manual: narrative-graph
+section: features
+order: 12
+updatedAt: 2026-12-23
+---
+import Accordion from '@components/docs/Accordion';
+import Callout from '@components/docs/Callout.astro';
+import CodeTabs from '@components/docs/CodeTabs';
+import FlowGraph from '@components/docs/FlowGraph.astro';
+import ParamTable from '@components/docs/ParamTable.astro';
+import retry from '@/content/graphs/concept-retry.json';
+
+O plugin sabe tudo que uma narrativa precisa para continuar depois: o que está ativo, o progresso, os Facts, as Decisions e o que cada jogador sabe. **Onde guardar isso é escolha do seu jogo.**
+
+| Situação | O que acontece sem configurar nada |
+| --- | --- |
+| Abrir outro level | A história continua lá. A narrativa do primeiro level espera até alguém voltar a ele |
+| Abrir de novo o mesmo level | Recomeça do zero, como depois de perder |
+| Um jogador cai e volta | Tudo está como estava |
+| Todos saem | Pausa, e continua quando alguém volta |
+| O pawn morre e renasce | Nada muda. A narrativa é do jogador |
+
+Só fechar o jogo precisa de uma escolha.
+
+## Onde guardar
+
+| O seu caso | O que fazer |
+| --- | --- |
+| Ainda não tenho save | Em **Narrative Settings > State > Narrative Storage**, escolha **Save Game**. Só isso |
+| Tenho o meu próprio Save Game | Crie nele uma variável do tipo **Narrative State**, e use os dois nodes abaixo |
+| O meu save já grava os actors sozinho | Adicione o component **Narrative State** a um que ele já grava |
+| Guardo em um servidor | Faça um Blueprint de **Narrative Storage** |
+| O meu sistema só aceita bytes | **Narrative State to Bytes** e **Bytes to Narrative State** |
+
+### No seu Save Game
+
+<CodeTabs
+  client:visible
+  items={[
+    {
+      label: 'Blueprint',
+      language: 'text',
+      code: `Salvar    Get Narrative State  >  Set Narrative (no seu Save Game)  >  Save Game to Slot
+Carregar  Load Game from Slot  >  Restore Narrative State`,
+    },
+    {
+      label: 'C++',
+      language: 'cpp',
+      code: `// Save
+MySaveGame->Narrative = UNarrativeFunctionLibrary::GetNarrativeState(this);
+
+// Load
+UNarrativeFunctionLibrary::RestoreNarrativeState(this, MySaveGame->Narrative);`,
+    },
+  ]}
+/>
+
+- Os dois podem ser chamados a qualquer momento, até dentro de um evento da narrativa.
+- No menu, antes do level, o **Restore Narrative State** espera o level onde aquilo foi salvo. Para continuar no atual, desligue **Wait For Its Level**.
+- Para um jogo novo, chame **Reset Narrative State**.
+
+### O seu próprio Storage
+
+| Evento | Quando vem |
+| --- | --- |
+| Save Narrative State | Há algo novo para guardar. Com **Is Last Chance**, o level está fechando |
+| Load Narrative State | O jogo abriu. Responda com **Finish Loading Narrative State**, na hora ou quando o seu servidor responder. Nenhuma narrativa começa antes disso |
+| Clear Narrative State | Alguém pediu um jogo novo |
+
+**Save When** diz com que frequência: **Every Change**, com no mínimo 5 segundos entre um e outro, **Checkpoints** ou **Only When Asked**.
+
+## Continuar sem repetir
+
+O que já terminou nunca roda de novo: a cutscene não toca duas vezes, e o item não é dado duas vezes. O que estava no meio continua:
+
+| O que estava rodando | O que acontece |
+| --- | --- |
+| Wait | Continua com o tempo que faltava |
+| Wait For Narrative Event, Wait For Narrative Events | Continua contando de onde estava |
+| Wait For Narrative Decision | Os votos e o tempo voltam |
+| Spawn Actor, com **Until Task Ends** | Cria o actor de novo |
+| Play Level Sequence | Conforme o **When Resumed** dela |
+| Uma reação de um actor | Chega como **Already Active**, então a porta já está aberta, sem animação |
+| Um trigger com **Only Once** | Lembra que já funcionou |
+| Uma Task sua | Chama **On Narrative Task Resume**. Sem ele, **On Narrative Task Enter** de novo |
+
+Nas suas Tasks, marque como **Save Game** as variáveis que devem voltar. Se uma Task não faz sentido começando do meio, desligue **Can Resume**: a narrativa volta ao último Checkpoint.
+
+## Checkpoint e tentar de novo
+
+<FlowGraph {...retry} />
+
+**Narrative Checkpoint** guarda este momento, com as variáveis. **Return To Narrative Checkpoint** fecha tudo que está rodando e volta. Os Facts que você escolher no Checkpoint também voltam. Os outros e as Decisions ficam, porque o resto do mundo pode depender deles.
+
+**Contra o relógio:** ponha a parte difícil em um [Subgraph](/docs/narrative-graph/flow-nodes), com um caminho para as Tasks e outro para um **Wait**, cada um com o seu Outcome. O que terminar primeiro encerra o outro.
+
+<Callout variant="warning" title="Only Once e a segunda tentativa">
+  Um trigger com **Only Once** não funciona de novo na segunda tentativa. Para algo que se repete em cada uma, deixe-o
+  desligado.
+</Callout>
+
+## Quando os jogadores vêm e vão
+
+Isso fica no **Narrative Player Policy**: no graph, com nada selecionado, ou para o projeto inteiro nas Narrative Settings.
+
+<ParamTable
+  params={[
+    { name: 'When Player Leaves', type: 'ENarrativeLeaveAction', default: 'Keep Place', description: 'Ou dá o lugar, pausa a narrativa ou a encerra.' },
+    { name: 'Seconds To Keep Place', type: 'float', default: '0', description: 'Quanto tempo o lugar espera. Zero espera a partida toda.' },
+    { name: 'When Everybody Leaves', type: 'ENarrativeEmptyAction', default: 'Pause', description: 'Ou continua, ou encerra.' },
+    { name: 'When Player Returns', type: 'ENarrativeReturnAction', default: 'Continue', description: 'Ou volta ao Checkpoint, começa de novo ou só assiste.' },
+    { name: 'When Player Joins', type: 'ENarrativeParticipation', default: 'Takes Part', description: 'Ou só assiste, espera o próximo Beat ou fica de fora.' },
+    { name: 'When Pawn Is Lost', type: 'ENarrativePawnAction', default: 'Do Nothing', description: 'Ou volta ao Checkpoint, pausa até ter outro pawn, ou encerra.' },
+    { name: 'When Level Changes', type: 'ENarrativeLevelAction', default: 'Automatic', description: 'A narrativa do level espera por ele, e as outras vão junto. Ou continua, espera o level dela, ou encerra.' },
+    { name: 'Keep Players Until The End', type: 'bool', default: 'false', description: 'Quem participou uma vez fica até o fim, mesmo depois de mudar de time.' },
+  ]}
+/>
+
+Nenhuma serve? Faça um Blueprint de **Narrative Player Policy**. Cada situação é um evento que você pode substituir.
+
+**Uma história em vários levels:** escolha o mesmo graph como narrativa de cada level, e ponha **When Level Changes** em **Continue**. Ele segue de um level para o outro, sem começar de novo. [The Long Night](/docs/narrative-demo/long-night) faz isso com uma montanha e uma caverna.
+
+<Accordion
+  client:visible
+  defaultOpenIndex={-1}
+  items={[
+    {
+      title: 'O meu jogo já cuida da reconexão',
+      content:
+        'Desligue Detect Players nas Narrative Settings, e avise o plugin de dentro do seu fluxo, com Report Narrative Player Arrived e Report Narrative Player Left. Sem essas chamadas, as narrativas só não reagem a quem vem e vai. Nada para de funcionar.',
+    },
+    {
+      title: 'O progresso de um só jogador',
+      content:
+        'Uma narrativa com a Audience Who Started It é de um jogador só. Get Narrative State Of Player e Restore Narrative State Of Player, no servidor, guardam essa narrativa com o perfil dele. Ou use o component Narrative State no Player State, com Scope em This Player. Os Facts e as Decisions são do mundo, e não vão junto.',
+    },
+    {
+      title: 'Mudei o graph depois que alguém já salvou',
+      content:
+        'Nodes novos, outra ordem das Tasks e outros textos: continua normalmente. Uma Task nova no Beat atual começa junto com as que faltam. Se o node onde o jogador estava foi apagado, a narrativa volta ao último Checkpoint, ou ao começo, com um aviso no log.',
+    },
+  ]}
+/>
+
+## Avisos que você pode escutar
+
+No Narrative Subsystem: **On Narrative State Changed**, no máximo uma vez por quadro e bom para um autosave, **On Narrative Checkpoint Reached** e **On Narrative State Restored**.

@@ -1,0 +1,64 @@
+---
+title: Variáveis e valores ligados
+description: Guarde valores que são de uma narrativa só, e deixe qualquer campo pegar o valor de uma variável, um Role, um Fact ou o último evento.
+manual: narrative-graph
+section: features
+order: 7
+updatedAt: 2026-12-23
+---
+import Callout from '@components/docs/Callout.astro';
+import MediaSlot from '@components/media/MediaSlot.astro';
+
+Um Fact é do mundo inteiro. Uma **Narrative Variable** é de uma narrativa só: quantas vidas restam, quem foi escolhido, qual é a senha desta vez. Duas narrativas do mesmo graph têm cada uma a sua.
+
+## Criar e usar uma variável
+
+Com nada selecionado no graph, adicione em **Narrative Variables**. Aceita números, texto, actors, structs e os outros tipos que um Blueprint aceita.
+
+| Para | Use |
+| --- | --- |
+| Mudar ou somar | A Task **Set Narrative Variable** |
+| Perguntar sobre ela | A Condition **Narrative Variable** |
+| Ler e escrever em Blueprint | **Get Narrative Variable** e **Set Narrative Variable**, com qualquer tipo. Em uma Task sua, a narrativa vem de **Get Narrative** |
+| Compartilhar com um Subgraph | Uma variável com o mesmo nome e tipo nos dois graphs. Ela entra no começo e volta no fim |
+
+As variáveis são salvas junto com a narrativa, e o **Return To Narrative Checkpoint** também as traz de volta.
+
+## Pegar um valor de outro lugar
+
+Quase todo campo de um node, de uma Task ou de uma Condition tem um botão de elo ao lado, no Details. Clique nele e escolha de onde vem o valor:
+
+<MediaSlot
+  src="/media/narrative-graph/value-source-menu.png"
+  alt="O menu do botão de elo, aberto ao lado de um campo"
+  windowTitle="Details"
+/>
+
+| De onde | Exemplo |
+| --- | --- |
+| Narrative Variable | Esperar tantas velas quanto diz `Candles` |
+| Narrative Role | O alvo é quem faz `Guard.Captain` |
+| Narrative Fact | A espera dura o que o mundo já tem |
+| Who Caused It | Dar o Role a quem acendeu a tocha |
+| Narrative Event Target, Narrative Event Amount | Com quem aconteceu, e quanto contou |
+| Narrative Event Data | Um campo do struct que veio no **Payload** |
+
+- O menu só mostra o que serve naquele campo.
+- O campo mostra de onde vem o valor, em azul, e o título do node mostra entre colchetes: `Wait For Station.Candle ([Candles])`.
+- **Written Here** volta ao valor que estava escrito.
+
+## Quando o valor é lido
+
+Uma Task e um node leem o valor quando começam, e de novo quando continuam depois de carregar. Uma Condition lê a cada pergunta. Se não houver nada lá na hora, vale o que está escrito no campo, e o log avisa.
+
+## Nas suas classes
+
+Funciona nas suas Tasks também, sem código. Em C++, duas metas mudam isso:
+
+- `OnlyWrittenHere`, em um campo, nunca oferece o elo.
+- `NarrativeEventData`, em um struct, faz ele aparecer em **Narrative Event Data**. Os structs criados no editor aparecem sozinhos.
+
+<Callout variant="tip" title="Veja em um exemplo">
+  Em [The Last Station](/docs/narrative-demo/station), o número de golpes que o grupo aguenta é uma variável. Ele
+  depende de quantos jogadores há, e de um segredo que eles podem ter achado.
+</Callout>

@@ -1,0 +1,222 @@
+---
+title: Tasks
+description: As 22 Tasks prontas do Narrative Graph, o que cada campo faz e com qual valor ele começa.
+manual: narrative-graph
+section: features
+order: 4
+updatedAt: 2026-12-23
+---
+import Callout from '@components/docs/Callout.astro';
+import ParamTable from '@components/docs/ParamTable.astro';
+import MediaSlot from '@components/media/MediaSlot.astro';
+
+Uma Task é algo que acontece, ou que precisa acontecer. Ela funciona nas listas de um [Beat](/docs/narrative-graph/beats), dentro de um [Loop](/docs/narrative-graph/flow-nodes) ou solta no graph, onde tem uma saída por resultado.
+
+<MediaSlot
+  src="/media/narrative-graph/task-details.png"
+  alt="O Details de um Wait For Narrative Event"
+  windowTitle="Details"
+/>
+
+| Para esperar | Para agir na história | Para agir no level |
+| --- | --- | --- |
+| Wait | Set Narrative Fact | Spawn Actor |
+| Wait For Narrative Event | Set Narrative Variable | Set Data Layer |
+| Wait For Narrative Events | Record Narrative Decision | Play Sound |
+| Wait For Narrative Decision | Assign Narrative Role | Show View |
+| Wait For Distance | Send Narrative Event | Play Level Sequence, e mais quatro em [Cutscenes](/docs/narrative-graph/cutscenes) |
+| Wait For Narrative Condition | Start Narrative | Log Message |
+
+## Em toda Task
+
+<ParamTable
+  params={[
+    { name: 'Narrative Player Text', type: 'FText', description: 'O que o jogador lê sobre ela. Vazio, a Task não aparece na interface.' },
+    { name: 'Override Narrative Awareness', type: 'bool', default: 'false', description: 'Usa um Awareness próprio, no lugar do da narrativa.' },
+    { name: 'Seen By', type: 'ENarrativeTaskViewer', default: 'Everyone', description: 'Para uma Task com som, câmera ou tela: todos que participam, só quem sabe da narrativa, ou só quem a causou.' },
+  ]}
+/>
+
+Quase todo campo também pode pegar o valor de outro lugar na hora em que roda, com o botão de elo ao lado dele. Veja [Variáveis e valores ligados](/docs/narrative-graph/variables-and-bindings).
+
+## Quantos jogadores
+
+Várias Tasks têm o campo **Who**:
+
+| Who | Conta quando |
+| --- | --- |
+| Anyone | Qualquer jogador fizer, ou todos somados |
+| Majority | Mais da metade fizer |
+| Everybody | Cada um fizer a sua parte |
+
+Só contam os jogadores que estão na partida agora. Se o que faltava sair, os outros já bastam. Com um jogador só, os três são iguais, então o mesmo graph serve para um e para quatro.
+
+## Tasks que esperam
+
+### Wait
+
+<ParamTable
+  params={[
+    { name: 'Duration', type: 'float', default: '1.0 s', description: 'Quanto tempo ela espera. Com um Narrative Player Text, o jogador vê quanto falta.' },
+    { name: 'Count While Away', type: 'bool', default: 'false', description: 'O tempo também passa enquanto o jogo está fechado ou a narrativa está em pausa.' },
+  ]}
+/>
+
+### Wait For Narrative Event
+
+A mais usada. Ela espera algo acontecer, uma ou várias vezes.
+
+<ParamTable
+  params={[
+    { name: 'Narrative Event Tag', type: 'FGameplayTag', required: true, description: 'Também aceita qualquer tag abaixo desta.' },
+    { name: 'Count', type: 'int32', default: '1', description: 'Quantas vezes.' },
+    { name: 'Target Narrative Role', type: 'FGameplayTag', description: 'Conta só o que acontece com quem faz este Role.' },
+    { name: 'Who', type: 'ENarrativeQuorum', default: 'Anyone', description: 'Em qualquer opção que não seja Anyone, cada jogador tem a própria contagem.' },
+    { name: 'Only Narrative Audience', type: 'bool', default: 'true', description: 'Ignora o que é feito por um jogador que não participa desta narrativa.' },
+  ]}
+/>
+
+### Wait For Narrative Events
+
+Uma lista de eventos: um conjunto para completar, ou uma sequência para repetir, como uma senha.
+
+<ParamTable
+  params={[
+    { name: 'Narrative Events', type: 'TArray<FGameplayTag>', required: true, description: 'O mesmo evento pode estar aqui mais de uma vez.' },
+    { name: 'In Order', type: 'bool', default: 'false', description: 'Transforma o conjunto em uma sequência.' },
+    { name: 'When Wrong', type: 'ENarrativeWrongEvent', default: 'Start Over', description: 'Quando um deles chega antes da vez: ignora, começa de novo ou falha.' },
+    { name: 'Seconds Between', type: 'float', default: '0', description: 'O tempo máximo entre um e o próximo. Zero não tem limite.' },
+    { name: 'Only Narrative Audience', type: 'bool', default: 'true', description: 'Ignora quem não participa desta narrativa.' },
+  ]}
+/>
+
+### Wait For Narrative Decision
+
+Os jogadores escolhem pelo que fazem. Cada resposta tem um evento, como puxar uma alavanca, e vira uma saída.
+
+<ParamTable
+  params={[
+    { name: 'Options', type: 'TArray<FNarrativeDecisionOption>', required: true, description: 'Pares de um evento e a resposta que ele escolhe. A tag mãe da resposta é a Decision.' },
+    { name: 'Who', type: 'ENarrativeQuorum', default: 'Anyone', description: 'Quantos jogadores precisam concordar. Cada um tem um voto só, e pode trocar até lá.' },
+    { name: 'Seconds To Decide', type: 'float', default: '0', description: 'Zero espera o tempo que for preciso. Depois dele, vence a resposta mais votada.' },
+    { name: 'Narrative Answer Without Votes', type: 'FGameplayTag', description: 'O que significa não escolher, quando ninguém votou. None falha.' },
+    { name: 'Final', type: 'bool', default: 'false', description: 'Nada pode mudar a resposta depois.' },
+  ]}
+/>
+
+### Wait For Distance
+
+<ParamTable
+  params={[
+    { name: 'Narrative Role', type: 'FGameplayTag', required: true, description: 'De onde a distância é medida.' },
+    { name: 'Other Narrative Role', type: 'FGameplayTag', description: 'Quem precisa estar perto dele. None quer dizer os jogadores da narrativa.' },
+    { name: 'Proximity', type: 'ENarrativeProximity', default: 'Closer', description: 'Mais perto do que a distância, ou mais longe.' },
+    { name: 'Distance', type: 'float', default: '300 cm', description: 'O limite.' },
+    { name: 'Who', type: 'ENarrativeQuorum', default: 'Anyone', description: 'Quantos dos jogadores.' },
+    { name: 'Seconds To Stay', type: 'float', default: '0', description: 'Quanto tempo precisa ficar assim.' },
+  ]}
+/>
+
+### Wait For Narrative Condition
+
+Espera até que todas as Conditions em **Narrative Conditions** sejam verdadeiras. A lista está em [Conditions](/docs/narrative-graph/conditions).
+
+## Agir na história
+
+### Set Narrative Fact
+
+<ParamTable
+  params={[
+    { name: 'Narrative Fact', type: 'FGameplayTag', required: true, description: 'O que o mundo vai lembrar.' },
+    { name: 'Value Type', type: 'ENarrativeFactType', default: 'Bool', description: 'Bool, Integer, Float, Gameplay Tag, Object ou Instanced Struct. O valor acompanha o tipo.' },
+    { name: 'Operation', type: 'ENarrativeFactOperation', default: 'Set', description: 'Set escreve o valor. Add soma ao que já está lá, em um número.' },
+    { name: 'Value', type: 'by type', default: 'true, 1 or 1.0', description: 'O que ele diz.' },
+  ]}
+/>
+
+### Set Narrative Variable
+
+<ParamTable
+  params={[
+    { name: 'Narrative Variable', type: 'FName', required: true, description: 'Uma das variáveis deste graph.' },
+    { name: 'Operation', type: 'ENarrativeFactOperation', default: 'Set', description: 'Add só funciona com números.' },
+    { name: 'Value', type: 'FString', description: 'O editor oferece o que serve para o tipo: True e False, os valores de um enum, tags ou um número.' },
+  ]}
+/>
+
+### Record Narrative Decision
+
+<ParamTable
+  params={[
+    { name: 'Narrative Answer', type: 'FGameplayTag', required: true, description: 'A resposta. A tag mãe dela é a Decision.' },
+    { name: 'Final', type: 'bool', default: 'false', description: 'Nada pode mudá-la depois.' },
+  ]}
+/>
+
+### Assign Narrative Role
+
+<ParamTable
+  params={[
+    { name: 'Narrative Role', type: 'FGameplayTag', required: true, description: 'O Role que alguém vai fazer.' },
+    { name: 'Actor', type: 'AActor*', required: true, description: 'Um actor só é conhecido durante o jogo, então escolha de onde ele vem com o botão de elo.' },
+    { name: 'For Whole Level', type: 'bool', default: 'false', description: 'Em todas as narrativas do level, e não só nesta.' },
+  ]}
+/>
+
+### Send Narrative Event e Start Narrative
+
+**Send Narrative Event** avisa o jogo que algo aconteceu. Com **Target Narrative Role**, só quem faz aquele Role é o alvo. **Start Narrative** começa outro graph e segue em frente sem esperar. Para esperar, use um [Subgraph](/docs/narrative-graph/flow-nodes).
+
+As duas falam em nome de quem fez a narrativa chegar ali. Se ninguém fez, em nome de quem a começou.
+
+## Agir no level
+
+### Spawn Actor
+
+<ParamTable
+  params={[
+    { name: 'Actor Class', type: 'TSubclassOf<AActor>', required: true, description: 'O que é criado.' },
+    { name: 'At Narrative Role', type: 'FGameplayTag', description: 'O Role do actor que marca o lugar. None usa quem fez a narrativa chegar aqui.' },
+    { name: 'Offset', type: 'FVector', default: '0, 0, 0', description: 'A distância até aquele lugar.' },
+    { name: 'Narrative Role', type: 'FGameplayTag', description: 'O Role que o novo actor faz nesta narrativa.' },
+    { name: 'Lifetime', type: 'ENarrativeActorLifetime', default: 'Stays', description: 'Com Until Task Ends, o actor vai embora quando a Task é parada. Use nas Background Narrative Tasks de um Beat.' },
+  ]}
+/>
+
+### Set Data Layer
+
+<ParamTable
+  params={[
+    { name: 'Data Layers', type: 'TArray<UDataLayerAsset*>', required: true, description: 'Partes de um level com World Partition.' },
+    { name: 'State', type: 'EDataLayerRuntimeState', default: 'Activated', description: 'Carrega ou descarrega essas partes.' },
+  ]}
+/>
+
+### Play Sound
+
+<ParamTable
+  params={[
+    { name: 'Sound', type: 'USoundBase*', required: true, description: 'Toca na tela de cada jogador que pode ouvir, conforme o Seen By.' },
+    { name: 'At Narrative Role', type: 'FGameplayTag', description: 'Vem de quem faz este Role. None toca igual em todo lugar, como uma voz ou uma música.' },
+    { name: 'Wait Until End', type: 'bool', default: 'false', description: 'A narrativa só segue depois do som.' },
+    { name: 'Seconds To Fade Out', type: 'float', default: '0.5', description: 'Quando a Task é parada no meio do som.' },
+  ]}
+/>
+
+### Show View
+
+<ParamTable
+  params={[
+    { name: 'Narrative Role', type: 'FGameplayTag', required: true, description: 'Uma câmera colocada no level, ou qualquer actor que tenha uma.' },
+    { name: 'Duration', type: 'float', default: '3.0 s', description: 'Zero mostra até que outra coisa pare a Task.' },
+    { name: 'Seconds To Blend', type: 'float', default: '0.5', description: 'Para ir até lá, e para voltar.' },
+  ]}
+/>
+
+### Log Message
+
+Escreve **Message** no log e, com **Show On Screen**, na tela. Serve para acompanhar a história enquanto você monta.
+
+<Callout variant="tip" title="Falta alguma?">
+  Fazer uma Task pede um Blueprint com dois nodes. Veja [Criar a sua Task](/docs/narrative-graph/custom-tasks).
+</Callout>

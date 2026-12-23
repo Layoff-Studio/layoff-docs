@@ -1,0 +1,91 @@
+---
+title: 07 The Harbor
+description: Levante uma bandeira e veja todos os tipos de Fact em uso, com um Loop sem fio de volta e um node que mostra uma carta.
+manual: narrative-demo
+section: examples
+order: 7
+updatedAt: 2026-12-23
+---
+import FlowGraph from '@components/docs/FlowGraph.astro';
+import ParamTable from '@components/docs/ParamTable.astro';
+import MediaSlot from '@components/media/MediaSlot.astro';
+import graph from '@/content/graphs/harbor.json';
+
+**Level:** `L_07_Harbor`. **Graph:** `NG_Harbor`.
+
+"The light is out, and three crates are still on the dock. Raise a flag, and the ship will know what to do." (A luz apagou, e três caixas ainda estão no cais. Levante uma bandeira, e o navio vai saber o que fazer.) Você dá energia ao farol, leva as caixas a bordo e escolhe entre navegar para a tempestade e ficar.
+
+<MediaSlot src="/media/narrative-demo/harbor-play.mp4" alt="As caixas vão a bordo enquanto a maré sobe" />
+
+## O que ele ensina
+
+- Os seis tipos de Fact, cada um com um actor que reage a ele.
+- Um **Loop** com as Tasks dentro dele.
+- Um **Branch** por uma Decision.
+- Uma widget sua dentro de um node.
+
+## O graph
+
+<FlowGraph {...graph} caption="NG_Harbor, inteiro." />
+
+<MediaSlot src="/media/narrative-demo/harbor-graph.png" alt="NG_Harbor no editor, com a carta desenhada no primeiro node" windowTitle="NG_Harbor" />
+
+**O Loop** repete três vezes: esperar uma caixa, somar 1 em `Harbor.Crates`, somar 0.25 em `Harbor.Tide`. Quando a última volta termina, a história continua sozinha.
+
+**A bandeira** é um Beat com uma Condition, `Harbor.Crates >= 3`, e um **Wait For Narrative Decision**. As duas respostas vão para o mesmo lugar, porque primeiro se escreve quem escolheu: `Harbor.Captain` está ligado a **Who Caused It**.
+
+**O Branch** pergunta pela Decision e escreve a ordem do navio como uma tag.
+
+## Um Fact de cada tipo
+
+As placas do level mostram a pergunta exata que cada actor faz:
+
+| Fact | Tipo | Quem escreve | Quem pergunta, e o que faz |
+| --- | --- | --- | --- |
+| `Harbor.Power` | Bool | O primeiro Beat | Tower Light e Lever: `is True` |
+| `Harbor.Crates` | Integer | O Loop, com **Add** | Os três Cargos: `>= 1`, `2`, `3` |
+| `Harbor.Tide` | Float | O Loop, com **Add** | Water: `>= 0.5`, **Move** 110 para cima em 4 segundos |
+| `Harbor.Orders` | Gameplay Tag | Depois do Branch | Flag: `is Orders.Sail` ou `is Orders.Stay`, com dois materiais |
+| `Harbor.Captain` | Object | Who Caused It | Wheel: `is not None`, uma luz |
+| `Harbor.Weather` | Instanced Struct | O primeiro Beat, e de novo ao navegar | Storm: o campo `FogDensity > 0.5` |
+
+`Harbor.Weather` usa `ExponentialHeightFogData`, um struct da engine. A Condition olha um campo só dele, e os outros não importam.
+
+## O level
+
+| Actor | O que o Narrative Component dele tem |
+| --- | --- |
+| Lever Zone | **On Overlap**, envia `Harbor.Lever` |
+| Três Crates | **On Overlap**, envia `Harbor.Crate`, com **Only Once** e **Wait For Narrative**. **When** ele chega para ela: escondida |
+| Order Zone Sail e Stay | **On Overlap**, envia `Vote.Sail` ou `Vote.Stay` |
+| Flag | Duas regras no mesmo actor, uma para cada ordem |
+
+## A carta
+
+`BPT_ReadLetter` é uma Task que mostra o texto dela dentro do node. No graph, o primeiro node parece uma carta.
+
+<ParamTable
+  params={[
+    { name: 'Sender', type: 'String', description: 'Vai no título do node: Letter from {Sender}.' },
+    { name: 'Letter', type: 'String', description: 'O texto.' },
+    { name: 'Narrative Icon', type: 'Name', default: 'Icons.Comment', description: 'Com uma cor violeta, nos Class Defaults.' },
+    { name: 'Narrative Node Widget', type: 'Class', default: 'WBP_LetterNode', description: 'O que é desenhado embaixo da linha do node.' },
+  ]}
+/>
+
+`WBP_LetterNode` é uma widget comum com a interface **Narrative Node Widget**:
+
+```text no-numbers
+On Narrative Node Changed (Narrative Object)  >  Cast to BPT_ReadLetter  >  Set Text (Sender, Letter)
+```
+
+O evento chega de novo a cada campo que muda, então a carta acompanha o que você digita no Details.
+
+<MediaSlot src="/blueprints/read-letter.txt" alt="BPT_ReadLetter: Event Graph" />
+<MediaSlot src="/blueprints/letter-node.txt" alt="WBP_LetterNode: Event Graph" />
+
+## Experimente
+
+- Ponha **Count** em 5 no Loop. O Beat da bandeira ainda pede 3 caixas, e o level só tem três: pense no que acontece antes de jogar.
+- Mude a Condition da Storm para outro campo do struct.
+- Limpe o **Narrative Node Widget** no primeiro node, e veja o desenho padrão voltar.

@@ -1,0 +1,56 @@
+---
+title: Os exemplos
+description: Oito levels jogáveis feitos com o Narrative Graph. Escolha um pelo que você quer aprender e veja como cada história foi montada.
+manual: narrative-demo
+section: getting-started
+order: 1
+updatedAt: 2026-12-23
+---
+import Callout from '@components/docs/Callout.astro';
+import FeatureCard from '@components/docs/FeatureCard.astro';
+import MediaSlot from '@components/media/MediaSlot.astro';
+
+Narrative Demo é um projeto da Unreal com pequenas histórias feitas com o [Narrative Graph](/docs/narrative-graph/overview). Cada uma é um level que se joga em poucos minutos e mostra uma parte do plugin.
+
+A dificuldade cresce. Os primeiros têm um graph só e nenhum código. Os últimos juntam várias narrativas, multiplayer, save e cutscenes.
+
+<div class="card-grid">
+  <FeatureCard eyebrow="01" title="The Vault" description="Uma senha em ordem, um sorteio e uma escolha que ninguém desfaz." href="/docs/narrative-demo/vault" />
+  <FeatureCard eyebrow="02" title="The Old Lighthouse" description="Uma Task, uma Condition e um node seus, feitos em Blueprint." href="/docs/narrative-demo/lighthouse" />
+  <FeatureCard eyebrow="03" title="The Gallery" description="Uma visita guiada e um segredo que rodam ao mesmo tempo." href="/docs/narrative-demo/gallery" />
+  <FeatureCard eyebrow="04" title="The Island" description="Multiplayer: algo para todos, algo para um, algo para quem descobre." href="/docs/narrative-demo/island" />
+  <FeatureCard eyebrow="05" title="The Long Night" description="Save, tentar de novo depois de falhar, e uma história em dois levels." href="/docs/narrative-demo/long-night" />
+  <FeatureCard eyebrow="06" title="The Last Station" description="Um cooperativo com votação, vidas, inimigos e três segredos." href="/docs/narrative-demo/station" />
+  <FeatureCard eyebrow="07" title="The Harbor" description="Todos os tipos de Fact, um Loop e um node que mostra uma carta." href="/docs/narrative-demo/harbor" />
+  <FeatureCard eyebrow="08" title="The Observatory" description="Cutscenes que esperam, pausam, podem ser puladas e abrem o caminho." href="/docs/narrative-demo/observatory" />
+</div>
+
+## Procure pelo recurso
+
+| Quero ver | Exemplo |
+| --- | --- |
+| Algo que precisa ser feito em ordem | [The Vault](/docs/narrative-demo/vault), [The Last Station](/docs/narrative-demo/station) |
+| Várias coisas em qualquer ordem | [The Island](/docs/narrative-demo/island) |
+| Um segredo que se revela | [The Gallery](/docs/narrative-demo/gallery), [The Last Station](/docs/narrative-demo/station) |
+| Uma escolha com consequências | [The Vault](/docs/narrative-demo/vault), [The Harbor](/docs/narrative-demo/harbor) |
+| Uma votação | [The Last Station](/docs/narrative-demo/station) |
+| O tempo acabando | [The Island](/docs/narrative-demo/island), [The Long Night](/docs/narrative-demo/long-night) |
+| Falhar e tentar de novo | [The Long Night](/docs/narrative-demo/long-night), [The Last Station](/docs/narrative-demo/station) |
+| Salvar no meu próprio Save Game | [The Long Night](/docs/narrative-demo/long-night) |
+| Minha própria Task, Condition ou node | [The Old Lighthouse](/docs/narrative-demo/lighthouse) |
+| Uma cutscene | [The Observatory](/docs/narrative-demo/observatory) |
+| O que o jogador sabe, na tela | [O log na tela](/docs/narrative-demo/on-screen-log) |
+
+<MediaSlot src="/media/narrative-demo/vault-level.png" alt="O level do The Vault" />
+<MediaSlot src="/media/narrative-demo/observatory-level.png" alt="O level do The Observatory" />
+
+## Como ler estas páginas
+
+Cada página tem as mesmas partes: o que você joga, o graph, como o level se liga a ele, os Blueprints que ele precisa e o que mudar para experimentar. Os graphs são desenhados a partir dos assets do projeto, com os mesmos nomes que você vê no editor. Só aparecem as saídas que estão em uso.
+
+Toda tag dos exemplos começa com `Example.`. Os desenhos mostram as duas últimas partes, como o editor faz: `Vault.Step` é `Example.Vault.Step`.
+
+<Callout variant="note" title="Sem C++ nos exemplos">
+  Tudo aqui é feito com o graph e com Blueprints. O projeto tem só um módulo C++ vazio, para o plugin poder ser compilado.
+  Para fazer o mesmo em C++, veja [Falar com as narrativas](/docs/narrative-graph/blueprint-and-cpp).
+</Callout>

@@ -1,0 +1,108 @@
+---
+title: Solução de problemas
+description: Descubra por que uma história não começa, não conta ou não aparece, pelo sintoma ou pela mensagem no log.
+manual: narrative-graph
+section: help
+order: 2
+updatedAt: 2026-12-23
+---
+import Accordion from '@components/docs/Accordion';
+
+Filtre o **Output Log** por `LogNarrative`. Ele conta cada passo de cada narrativa, e avisa sobre o que nunca vai funcionar.
+
+## Pelo sintoma
+
+<Accordion
+  client:visible
+  items={[
+    {
+      title: 'A narrativa não começa',
+      content:
+        'Confira o drop-down ao lado do Play: o level precisa de uma narrativa escolhida ali, ou de algo que chame Start Narrative. Depois abra o graph e olhe o Compiler Results. Com erro, ela não começa.',
+    },
+    {
+      title: 'Toquei no trigger e nada aconteceu',
+      content:
+        'Se o log mostra o trigger e o evento, nenhum Beat ativo espera essa tag. Se o log não mostra nada, o trigger não funcionou: confira a colisão do actor, o Only Players e o Only Once.',
+    },
+    {
+      title: 'A contagem nunca fecha',
+      content:
+        'Provavelmente alguém pegou um item antes de a narrativa pedir, e ele não pode ser pego de novo. No trigger do item, mude When Too Early para Wait For Narrative ou Count Later.',
+    },
+    {
+      title: 'Um actor não reage',
+      content:
+        'No Play, olhe o Is Active na regra do component. Se estiver desligado, a Condition não é verdadeira: compare a tag dela com a que o graph escreve. Em multiplayer, um actor criado durante o jogo precisa ter Replicates ligado.',
+    },
+    {
+      title: 'Nada aparece na interface',
+      content:
+        'Sem um Narrative Title, um Narrative Beat Title ou um Narrative Player Text, não há o que mostrar. Uma narrativa que está Unaware também não aparece. Leia do Narrative Player Subsystem, e não do Narrative Subsystem.',
+    },
+    {
+      title: 'A história recomeçou depois que abri o level de novo',
+      content:
+        'É o padrão: abrir o level que já está aberto é um recomeço. Para continuar, desligue Start Over When Level Reopens nas Narrative Settings.',
+    },
+    {
+      title: 'A história não começa de novo, e eu queria que começasse',
+      content:
+        'Uma narrativa que já terminou naquele level não roda de novo quando você volta a ele. Para um jogo novo, chame Reset Narrative State.',
+    },
+    {
+      title: 'O actor da minha cutscene mudou de tamanho',
+      content:
+        'A track de Transform do Sequencer também escreve a escala. Desligue Scale em Transform Channels, na track.',
+    },
+    {
+      title: 'A minha Task em C++ não compila',
+      content:
+        'Adicione NarrativeGraph ao Build.cs do seu módulo. Triggers e reações também precisam de NarrativeGameplay.',
+    },
+  ]}
+/>
+
+## Pela mensagem
+
+### Eventos e triggers
+
+| No log | O que significa |
+| --- | --- |
+| `... has no Narrative Event and no Narrative To Start` | O trigger funcionou, e não tem o que enviar |
+| `... happened too early, and does not count yet` | O trigger está esperando a narrativa, ou uma das Conditions dele |
+| `... sent ... only once, and too early` | O evento se perdeu, e aquela narrativa nunca vai contá-lo. Mude o **When Too Early** |
+
+### Multiplayer
+
+| No log | O que fazer |
+| --- | --- |
+| `Nobody was told, because no player caused this` | Um Reveal só para quem causou, e o evento veio sem Instigator |
+| `This client was asked about X, which only the server knows` | Adicione a tag em **Shared Narrative Tags** |
+| `A client can not send X` | Adicione a tag em **Client Narrative Events** |
+| `... does not replicate, so only the server sees its reactions` | Ligue **Replicates** no Blueprint do actor |
+| `... is not the same on this machine and on the server` | As duas máquinas têm versões diferentes do graph |
+
+### Estado
+
+| No log | O que significa |
+| --- | --- |
+| `... already ended in this level, so it does not start again` | É o esperado ao voltar a um level |
+| `There is no Storage to save in` | **Save Narrative State** precisa de um Storage escolhido nas configurações |
+| `The narratives wait for X to call Finish Loading Narrative State` | O seu Storage ainda não respondeu |
+| `... goes back to its last Checkpoint` | O que estava rodando não pode continuar do meio, ou saiu do graph |
+| `The save X exists and does not have narratives that can be read` | O arquivo está danificado, ou outra parte do jogo usa o mesmo nome |
+
+### Cutscenes
+
+| No log | O que fazer |
+| --- | --- |
+| `Play Level Sequence has no sequence to play` | Escolha a sequência. A Task sai por **Failed** |
+| `Nobody plays ... now` | Nenhum actor do level faz esse Role neste momento |
+| `... has nobody called ... to be replaced` | Esse nome não existe mais na sequência |
+| `... has no mark called ...` | O Marked Frame foi renomeado ou apagado |
+| `Only the server can skip ...` | Adicione o evento em **Client Narrative Events** |
+
+## Em um cliente
+
+O comando de console `Narrative.Known`, em uma janela de Play, escreve no log o que cada jogador daquela janela sabe. É o jeito mais rápido de separar um problema da história de um problema da sua interface.

@@ -1,0 +1,94 @@
+---
+title: 04 The Island
+description: Um ritual para todos, uma prova para um jogador e um caminho que só aparece para quem o encontra. Multiplayer sem código de rede.
+manual: narrative-demo
+section: examples
+order: 4
+updatedAt: 2026-12-23
+---
+import Callout from '@components/docs/Callout.astro';
+import FlowGraph from '@components/docs/FlowGraph.astro';
+import MediaSlot from '@components/media/MediaSlot.astro';
+import ritual from '@/content/graphs/island-ritual.json';
+import trial from '@/content/graphs/island-trial.json';
+import whisper from '@/content/graphs/island-whisper.json';
+
+**Level:** `L_04_Island`. **Graphs:** `NG_IslandRitual`, `NG_IslandTrial` e `NG_IslandWhisper`.
+
+"Play with 2 to 4 players, as a Listen Server or as Clients." (Jogue com 2 a 4 jogadores, como Listen Server ou como Clients.) No menu ao lado do **Play**, escolha o **Number of Players** e o **Net Mode**.
+
+<MediaSlot src="/media/narrative-demo/island-play.mp4" alt="Duas janelas. Só um dos jogadores vê o caminho escondido" />
+
+## O que ele ensina
+
+- Três jeitos de participar: todos, só quem começou e quem descobre.
+- Reações que cada jogador vê do seu jeito.
+- Um evento que um cliente pede, e o servidor aceita.
+
+## Para todos: o ritual
+
+<FlowGraph {...ritual} caption="NG_IslandRitual, a narrativa do level." />
+
+<MediaSlot src="/media/narrative-demo/island-ritual-graph.png" alt="NG_IslandRitual no editor" windowTitle="NG_IslandRitual" />
+
+Quatro esperas em paralelo, uma para cada fogueira, em qualquer ordem. Cada uma escreve o seu próprio Fact, e o **Join** abre o portal quando as quatro terminam. Os jogadores podem se dividir, e todos veem o mesmo.
+
+A tag do evento e a tag do Fact são a mesma aqui. Funciona, porque um evento e um Fact são coisas diferentes com o mesmo nome.
+
+## Para um: a prova
+
+<FlowGraph {...trial} caption="NG_IslandTrial, com a Audience Who Started It." />
+
+<MediaSlot src="/media/narrative-demo/island-trial-graph.png" alt="NG_IslandTrial no editor" windowTitle="NG_IslandTrial" />
+
+"A trial of your own: who steps here starts it." (Uma prova só sua: quem pisa aqui começa.) A caixa **Trial Start** tem o graph em **Narrative To Start**, então cada jogador que pisa ali ganha uma narrativa só dele. Só ele a vê, e só os anéis dele contam.
+
+É também o padrão de uma corrida contra o relógio: um caminho com o objetivo, outro com um **Wait** de 30 segundos, e um Outcome em cada um. O primeiro a chegar encerra o outro.
+
+## Para quem descobre: o sussurro
+
+<FlowGraph {...whisper} caption="NG_IslandWhisper começa em Unaware, e não tem Outcome: continua pela partida inteira." />
+
+<MediaSlot src="/media/narrative-demo/island-whisper-graph.png" alt="NG_IslandWhisper no editor" windowTitle="NG_IslandWhisper" />
+
+Tocar a pedra revela a narrativa com **Only Who Caused It**. O fio volta para a espera, então o próximo jogador que tocar também descobre.
+
+O caminho tem sete degraus, com **Seen By** em **Each Player** e a Condition **Is Narrative Active** com `Island.Path`. Essa é a tag do Beat, então um jogador só vê os degraus enquanto **ele** souber do caminho.
+
+<Callout variant="warning" title="Each Player muda só a aparência">
+  Os degraus existem para todos, com a colisão deles. Quem não os vê ainda pode andar em cima, sem querer ou por fé.
+</Callout>
+
+## O level
+
+| Actor | O que o Narrative Component dele tem |
+| --- | --- |
+| North, East, South e West Area | **On Overlap**, envia o evento da sua fogueira |
+| As quatro Flames | **While** o Fact da fogueira é verdadeiro: visível, com uma luz |
+| Portal Light | **While** `Island.Portal is True`: visível, com uma luz |
+| Trial Start | **On Overlap**, começa `NG_IslandTrial` |
+| Ring 1, 2 e 3 | **On Overlap**, envia `Trial.Ring` |
+| Whisper Area | **On Start**, começa `NG_IslandWhisper`. **On Overlap**, envia `Island.Whisper` |
+| Hidden Step 1 a 7 | **While** `Island.Path` está ativa, para **Each Player**: visível |
+| Islet Area | **On Overlap**, envia `Island.Islet` |
+
+## O sino: um cliente que pede
+
+Tudo acima acontece no servidor, onde os overlaps são percebidos. `BP_IslandBell` mostra o outro lado. "A client rings it, and the server agrees." (Um cliente toca, e o servidor concorda.)
+
+```text no-numbers
+Event ActorBeginOverlap  >  Cast to Pawn  >  Is Locally Controlled?  >  Send Narrative Event (Island.Bell, o pawn, o sino)
+
+Ring (custom event)  >  Set Visibility (Flash, ligado)  >  Delay (0.8)  >  Set Visibility (Flash, desligado)
+```
+
+<MediaSlot src="/blueprints/island-bell.txt" alt="BP_IslandBell: Event Graph" />
+
+- O evento sai da máquina de quem tocou o sino. O servidor aceita porque `Example.Island.Bell` está em **Client Narrative Events**, nas configurações do projeto.
+- O sino tem uma reação **When** `Island.Bell` chega: **Call Event**, com `Ring`. O servidor decide, e o sino pisca em todas as telas.
+
+## Experimente
+
+- Remova `Example.Island.Bell` de **Client Narrative Events** e toque o sino por um cliente. O log diz quem recusou.
+- Entre com um terceiro jogador depois que o portal abriu. Ele já o vê aberto, e nada é anunciado como novo.
+- Rode `Narrative.Known` no console de cada janela, e compare.

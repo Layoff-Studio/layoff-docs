@@ -1,0 +1,106 @@
+---
+title: Configurações
+description: Todas as opções do Narrative Graph com o valor padrão de cada uma, para o projeto, para o editor e para cada pessoa.
+manual: narrative-graph
+section: reference
+order: 1
+updatedAt: 2026-12-23
+---
+import ParamTable from '@components/docs/ParamTable.astro';
+
+São dois lugares. O que é do projeto fica em **Project Settings > Plugins > Narrative Settings**. O que é de cada pessoa fica em **Editor Preferences > Plugins > Narrative Graph**, e não muda nenhum asset.
+
+## Projeto: o jogo
+
+Fica salvo em `Config/DefaultGame.ini`, em `[/Script/NarrativeCore.NarrativeSettings]`.
+
+### Execution
+
+<ParamTable
+  params={[
+    { name: 'Max Steps Per Frame', type: 'int32', default: '1000', description: 'Quantas vezes seguidas o fluxo pode passar pelo mesmo node antes de ser parado como um loop sem fim.' },
+  ]}
+/>
+
+### Multiplayer
+
+<ParamTable
+  params={[
+    { name: 'Shared Narrative Tags', type: 'FGameplayTagContainer', description: 'Facts, Decisions, tags ativas e eventos que todo jogador pode saber, com as tags abaixo deles.' },
+    { name: 'Client Narrative Events', type: 'FGameplayTagContainer', description: 'Eventos que um cliente pode pedir para o servidor enviar, com as tags abaixo deles.' },
+    { name: 'Replicate Narratives', type: 'bool', default: 'true', description: 'Desligue quando o projeto já faz isso do jeito dele.' },
+    { name: 'Max Client Narrative Events Per Second', type: 'int32', default: '10', description: 'Mais do que isso do mesmo jogador é recusado.' },
+    { name: 'Narrative Player Rules', type: 'class', default: 'None', description: 'Quem é cada jogador, e o que ele pode pedir.' },
+  ]}
+/>
+
+### State
+
+<ParamTable
+  params={[
+    { name: 'Narrative Storage', type: 'class', default: 'None', description: 'Onde o estado fica guardado depois de fechar o jogo. None só guarda enquanto o jogo roda.' },
+    { name: 'Save When', type: 'ENarrativeSaveMoment', default: 'Every Change', description: 'Every Change, Checkpoints ou Only When Asked.' },
+    { name: 'Seconds Between Saves', type: 'float', default: '5 s', description: 'Muitas mudanças seguidas são guardadas uma vez só nesse tempo.' },
+    { name: 'Continue In Next Level', type: 'bool', default: 'true', description: 'Desligado, cada level começa do zero.' },
+    { name: 'Start Over When Level Reopens', type: 'bool', default: 'true', description: 'Abrir o level que já está aberto é um recomeço. Desligado, continua de onde estava.' },
+  ]}
+/>
+
+### Players
+
+<ParamTable
+  params={[
+    { name: 'Narrative Player Policy', type: 'class', default: 'None', description: 'O que acontece quando um jogador sai, volta, chega depois ou perde o pawn. Um graph pode ter o seu próprio.' },
+    { name: 'Detect Players', type: 'bool', default: 'true', description: 'Percebe sozinho quando os jogadores vêm e vão. Desligue quando o projeto tem a própria reconexão.' },
+  ]}
+/>
+
+## Projeto: o editor
+
+Fica salvo em `Config/DefaultEditor.ini`. Nunca vai para o jogo empacotado.
+
+<ParamTable
+  params={[
+    { name: 'Play Compile Sound', type: 'bool', default: 'false', description: 'Toca um som ao apertar Compile. Ligado, mostra os dois sons.' },
+    { name: 'Success Sound, Error Sound', type: 'USoundBase', default: 'Os sons da Unreal', description: 'O som de cada resultado.' },
+    { name: 'Show World Narrative In Toolbar', type: 'bool', default: 'true', description: 'O drop-down ao lado do botão Play.' },
+    { name: 'Node Shortcuts', type: 'list', default: '12 teclas', description: 'A tecla que coloca cada node. Aceita os seus nodes, Tasks e Conditions. Com uma tecla repetida, vale a última da lista.' },
+    { name: 'Graph Colors', type: 'FLinearColor', default: 'Uma para cada tipo', description: 'Beat, Task, Condition, Story, Flow, e Start And End.' },
+  ]}
+/>
+
+## Cada pessoa: fios
+
+<ParamTable
+  params={[
+    { name: 'Wire Style', type: 'ENarrativeWireStyle', default: 'Rounded', description: 'Rounded, Diagonal em 45 graus, Straight, ou Curve como em um Blueprint.' },
+    { name: 'Wire Corner Radius', type: 'float', default: '10', description: 'O tamanho da curva.' },
+    { name: 'Wire Bend', type: 'ENarrativeWireBend', default: 'Middle', description: 'Onde o fio vira: no meio, perto do começo ou perto do fim.' },
+    { name: 'Wire Stub Length', type: 'float', default: '20', description: 'Quanto o fio anda reto antes de virar.' },
+    { name: 'Wires Avoid Nodes', type: 'bool', default: 'true', description: 'Desvia dos nodes que estão no caminho.' },
+    { name: 'Wires Stay Apart', type: 'bool', default: 'true', description: 'Fios que passariam um por cima do outro andam lado a lado.' },
+    { name: 'Wire Spacing', type: 'float', default: '16', description: 'A distância entre eles.' },
+    { name: 'Wire Thickness', type: 'float', default: '1', description: 'Em relação a um fio de execução.' },
+    { name: 'Wire Color', type: 'ENarrativeWireColor', default: 'Plain', description: 'Ou From Node, a cor do node de onde ele sai.' },
+    { name: 'Wire Crossing', type: 'ENarrativeWireCrossing', default: 'Bridge', description: 'Onde dois fios se cruzam: None, Gap ou Bridge.' },
+    { name: 'Wire Flow', type: 'ENarrativeWireFlow', default: 'During Play', description: 'Pontos que correm no sentido da história. Também Selected Nodes, ou Always.' },
+    { name: 'Fade Other Wires', type: 'bool', default: 'true', description: 'Com algo selecionado, os outros fios recuam.' },
+  ]}
+/>
+
+## Cada pessoa: Format
+
+<ParamTable
+  params={[
+    { name: 'Auto Format', type: 'ENarrativeAutoFormat', default: 'New Nodes', description: 'Never, New Nodes ou Whole Graph. É a opção Automatic no menu do botão Format.' },
+    { name: 'Branch Layout', type: 'ENarrativeBranchLayout', default: 'Straight', description: 'A primeira saída em linha reta, ou o node centralizado no que vem depois dele.' },
+    { name: 'Horizontal Spacing', type: 'int32', default: '80', description: 'Entre um node e o próximo.' },
+    { name: 'Vertical Spacing', type: 'int32', default: '32', description: 'Entre um node e o que está embaixo dele.' },
+    { name: 'Group Spacing', type: 'int32', default: '128', description: 'Entre grupos que não estão ligados.' },
+    { name: 'Align Columns', type: 'bool', default: 'false', description: 'Nodes à mesma distância do começo ficam alinhados no mesmo lugar.' },
+    { name: 'Remove Reroutes', type: 'bool', default: 'false', description: 'Remove os pontos que desviam um fio.' },
+    { name: 'Fit Comments', type: 'bool', default: 'true', description: 'Um comentário acompanha os nodes que estavam dentro dele.' },
+  ]}
+/>
+
+Os **Keybinds** da mesma página são os de **Keyboard Shortcuts > Narrative Graph Editor**. Mudar em um lugar muda no outro.

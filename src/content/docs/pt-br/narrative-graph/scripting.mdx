@@ -1,0 +1,85 @@
+---
+title: Montar graphs por script
+description: Crie, mude e compile Narrative Graphs com Python, um Editor Utility Blueprint ou C++, por exemplo a partir de uma planilha.
+manual: narrative-graph
+section: guides
+order: 4
+updatedAt: 2026-12-23
+---
+import Callout from '@components/docs/Callout.astro';
+import FlowGraph from '@components/docs/FlowGraph.astro';
+import start from '@/content/graphs/concept-start.json';
+
+Tudo que você faz com o mouse em um graph também funciona por script, com a **Narrative Graph Editing Library**. Use para criar histórias a partir de uma planilha, ou para mudar vários graphs de uma vez.
+
+## Em Python
+
+```python title="Criar uma narrativa pequena"
+import unreal
+library = unreal.NarrativeGraphEditingLibrary
+
+graph = unreal.load_asset("/Game/Narrative/NG_Harbor")
+start = library.get_narrative_nodes(graph)[0]
+beat = library.create_narrative_node(graph, unreal.NarrativeBeat, unreal.IntPoint(300, 0))
+library.get_narrative_node_object(beat).set_editor_property("narrative_beat_title", "Find the boat")
+library.add_to_narrative_layer(beat, unreal.NarrativeWaitForEventTask)
+library.connect_narrative_nodes(start, beat)
+messages = library.compile_narrative_graph(graph)
+```
+
+| Função | O que faz |
+| --- | --- |
+| Create Narrative Node, Delete Narrative Node, Get Narrative Nodes | Os nodes. O Start é sempre o primeiro da lista |
+| Get Narrative Node Object | O que tem os campos: o node, ou a Task dentro dele |
+| Add To Narrative Layer, Remove From Narrative Layer | As Tasks e Conditions de um Beat. Sem dizer a lista, vai para a certa |
+| Connect Narrative Nodes, Disconnect Narrative Nodes, Get Narrative Links | Os fios. Sem dizer os pinos, usa os primeiros |
+| Set Narrative Graph Variable, Remove Narrative Graph Variable | As variáveis da narrativa |
+| Set Narrative Value Source, Clear Narrative Value Source | O mesmo que o botão de elo ao lado de um campo |
+| Format Narrative Graph | O mesmo que o botão **Format** |
+| Compile Narrative Graph | Compila, e devolve o que o Compiler Results mostraria. Em Python, um erro devolve `None` |
+| Set World Narrative, Get World Narrative | A narrativa que começa com um level |
+
+**Ctrl+Z** desfaz cada mudança, como no graph. Durante o Play, nada muda.
+
+## Em C++, para o jogo
+
+O `FNarrativeGraphBuilder` monta um graph sem o editor, então também funciona em um jogo empacotado. Este código faz o graph abaixo:
+
+<FlowGraph {...start} />
+
+```cpp title="BuildHarbor.cpp"
+#include "NarrativeGraph.h"
+#include "NarrativeGraphBuilder.h"
+#include "NarrativeWaitTasks.h"
+#include "Nodes/NarrativeBeat.h"
+#include "Nodes/NarrativeOutcomeNode.h"
+#include "Nodes/NarrativeStartNode.h"
+
+void BuildHarbor(UNarrativeGraph& NarrativeGraph)
+{
+	FNarrativeGraphBuilder Builder(NarrativeGraph);
+
+	UNarrativeStartNode* Start = Builder.AddNode<UNarrativeStartNode>();
+	UNarrativeBeat* FindBoat = Builder.AddNode<UNarrativeBeat>();
+	UNarrativeOutcomeNode* End = Builder.AddNode<UNarrativeOutcomeNode>();
+
+	FindBoat->NarrativeBeatTitle = INVTEXT("Find the boat");
+	UNarrativeWaitForEventTask* WaitForBoat = NewObject<UNarrativeWaitForEventTask>(FindBoat);
+	WaitForBoat->NarrativeEventTag = MyGameTags::Harbor_BoatFound;
+	FindBoat->NarrativeTasks.Add(WaitForBoat);
+
+	Builder.Link(Start, FindBoat);
+	Builder.Link(FindBoat, End);
+	Builder.Build();
+}
+```
+
+- `Link` vai da primeira saída para a primeira entrada. Para escolher os pinos: `Builder.Link(Beat, NarrativePins::Failed, Other)`.
+- `Build` devolve falso e explica o motivo no log quando algo está errado. Nesse caso, o graph não pode rodar.
+- O módulo precisa de `"NarrativeTasks"` no `Build.cs`, para as Tasks prontas.
+- Um graph feito em código também abre no editor. Ele é desenhado na primeira vez, sem perder nada.
+
+<Callout variant="warning" title="Saves de um graph feito em código">
+  Os nodes dele são reconhecidos pela ordem de cada tipo. Acrescente os novos no fim, para que os saves antigos ainda
+  encontrem os deles.
+</Callout>

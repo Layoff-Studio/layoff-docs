@@ -1,0 +1,81 @@
+---
+title: Roles e Awareness
+description: Diga quem participa de uma história sem apontar para um actor, e escolha o quanto o jogador sabe dela a cada momento.
+manual: narrative-graph
+section: features
+order: 9
+updatedAt: 2026-12-23
+---
+import Callout from '@components/docs/Callout.astro';
+import FlowGraph from '@components/docs/FlowGraph.astro';
+import ParamTable from '@components/docs/ParamTable.astro';
+import secret from '@/content/graphs/gallery-secret.json';
+
+## Roles: quem participa
+
+Um Role é uma tag que diz **quem** alguém é. O graph fala com `Guard.Captain`, e não sabe qual actor do mapa é ele.
+
+- O [Narrative Component](/docs/narrative-graph/actors) coloca o actor dele no Role, e o tira quando o actor deixa de existir.
+- **Send Narrative Event** e **Wait For Narrative Event** têm um **Target Narrative Role**: avisar o capitão, ou contar só o que acontece com ele.
+- **Wait For Distance**, **Play Sound**, **Show View** e **Spawn Actor** usam um Role como lugar.
+- **Assign Narrative Role** muda isso durante a história: "daqui em diante, o portador é quem pegou o cristal".
+- A Condition **Narrative Role** diz se alguém faz aquele Role, e **Get Narrative Role** devolve o actor.
+
+### Roles que a narrativa encontra sozinha
+
+Em **Narrative Roles**, nas configurações do graph, cada Role pode ter um resolver:
+
+| Resolver | Quem é |
+| --- | --- |
+| Who Started It | Quem começou a narrativa |
+| Player | Um dos jogadores, pelo **Player Index** |
+| Actor In The Level | Um actor pela classe ou pela tag: o primeiro, o mais perto ou um sorteado |
+| New Actor | Um que só passa a existir quando alguém pergunta por ele, e vai embora com a narrativa |
+
+<ParamTable
+  nameLabel="New Actor"
+  params={[
+    { name: 'Actor Class', type: 'TSubclassOf<AActor>', description: 'O que é criado.' },
+    { name: 'At Narrative Role', type: 'FGameplayTag', description: 'O Role do actor que marca o lugar. None usa quem começou a narrativa.' },
+    { name: 'Offset', type: 'FVector', default: '0, 0, 0', description: 'A distância até aquele lugar.' },
+    { name: 'Destroy With Narrative', type: 'bool', default: 'true', description: 'Vai embora quando a narrativa termina.' },
+  ]}
+/>
+
+O primeiro actor encontrado fica com o Role até sumir. Se a resposta muda durante o jogo, desligue **Keep Actor**.
+
+## Awareness: o que o jogador sabe
+
+| Awareness | O jogador | O que a interface pode mostrar |
+| --- | --- | --- |
+| Unaware | Não faz ideia de que algo está progredindo | Nada |
+| Hinted | Sabe que existe algo, e não o que é | Um sinal, sem título e sem Tasks |
+| Aware | Sabe o que está acontecendo | O título, os Beats, as Tasks e o progresso |
+
+O jogo funciona igual nos três. Muda só o que é mostrado. Em multiplayer, o que um jogador não sabe nem é enviado para a máquina dele.
+
+Cada narrativa começa com o das configurações dela. Um Beat ou uma Task podem ter outro, e mostram um olho no canto.
+
+## Revelar no meio do caminho
+
+**Reveal Narrative** muda o Awareness enquanto a história roda. Este é o segredo de [The Gallery](/docs/narrative-demo/gallery): começa escondido, vira uma pista na primeira marca e se abre no fim:
+
+<FlowGraph {...secret} />
+
+<ParamTable
+  nameLabel="Reveal Narrative"
+  params={[
+    { name: 'Narrative Awareness', type: 'ENarrativeAwareness', default: 'Aware', description: 'O quanto o jogador sabe daqui em diante.' },
+    { name: 'Include Past', type: 'bool', default: 'true', description: 'Mostra também o que já aconteceu, como os passos de um segredo.' },
+    { name: 'Only Who Caused It', type: 'bool', default: 'false', description: 'Cada jogador descobre sozinho. Os outros só sabem quando também fizerem.' },
+  ]}
+/>
+
+## Active Narrative Tag: o que está acontecendo agora
+
+Dê uma tag a um Beat, ou à narrativa inteira, e o jogo sabe enquanto ela roda: "enquanto `Story.Storm` estiver ativo, tocar a chuva". É o que **Is Narrative Active** pergunta e o que **Listen To Narrative Beat** escuta.
+
+<Callout variant="tip" title="É o texto que faz algo aparecer">
+  Sem um **Narrative Title**, um **Narrative Beat Title** ou um **Narrative Player Text**, nada aparece na interface,
+  mesmo quando o jogador está Aware. O que é só do designer nunca vaza para a tela.
+</Callout>

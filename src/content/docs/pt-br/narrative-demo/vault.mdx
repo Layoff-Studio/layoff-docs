@@ -1,0 +1,66 @@
+---
+title: 01 The Vault
+description: Acenda três símbolos na ordem certa e leve só um de dois tesouros. A narrativa mais simples, do começo ao fim.
+manual: narrative-demo
+section: examples
+order: 1
+updatedAt: 2026-12-23
+---
+import FlowGraph from '@components/docs/FlowGraph.astro';
+import MediaSlot from '@components/media/MediaSlot.astro';
+import graph from '@/content/graphs/vault.json';
+
+**Level:** `L_01_Vault`. **Graph:** `NG_Vault`.
+
+Você puxa uma alavanca e acende três símbolos na ordem mostrada em cima da porta. O cofre abre. Lá dentro há dois tesouros, e um deles brilha. Você só pode levar um. "The other one will know." (O outro vai saber.)
+
+<MediaSlot src="/media/narrative-demo/vault-play.mp4" alt="Os três símbolos são acesos, e o cofre abre" />
+
+## O que ele ensina
+
+- Uma senha, com **Completion Mode** em **In Order**.
+- **Random**, para algo que muda a cada partida.
+- Uma **Decision** final, e um fim para cada resposta.
+- Começar uma narrativa por um Blueprint, e não com o level.
+
+## O graph
+
+<FlowGraph {...graph} caption="NG_Vault, inteiro." />
+
+<MediaSlot src="/media/narrative-demo/vault-graph.png" alt="NG_Vault no editor" windowTitle="NG_Vault" />
+
+**A senha** é um Beat só. As Tasks dele rodam uma depois da outra: esperar a lua, acender o primeiro passo, esperar a estrela, acender o segundo, esperar o sol, acender o terceiro. Tocar um símbolo fora da vez não faz nada, porque ninguém está esperando por ele ainda. Quando a última termina, **Complete Narrative Tasks** escreve `Vault.Open`.
+
+**O sorteio** escreve 1 ou 2 em `Vault.Glow`. Ele só decide qual tesouro brilha, e não diz ao jogador nada sobre qual é o certo.
+
+**A escolha** é uma **Sequence** com duas esperas, lado a lado. A primeira que acontecer registra uma Decision com **Final** ligado. Dali, um **Switch On Narrative Decision** leva aos finais `Rich` e `Wise`. Um Outcome encerra a narrativa inteira, então a outra espera vai embora com ela.
+
+## O level
+
+| Actor | O que o Narrative Component dele tem |
+| --- | --- |
+| Moon, Star e Sun Area | **On Overlap**, envia `Vault.Symbol.Moon`, `.Star` ou `.Sun` |
+| Step 1, 2 e 3 Light | **While** `Vault.Step >= 1`, `2` ou `3`: **Set Visibility** |
+| Vault Door | **While** `Vault.Open is True`: **Activate Component**, no Movement dela |
+| Gold e Relic Halo | **While** `Vault.Glow == 1` ou `2`: **Set Visibility** e **Activate Component**, na luz |
+| Gold e Relic Area | **On Overlap**, envia `Vault.Take.Gold` ou `.Relic` |
+| The Gold, The Relic | **While** aquela resposta foi a decidida: escondido |
+| Ending Gold, Ending Relic | **While** aquela resposta foi a decidida: visível, com uma luz |
+
+As três luzes pedem **pelo menos** um número, então a primeira continua acesa quando a segunda acende.
+
+## O Blueprint
+
+`BP_VaultLever` é um actor comum, que não sabe nada do component. Ele tem uma variável com o graph a começar:
+
+```text no-numbers
+Event ActorBeginOverlap  >  Cast to Pawn  >  Is Player Controlled?  >  Do Once  >  Start Narrative (Narrative, Instigator)
+```
+
+<MediaSlot src="/blueprints/vault-lever.txt" alt="BP_VaultLever: Event Graph" />
+
+## Experimente
+
+- Mude a ordem dos símbolos: arraste as Tasks dentro do Beat.
+- Ponha 3 no **Weight** de `Gold shines`, no **Random**, e veja ele ganhar três vezes em cada quatro.
+- Desligue **Final** nas duas Decisions. Nada muda aqui, porque a narrativa termina logo depois. Faria diferença se outra pudesse mudar a resposta mais tarde.

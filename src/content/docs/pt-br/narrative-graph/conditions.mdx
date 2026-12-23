@@ -1,0 +1,78 @@
+---
+title: Conditions
+description: As oito Conditions prontas, onde usar cada uma e como elas comparam cada tipo de valor.
+manual: narrative-graph
+section: features
+order: 5
+updatedAt: 2026-12-23
+---
+import Callout from '@components/docs/Callout.astro';
+import ParamTable from '@components/docs/ParamTable.astro';
+
+Uma Condition é uma pergunta de sim ou não. As mesmas funcionam em todo lugar que pergunta algo:
+
+- em **Narrative Conditions** de um [Beat](/docs/narrative-graph/beats), que espera por elas;
+- em um **Branch**, que escolhe o caminho;
+- na Task **Wait For Narrative Condition**;
+- nos triggers e nas reações de um [actor](/docs/narrative-graph/actors), fora de qualquer graph.
+
+| Condition | O que pergunta |
+| --- | --- |
+| Narrative Fact | O que o mundo lembra |
+| Narrative Variable | O que só esta narrativa lembra |
+| Narrative Decision | Se algo foi decidido, ou se a escolhida foi aquela resposta |
+| Is Narrative Active | Se um Beat ou uma narrativa com aquela tag está rodando |
+| Is Narrative Event Expected | Se alguma narrativa está esperando aquele evento agora |
+| Narrative Role | Se alguém faz aquele Role |
+| Narrative Awareness | O quanto o jogador sabe |
+| Distance | Se duas coisas estão perto ou longe |
+
+Todas têm **Invert**, que troca um sim por um não. Uma lista só é verdadeira quando todas as Conditions dela são.
+
+## Narrative Fact
+
+O editor só oferece as comparações que fazem sentido para o tipo. Uma tag nunca é comparada com um número.
+
+| Tipo | Como se pergunta | Exemplo |
+| --- | --- | --- |
+| Bool | is True, is False | `World.Power is True` |
+| Integer, Float | `==` `!=` `>` `>=` `<` `<=` | `Player.Deaths >= 3` |
+| Gameplay Tag | is, is not | `City.Owner is Faction.Keepers` |
+| Object | is, is not | `Case.Suspect is [Who Caused It]` |
+| Instanced Struct | Ele inteiro, ou um campo só | `World.Weather Intensity > 0.5` |
+
+<ParamTable
+  params={[
+    { name: 'Narrative Fact', type: 'FGameplayTag', required: true, description: 'Qual Fact.' },
+    { name: 'Value Type', type: 'ENarrativeFactType', default: 'Bool', description: 'Que tipo de resposta ele dá. A comparação e o valor acompanham o tipo.' },
+    { name: 'Field', type: 'FName', default: 'None', description: 'Em um Instanced Struct, o campo a comparar. None compara todos.' },
+    { name: 'Comparison', type: 'ENarrativeComparison', default: '>=', description: 'Para números. Tags e objetos usam is e is not.' },
+    { name: 'Value', type: 'by type', default: 'true, 1 or 1.0', description: 'Com o que ele é comparado.' },
+  ]}
+/>
+
+Uma tag filha também responde pela mãe: `City.Owner` com `Faction.Keepers.Elite` **é** `Faction.Keepers`.
+
+## As outras
+
+<ParamTable
+  params={[
+    { name: 'Narrative Variable', type: 'FName, comparison, value', default: '==', description: 'Já sabe o tipo da variável: True e False para uma Bool, uma lista para um enum ou uma tag, qualquer número para um número.' },
+    { name: 'Narrative Decision', type: 'FGameplayTag', description: 'Uma resposta confere aquela escolha exata. Uma Decision confere se algo foi decidido.' },
+    { name: 'Is Narrative Active', type: 'FGameplayTag', description: 'A Active Narrative Tag de um Beat ou de uma narrativa. Também aceita qualquer tag abaixo dela.' },
+    { name: 'Is Narrative Event Expected', type: 'FGameplayTag', description: 'Só o servidor sabe disso, então em uma reação ela não funciona com Each Player.' },
+    { name: 'Narrative Role', type: 'FGameplayTag', description: 'Verdadeira quando alguém faz o Role.' },
+    { name: 'Narrative Awareness', type: 'ENarrativeAwareness', default: 'Aware', description: 'Verdadeira quando o jogador sabe pelo menos esse tanto.' },
+    { name: 'Distance', type: 'FNarrativeDistance', default: 'Closer than 300 cm', description: 'Os mesmos campos de Wait For Distance.' },
+  ]}
+/>
+
+<Callout variant="tip" title="Mostrar que chegou a hora">
+  Use **Is Narrative Event Expected** em uma reação para acender um item só enquanto a narrativa espera por ele. O actor
+  não precisa repetir o que o graph já sabe. [The Observatory](/docs/narrative-demo/observatory) acende assim a lâmpada
+  da guardiã.
+</Callout>
+
+## Quando elas são perguntadas
+
+Uma Condition é conferida no instante da mudança de um Fact, de uma Decision ou de um Role. Uma que depende de outra coisa do seu jogo também é conferida cinco vezes por segundo, enquanto **Check Periodically** estiver ligado. Para escrever a sua, veja [Conditions, nodes e outros tipos](/docs/narrative-graph/custom-types).

@@ -1,0 +1,107 @@
+---
+title: 08 The Observatory
+description: Fale com a guardiã, suba em um elevador que para no meio, cruze uma ponte que se monta sozinha e veja o céu. Cutscenes como parte da história.
+manual: narrative-demo
+section: examples
+order: 8
+updatedAt: 2026-12-23
+---
+import Callout from '@components/docs/Callout.astro';
+import FlowGraph from '@components/docs/FlowGraph.astro';
+import ParamTable from '@components/docs/ParamTable.astro';
+import MediaSlot from '@components/media/MediaSlot.astro';
+import graph from '@/content/graphs/observatory.json';
+
+**Level:** `L_08_Observatory`. **Graph:** `NG_Observatory`.
+
+A guardiã das estrelas abre o teto para você. Um elevador leva você para cima, para no meio e espera você tocar uma orbe. Uma ponte se monta sozinha, tábua por tábua, e no terraço o céu começa a se mover.
+
+<MediaSlot src="/media/narrative-demo/observatory-play.mp4" alt="A ponte se monta sozinha, tábua por tábua" />
+
+## O que ele ensina
+
+- Uma cutscene que começa pela história, com actors do level nela.
+- Pular, sem perder o que a cena faz com a história.
+- Uma sequência em que o jogador anda enquanto ela toca.
+- Pausá-la de outro caminho do graph.
+- A mesma sequência em cinco actors.
+
+## O graph
+
+<FlowGraph {...graph} caption="NG_Observatory, inteiro. Cada Sequence separa o que toca do que escuta." />
+
+<MediaSlot src="/media/narrative-demo/observatory-graph.png" alt="NG_Observatory no editor" windowTitle="NG_Observatory" />
+
+### A abertura
+
+`LS_Opening` tem câmeras, então os jogadores ficam parados e assistem.
+
+<ParamTable
+  nameLabel="Play LS_Opening"
+  params={[
+    { name: 'Narrative Roles', type: 'Hero', default: 'Empty', description: 'O pawn de quem está assistindo. Em multiplayer, cada jogador vê a si mesmo.' },
+    { name: 'Narrative Roles', type: 'Keeper', default: 'Observatory.Keeper', description: 'O actor do level que faz este Role.' },
+    { name: 'Narrative Events', type: 'StarsAppear', default: 'Observatory.StarsAppear', description: 'Um Marked Frame. Also When Skipped está ligado.' },
+    { name: 'Skip Narrative Event', type: 'FGameplayTag', default: 'Observatory.Skip', description: 'A tecla F pede por ele.' },
+    { name: 'Seconds Before Skip', type: 'float', default: '1.0', description: 'Antes disso, F não conta.' },
+  ]}
+/>
+
+Na marca `StarsAppear`, outro caminho do graph escreve `Observatory.Stars`, e 80 estrelas acendem. Quem pula antes dela também recebe o evento, então as estrelas estão lá do mesmo jeito.
+
+**Completed** e **Skipped** vão para o mesmo Beat. Se o final fosse diferente para quem pula, seria aqui.
+
+Enquanto o jogador anda até a guardiã, o Beat anterior tem **Load Level Sequence** em **Background Narrative Tasks**. A cena começa sem espera.
+
+### O elevador
+
+`LS_Lift` toca com **Player Control** em **Free**: o jogador anda no elevador enquanto ele sobe. Dois caminhos rodam ao mesmo tempo:
+
+1. Um toca a sequência e espera o fim dela.
+2. O outro espera a marca `Halfway`, pausa a sequência com **Control Level Sequence**, espera a orbe e a continua.
+
+O elevador só sai quando todos estão nele. **Who** está em **Everybody**.
+
+### A ponte e o céu
+
+A ponte não está no graph. Um Beat escreve `Observatory.Bridge` quando começa, e as cinco tábuas reagem.
+
+A última sequência já está colocada no level. **Play Level Sequence Actor** a encontra pelo Role `Observatory.Sky`, e a toca com tudo que foi escolhido nela.
+
+## O level
+
+| Actor | O que o Narrative Component dele tem |
+| --- | --- |
+| Keeper Lamp, Hint Keeper | **While** `Observatory.Talk` **is expected**: visível |
+| Orb | **While** `Observatory.Orb` **is expected**: uma luz e outro material |
+| 80 Stars | **While** `Observatory.Stars is True`: visível |
+| Lift Back Gate, Hall Gate | **While** `Observatory.Moving is True`: visível, para ninguém cair |
+| Cinco Planks | **While** `Observatory.Bridge is True`: **Play Level Sequence**, com `LS_Plank` |
+| Lift, Orb e Terrace Zone | **On Overlap**, com **When Too Early** em **Wait For Narrative** |
+| Sky Sequence | O Role `Observatory.Sky` |
+
+**As dicas se cuidam sozinhas.** A lâmpada da guardiã e a luz da orbe perguntam se a história está esperando aquele evento. Elas acendem e apagam sozinhas, e o graph nunca fala delas.
+
+**As tábuas usam a mesma sequência.** Cada reação tem **At Narrative Actor** ligado, então `LS_Plank` acontece em volta de cada tábua, e um **Play Rate** diferente: 1.6, 1.38, 1.16, 0.94 e 0.72. É por isso que elas chegam uma depois da outra.
+
+## A tecla que pula
+
+`BP_SkipKey` é um actor do level que escuta o teclado:
+
+```text no-numbers
+F (Pressed)  >  Get Player Controller  >  Skip Narrative Sequence
+```
+
+<MediaSlot src="/blueprints/skip-key.txt" alt="BP_SkipKey: Event Graph" />
+
+A função já sabe o que aquele jogador está assistindo. Para um cliente poder pular, `Example.Observatory.Skip` está em **Client Narrative Events**, nas configurações do projeto.
+
+<Callout variant="tip" title="No seu jogo">
+  Coloque isso no seu input, e não em um actor. **Can Skip Narrative Sequence** diz quando mostrar "segure para pular".
+</Callout>
+
+## Experimente
+
+- Desligue **Also When Skipped** na marca, pule a abertura logo depois de um segundo e olhe o céu.
+- Ponha **Player Control** em **Stand Still** no elevador, e sinta a diferença.
+- Dê às cinco tábuas o mesmo **Play Rate**.

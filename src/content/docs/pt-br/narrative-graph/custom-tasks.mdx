@@ -1,0 +1,159 @@
+---
+title: Criar a sua Task
+description: Faça uma Task em Blueprint ou C++, escolha as saídas, o título e o ícone dela, e faça com que ela funcione com save e multiplayer.
+manual: narrative-graph
+section: guides
+order: 2
+updatedAt: 2026-12-23
+---
+import Callout from '@components/docs/Callout.astro';
+import CodeTabs from '@components/docs/CodeTabs';
+import ParamTable from '@components/docs/ParamTable.astro';
+import StepItem from '@components/docs/StepItem.astro';
+import Steps from '@components/docs/Steps.astro';
+import MediaSlot from '@components/media/MediaSlot.astro';
+
+Uma Task sua aparece na Toolbox ao lado das do plugin, e funciona nos mesmos lugares. Não há nada para registrar nem código de editor para escrever.
+
+## Em Blueprint
+
+<Steps>
+  <StepItem title="Crie">
+    Na Toolbox, **New > Narrative Task**. O Content Browser tem a mesma opção em **Narrative**.
+  </StepItem>
+  <StepItem title="Diga o que ela faz">
+    Ligue **On Narrative Task Enter** à sua lógica, e o fim dela a **Finish Narrative Task**.
+  </StepItem>
+  <StepItem title="Transforme valores em campos">
+    Variáveis marcadas como **Instance Editable** viram campos no Details.
+  </StepItem>
+  <StepItem title="Compile">
+    A Task aparece na Toolbox. O nome, a categoria e a descrição dela ficam em **Class Settings**.
+  </StepItem>
+</Steps>
+
+Esta é uma Task inteira, de [The Old Lighthouse](/docs/narrative-demo/lighthouse):
+
+<MediaSlot
+  src="/blueprints/show-subtitle.txt"
+  alt="BPT_ShowSubtitle: Event Graph"
+  caption="Escreve uma linha na tela, e espera até ela sumir."
+/>
+
+```text no-numbers
+On Narrative Task Enter  >  Print String (Message, Seconds)  >  Delay (Seconds)  >  Finish Narrative Task
+```
+
+## Em C++
+
+<CodeTabs
+  client:visible
+  items={[
+    {
+      label: 'Header',
+      language: 'cpp',
+      filename: 'Source/MyGame/GiveItemTask.h',
+      code: `#include "NarrativeTask.h"
+#include "GiveItemTask.generated.h"
+
+UCLASS(meta = (DisplayName = "Give Item", Category = "Inventory", NodeTitle = "Give {Item} x{Count}", NarrativeIcon = "Icons.Tag", NarrativeIconColor = "#A884FF"))
+class UGiveItemTask : public UNarrativeTask
+{
+\tGENERATED_BODY()
+
+public:
+\tUPROPERTY(EditAnywhere, Category = "Item", meta = (RequiredField))
+\tFGameplayTag Item;
+
+\tUPROPERTY(EditAnywhere, Category = "Item")
+\tint32 Count = 1;
+
+protected:
+\tvirtual void OnNarrativeTaskEnter() override;
+};`,
+    },
+    {
+      label: 'Source',
+      language: 'cpp',
+      filename: 'Source/MyGame/GiveItemTask.cpp',
+      code: `#include "GiveItemTask.h"
+
+void UGiveItemTask::OnNarrativeTaskEnter()
+{
+\tSuper::OnNarrativeTaskEnter();
+
+\tconst bool bGiven = GiveItem(GetNarrativeInstigator(), Item, Count);
+\tFinishNarrativeTask(bGiven ? NarrativePins::Completed : NarrativePins::Failed);
+}`,
+    },
+  ]}
+/>
+
+Chame o `Super` nas funções de Enter e Exit, para que um Blueprint feito em cima da sua Task também receba os eventos.
+
+## Como ela vive
+
+| Evento | Quando |
+| --- | --- |
+| On Narrative Task Enter | Ela começou |
+| On Narrative Event | Chegou um evento que ela escuta, depois de **Listen To Narrative Event** |
+| On Narrative Task Resume | Ela continua do meio: depois de carregar, de uma pausa ou de outro level. Sem ele, vem o Enter de novo |
+| On Narrative Task Save | O estado está prestes a ser guardado |
+| On Narrative Task Exit | O último instante dela, com o motivo: Completed, Failed, Aborted ou Paused |
+
+| Função | O que faz |
+| --- | --- |
+| Finish Narrative Task | Termina a Task, com um dos Outcomes dela. Só a primeira chamada vale |
+| Set Narrative Progress | Mostra "2 de 5" |
+| Show Narrative Time Left | Mostra uma contagem de tempo, sem precisar atualizar nada |
+| Get Narrative Instigator | Quem fez a narrativa chegar ali |
+| Get Narrative Role | Quem faz um Role nesta narrativa |
+| Get Narrative | A narrativa em andamento |
+
+Timers, **Delay** e eventos da Task são cancelados sozinhos quando ela termina.
+
+**Wants Narrative Event** diz se um evento serve agora. O que não serve não chega, e um trigger com **Wait For Narrative** não se gasta à toa.
+
+## O que você pode escolher
+
+<MediaSlot
+  src="/media/narrative-graph/new-task-class.png"
+  alt="Os Class Defaults de uma Task feita em Blueprint"
+  windowTitle="Class Defaults"
+/>
+
+<ParamTable
+  params={[
+    { name: 'Narrative Outcomes', type: 'TArray<FName>', default: 'Completed, Failed', description: 'Os jeitos de ela terminar. Cada um é uma saída.' },
+    { name: 'Title Format', type: 'FString', description: 'O título, com os valores atuais, como "Give {Item} x{Count}".' },
+    { name: 'Required Fields', type: 'TArray<FName>', description: 'Variáveis que ninguém pode deixar vazias. O graph não compila sem elas.' },
+    { name: 'Narrative Icon', type: 'FName', description: 'Qualquer ícone da engine. Digite um pedaço do nome para achar. Um de outro plugin leva o nome do estilo dele na frente, como em NarrativeStyle|Distance.' },
+    { name: 'Narrative Icon Color', type: 'FLinearColor', description: 'Desligada, é a cor do tipo.' },
+    { name: 'Narrative Node Widget', type: 'TSoftClassPtr<UObject>', description: 'Uma widget sua no lugar do conteúdo do node.' },
+    { name: 'Can Resume', type: 'bool', default: 'true', description: 'Desligue quando a Task não faz sentido começando do meio. A narrativa então volta ao último Checkpoint.' },
+  ]}
+/>
+
+As mesmas escolhas, em C++, são metas:
+
+| Meta | O que faz |
+| --- | --- |
+| `NodeTitle` | O título. Aceita um campo de um struct: `{NarrativeEvent.Tag}` |
+| `NarrativeIcon`, `NarrativeIconColor` | O ícone, e uma cor como `"#A884FF"` |
+| `RequiredField` | Em um campo, vazio vira erro ao compilar |
+| `OnlyWrittenHere` | Em um campo, nunca oferece o botão de elo |
+| `HideFromToolbox` | Não aparece na Toolbox |
+| `AllowOtherOptions` | Em um `FString` com `GetOptions`, dá para escrever quando a lista está vazia |
+
+## Fazer ela continuar depois de um save
+
+Marque como **Save Game** (`UPROPERTY(SaveGame)`) as variáveis que devem voltar, e preencha todas em **On Narrative Task Save**.
+
+<Callout variant="danger" title="Uma Task que dá algo e depois espera">
+  Se ela dá um item no **On Narrative Task Enter** e só termina depois, carregar dá o item de novo. Use **On Narrative
+  Task Resume**, ou dê o item em uma Task que termina na hora.
+</Callout>
+
+## Mostrar algo a cada jogador
+
+A lógica de uma Task roda no servidor. Para som, câmera ou tela, use **On Narrative Audience Enter**, que roda na máquina de cada jogador. A visão de [The Last Station](/docs/narrative-demo/station) é um node só: **Start Camera Fade**, no **Player** que vem com o evento. Os detalhes estão em [Multiplayer](/docs/narrative-graph/multiplayer).

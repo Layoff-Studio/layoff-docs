@@ -55,7 +55,7 @@ The shades are in **Background Narrative Tasks**: two **Spawn Actor** at the tun
 How many hits the group can take is not written anywhere in this graph. **Count** is linked to the variable `Lives`, and the title shows it in brackets. `Lives` comes from the main story, because both graphs have a variable with that name:
 
 1. `BPT_SetLives` writes 2 for each player.
-2. **Set Narrative Variable** adds the value of the Fact `Station.Song`. A true Fact counts as 1, so who found the secret song gets one more.
+2. **Set Narrative Variable** adds the value of the Fact `Station.Song`. A true Fact counts as 1, so finding the secret song gives the group one more.
 3. The Checkpoint comes after it, so each new try starts with the same lives.
 
 ## The three secrets, and a room
@@ -66,7 +66,7 @@ How many hits the group can take is not written anywhere in this graph. **Count*
 
 <MediaSlot src="/media/narrative-demo/old-song-graph.png" alt="NG_OldSong in the editor" windowTitle="NG_OldSong" />
 
-**Wait For Narrative Events** with **In Order**. A wrong note starts the melody again. It is what gives one more life in the wait.
+**Wait For Narrative Events** with **In Order**. A wrong note starts the melody again. Playing it gives the group one more life in the wait.
 
 ### The Keeper
 

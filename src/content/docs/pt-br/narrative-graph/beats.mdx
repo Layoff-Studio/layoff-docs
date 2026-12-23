@@ -1,0 +1,78 @@
+---
+title: Narrative Beat
+description: Um Beat é um momento da história. Conheça as cinco listas dele, quando ele termina e quais saídas ele tem.
+manual: narrative-graph
+section: features
+order: 2
+updatedAt: 2026-12-23
+---
+import Callout from '@components/docs/Callout.astro';
+import FlowGraph from '@components/docs/FlowGraph.astro';
+import ParamTable from '@components/docs/ParamTable.astro';
+import MediaSlot from '@components/media/MediaSlot.astro';
+import beat from '@/content/graphs/concept-beat.json';
+
+Um Beat é um momento da história. O que acontece nele fica em listas dentro do node, então um momento com vários objetivos continua sendo um node só.
+
+<FlowGraph {...beat} caption="Ele espera a energia, diz uma fala, espera a travessia com um som ao fundo, e escreve um Fact no fim." />
+
+<MediaSlot
+  src="/media/narrative-graph/beat-layers.png"
+  alt="Um Beat com as cinco listas preenchidas"
+  windowTitle="Narrative Beat"
+/>
+
+## As cinco listas
+
+| Lista | Quando roda | O que decide |
+| --- | --- | --- |
+| Narrative Conditions | Antes de tudo | O Beat espera até que todas sejam verdadeiras |
+| Enter Narrative Tasks | Primeiro | O Beat só segue quando todas terminam |
+| Narrative Tasks | Depois | O fim do Beat |
+| Background Narrative Tasks | Do Enter até o fim | Nada. Elas param junto com o Beat |
+| Complete Narrative Tasks | Por último, só se o Beat foi concluído | O Beat sai quando todas terminam |
+
+Listas vazias ficam escondidas e aparecem enquanto você arrasta algo. Elas também estão no menu do clique direito, em **Add To**.
+
+## Quando ele termina
+
+O **Completion Mode** olha só para as **Narrative Tasks**:
+
+| Modo | Conclui quando | Falha quando |
+| --- | --- | --- |
+| All | Todas as Tasks concluírem | Qualquer uma falhar |
+| Any | A primeira concluir | Todas falharem |
+| Count | **Required Count** delas concluírem | Não der mais para alcançar esse número |
+| In Order | Todas, uma depois da outra | Qualquer uma falhar |
+
+## As saídas
+
+O Beat sai por **Completed** ou **Failed**. Duas coisas acrescentam outras:
+
+- **Um resultado próprio** de uma Task. Uma Task com o resultado `Refused` dá ao Beat uma saída com esse nome. O primeiro que acontecer escolhe o caminho.
+- **Stop When Narrative Conditions Fail**. Se as Conditions deixarem de ser verdadeiras com o Beat rodando, ele sai por **Stopped**.
+
+## Campos
+
+<ParamTable
+  params={[
+    { name: 'Narrative Beat Title', type: 'FText', description: 'O que o jogador lê sobre este momento, quando pode saber dele.' },
+    { name: 'Completion Mode', type: 'ENarrativeCompletionMode', default: 'All', description: 'Quando as Narrative Tasks já bastam.' },
+    { name: 'Required Count', type: 'int32', default: '1', description: 'Quantas Tasks, no modo Count.' },
+    { name: 'Stop When Narrative Conditions Fail', type: 'bool', default: 'false', description: 'Também sai do Beat quando as Conditions deixam de ser verdadeiras.' },
+    { name: 'Active Narrative Tag', type: 'FGameplayTag', description: 'Deixa o jogo saber enquanto este Beat está rodando.' },
+    { name: 'Override Narrative Awareness', type: 'bool', default: 'false', description: 'Usa um Awareness próprio, no lugar do da narrativa.' },
+    { name: 'Narrative Awareness', type: 'ENarrativeAwareness', default: 'Unaware', description: 'O quanto o jogador sabe deste Beat, com a opção acima ligada.' },
+  ]}
+/>
+
+## Bom saber
+
+- **Enter** é para o que prepara o momento, como abrir um portão. **Complete** é para o que ele deixa para trás, como um Fact.
+- Uma sombra que anda por ali só enquanto o Beat roda é um **Spawn Actor** em **Background Narrative Tasks**, com **Lifetime** em **Until Task Ends**. [The Last Station](/docs/narrative-demo/station) faz isso.
+- O clique direito em uma Task da lista tem **Remove**, **Move Up**, **Move Down** e **Go to Definition**.
+
+<Callout variant="tip" title="Um Beat ou vários?">
+  O que acontece junto, ou em uma ordem fixa, cabe em um Beat. Use outro quando o caminho se divide, ou quando o jogador
+  deve ler um título novo.
+</Callout>

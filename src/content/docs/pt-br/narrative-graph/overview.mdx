@@ -1,0 +1,88 @@
+---
+title: O que é o Narrative Graph
+description: Um graph para a Unreal Engine que roda histórias, segredos e objetivos, e separa o que o jogador sabe do que o jogo sabe.
+manual: narrative-graph
+section: getting-started
+order: 1
+updatedAt: 2026-12-23
+---
+import Callout from '@components/docs/Callout.astro';
+import FeatureCard from '@components/docs/FeatureCard.astro';
+import FlowGraph from '@components/docs/FlowGraph.astro';
+import IconGrid from '@components/docs/IconGrid.astro';
+import MediaSlot from '@components/media/MediaSlot.astro';
+import secret from '@/content/graphs/concept-secret.json';
+
+O Narrative Graph é um plugin da Unreal Engine com um graph feito para narrativa. Você desenha o que acontece, em que ordem e sob quais condições. O jogo conta ao graph o que o jogador fez, e os actors do level reagem.
+
+Esta é uma narrativa completa. O jogador encontra três lugares sem saber que algo está sendo contado, e então uma parede se abre:
+
+<FlowGraph {...secret} caption="Start, um Beat que espera um evento três vezes, um Reveal e o fim." />
+
+<MediaSlot
+  src="/media/narrative-graph/editor-window.png"
+  alt="O editor do Narrative Graph, com a Toolbox à esquerda, o graph no meio e o Details à direita"
+  windowTitle="Editor do Narrative Graph"
+/>
+
+## O que ele tem de diferente
+
+- **O jogo sempre sabe, o jogador só quando você quiser.** Cada narrativa tem um Awareness: `Unaware`, `Hinted` ou `Aware`. O mesmo graph pode ser uma missão guiada, um segredo, ou um segredo que vira missão no meio do caminho. Veja [Roles e Awareness](/docs/narrative-graph/roles-and-awareness).
+- **Ele não tem gênero de jogo.** Não existe classe de quest nem node de missão. O que muda de um jogo para outro é uma gameplay tag, um graph ou uma classe do seu projeto.
+- **Ele se conecta ao que você já tem.** Não exige classe base, GameMode, PlayerState nem World Settings do plugin.
+- **Blueprint e C++ podem fazer o mesmo.** Uma Task feita em qualquer um dos dois aparece na Toolbox do mesmo jeito.
+- **Multiplayer e save fazem parte dele.** O mesmo graph roda em single player e em um servidor dedicado, e continua do meio depois de carregar.
+
+## As palavras do plugin
+
+| Palavra | O que é |
+| --- | --- |
+| Narrative Graph | O asset. Uma história, do Start até um Outcome |
+| Beat | Um momento da história, com listas de Tasks e Conditions dentro dele |
+| Task | Algo que acontece, ou que precisa acontecer |
+| Condition | Uma pergunta de sim ou não |
+| Event | Algo que aconteceu agora, como `Item.Found` |
+| Fact | O que o mundo lembra, como `World.Power is True` |
+| Decision | O que os jogadores escolheram |
+| Role | Quem alguém é, sem apontar para um actor |
+| Reaction | O que um actor faz por causa da narrativa |
+| Audience | Quem participa de uma narrativa |
+| Awareness | O quanto o jogador sabe |
+| Outcome | Como uma narrativa terminou |
+
+## Os assets que você pode criar
+
+Tudo abaixo está no menu **Narrative** do Content Browser ou nos campos do plugin. Para começar, você só precisa do primeiro.
+
+<IconGrid
+  items={[
+    { src: '/media/narrative-graph/icons/graph.svg', title: 'Narrative Graph', description: 'A própria história' },
+    { src: '/media/narrative-graph/icons/task.svg', title: 'Narrative Task', description: 'Algo que acontece, ou que precisa acontecer' },
+    { src: '/media/narrative-graph/icons/condition.svg', title: 'Narrative Condition', description: 'Uma pergunta que escolhe o caminho' },
+    { src: '/media/narrative-graph/icons/node.svg', title: 'Narrative Node', description: 'Um passo do fluxo, com os próprios pinos' },
+    { src: '/media/narrative-graph/icons/trigger.svg', title: 'Narrative Trigger', description: 'Como um actor avisa a narrativa que algo aconteceu' },
+    { src: '/media/narrative-graph/icons/reaction.svg', title: 'Narrative Reaction', description: 'O que um actor faz por causa da narrativa' },
+    { src: '/media/narrative-graph/icons/component.svg', title: 'Narrative Component', description: 'Vai em um actor, e guarda os Roles, os triggers e as reações dele' },
+    { src: '/media/narrative-graph/icons/audience.svg', title: 'Narrative Audience', description: 'Quem participa de uma narrativa' },
+    { src: '/media/narrative-graph/icons/role-resolver.svg', title: 'Narrative Role Resolver', description: 'Como uma narrativa encontra quem faz um Role' },
+    { src: '/media/narrative-graph/icons/player-policy.svg', title: 'Narrative Player Policy', description: 'O que acontece quando jogadores saem, voltam ou chegam depois' },
+    { src: '/media/narrative-graph/icons/player-rules.svg', title: 'Narrative Player Rules', description: 'Quem é cada jogador, e o que um cliente pode pedir' },
+    { src: '/media/narrative-graph/icons/storage.svg', title: 'Narrative Storage', description: 'Onde o estado fica guardado depois que o jogo fecha' },
+  ]}
+/>
+
+## O que ele não faz
+
+O Narrative Graph conta a história e se conecta ao seu jogo. Ele não substitui os sistemas que um projeto já tem. Não há minimapa, inventário, IA de NPC, lip sync nem widget nele. O seu jogo envia um Event, reage a um estado, faz uma pergunta ou roda uma Task sua, e essas quatro pontes funcionam com qualquer sistema.
+
+<Callout variant="warning" title="Versão experimental">
+  A versão 0.1 está marcada como experimental, então nomes e comportamento ainda podem mudar.
+</Callout>
+
+## Para onde ir agora
+
+<div class="card-grid">
+  <FeatureCard title="Instale" description="Adicione o plugin a um projeto e ligue os módulos dele." href="/docs/narrative-graph/installation" />
+  <FeatureCard title="A sua primeira narrativa" description="Monte o segredo acima, sem código." href="/docs/narrative-graph/first-narrative" />
+  <FeatureCard title="Veja os exemplos" description="Oito levels jogáveis, explicados node por node." href="/docs/narrative-demo/overview" />
+</div>

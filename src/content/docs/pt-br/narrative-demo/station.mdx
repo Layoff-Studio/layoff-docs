@@ -1,0 +1,143 @@
+---
+title: 06 The Last Station
+description: Traga a energia de volta, segure a plataforma com o grupo e vote no final, com três segredos que rodam no escuro.
+manual: narrative-demo
+section: examples
+order: 6
+updatedAt: 2026-12-23
+---
+import Callout from '@components/docs/Callout.astro';
+import FlowGraph from '@components/docs/FlowGraph.astro';
+import MediaSlot from '@components/media/MediaSlot.astro';
+import dark from '@/content/graphs/dark-room.json';
+import keeper from '@/content/graphs/keeper.json';
+import station from '@/content/graphs/last-station.json';
+import song from '@/content/graphs/old-song.json';
+import wait from '@/content/graphs/the-wait.json';
+import whisper from '@/content/graphs/whisper.json';
+
+**Level:** `L_06_Station`. **Graphs:** seis, em `06_Station`.
+
+Você chega a uma estação sem energia. Três disjuntores a trazem de volta, e depois todos esperam o elevador enquanto sombras saem do túnel. No fim, alguém chama pelo rádio, e o grupo vota. Sozinho ou com amigos, é o mesmo graph.
+
+<MediaSlot src="/media/narrative-demo/station-play.mp4" alt="Os jogadores seguram a plataforma enquanto as sombras chegam" />
+
+## O que ele ensina
+
+- **Who**: qualquer um, a maioria ou todos.
+- Uma votação, com limite de tempo.
+- **Variables** e valores ligados.
+- Inimigos que só existem enquanto um Beat roda.
+- Segredos que rodam ao lado da história principal, e a mudam.
+
+## A história principal
+
+<FlowGraph {...station} caption="NG_LastStation. As quatro primeiras Tasks começam os segredos, e não esperam por eles." />
+
+<MediaSlot src="/media/narrative-demo/last-station-graph.png" alt="NG_LastStation no editor" windowTitle="NG_LastStation" />
+
+**Os disjuntores** são três Beats lado a lado. Cada um soma 1 em `Station.Power`, e as luzes do teto acendem uma a uma com `>= 1`, `2` e `3`.
+
+**"There is power again"** (A energia voltou) abre o portão em **Enter Narrative Tasks**, e o mostra com **Show View**: cada jogador vê pela câmera que faz o Role `Station.View`, e depois recebe a sua de volta.
+
+**A plataforma** espera com **Wait For Distance**: a menos de 380, por 2 segundos, com **Who** em **Everybody**.
+
+**A votação** é uma Task só. Cada jogador fica em cima de uma marca, e isso envia um evento. Com **Who** em **Majority**, uma resposta ganha quando mais da metade concorda. Depois de 30 segundos, ganha a mais votada, e sem nenhum voto o grupo vai embora.
+
+## Segurar a plataforma
+
+<FlowGraph {...wait} caption="NG_TheWait, um Subgraph que termina como Held ou como Lost." />
+
+<MediaSlot src="/media/narrative-demo/the-wait-graph.png" alt="NG_TheWait no editor" windowTitle="NG_TheWait" />
+
+As sombras estão em **Background Narrative Tasks**: dois **Spawn Actor** no túnel, com **Lifetime** em **Until Task Ends**. Quando o Beat termina, de qualquer jeito, elas vão embora com ele.
+
+Quantos golpes o grupo aguenta não está escrito em lugar nenhum deste graph. **Count** está ligado à variável `Lives`, e o título a mostra entre colchetes. `Lives` vem da história principal, porque os dois graphs têm uma variável com esse nome:
+
+1. `BPT_SetLives` escreve 2 para cada jogador.
+2. **Set Narrative Variable** soma o valor do Fact `Station.Song`. Um Fact verdadeiro conta como 1, então achar a música secreta dá uma a mais ao grupo.
+3. O Checkpoint vem depois disso, então cada nova tentativa começa com as mesmas vidas.
+
+## Os três segredos, e uma sala
+
+### A música antiga
+
+<FlowGraph {...song} caption="NG_OldSong. Âmbar, ciano, magenta, ciano." />
+
+<MediaSlot src="/media/narrative-demo/old-song-graph.png" alt="NG_OldSong no editor" windowTitle="NG_OldSong" />
+
+**Wait For Narrative Events** com **In Order**. Uma nota errada começa a melodia de novo. Tocá-la dá ao grupo uma vida a mais na espera.
+
+### O guardião
+
+<FlowGraph {...keeper} caption="NG_Keeper. Ele fala com um jogador só." />
+
+<MediaSlot src="/media/narrative-demo/keeper-graph.png" alt="NG_Keeper no editor" windowTitle="NG_Keeper" />
+
+Ficar perto do memorial por 3 segundos o acorda. Dali em diante, tudo gira em torno de **quem causou**:
+
+- **Assign Narrative Role** dá `Station.Chosen` a esse jogador. O campo **Actor** está ligado a **Who Caused It**.
+- O Reveal, o som e a visão são só para ele.
+- O Role `Station.Keeper` tem um resolver **New Actor**. `BP_Keeper` só passa a existir quando alguém pergunta por ele, 190 acima do memorial.
+- O memorial acende enquanto `Station.Chosen` está perto dele. É uma Condition **Distance** entre dois Roles, em uma reação.
+
+Acender as três velas abre uma passagem.
+
+### O sussurro
+
+<FlowGraph {...whisper} caption="NG_Whisper, para quem está a menos de 650 do memorial." />
+
+<MediaSlot src="/media/narrative-demo/whisper-graph.png" alt="NG_Whisper no editor" windowTitle="NG_Whisper" />
+
+Ele é **Hinted**, com a Audience **Who Is Near**. Quem chega perto sabe que existe algo, e esquece quando se afasta. Termina quando a passagem abre.
+
+### A sala escura
+
+<FlowGraph {...dark} caption="NG_DarkRoom, que nunca termina e não mostra nada." />
+
+<MediaSlot src="/media/narrative-demo/dark-room-graph.png" alt="NG_DarkRoom no editor" windowTitle="NG_DarkRoom" />
+
+Ela conta quantas pessoas estão lá dentro, com **On Overlap** e **On Leave**. As luzes ficam acesas enquanto o número for pelo menos 1, então só apagam quando o último sai.
+
+## Partes do level
+
+| Actor | O que o Narrative Component dele tem |
+| --- | --- |
+| Breaker e Switch | Duas regras com o mesmo Fact, uma com **Invert**: verde quando está ligado, vermelho enquanto não está |
+| Gate Panels, Passage | **While** o Fact é verdadeiro: **Move**, 260 para cada lado e 350 para baixo |
+| Tunnel | Um Role, e duas regras: violeta enquanto `Station.Hold` está ativa, ciano quando o grupo decide ficar |
+| Memorial | Um Role, e a regra com **Distance** entre dois Roles |
+| Radios | **When** o evento dele chega: **Play Sound** |
+
+## Os Blueprints
+
+**`BPT_SetLives`**, uma Task: conta os jogadores e escreve a variável.
+
+```text no-numbers
+On Narrative Task Enter  >  Set Narrative Variable (Get Narrative, "Lives", Per Player × número de jogadores, no mínimo 1)  >  Finish Narrative Task
+```
+
+<MediaSlot src="/blueprints/set-lives.txt" alt="BPT_SetLives: Event Graph" />
+
+**`BPT_Vision`**, uma Task: deixa branca a tela de quem a vê, e vai sumindo. **On Narrative Audience Enter** roda na máquina de cada jogador que pode ver, e **Already Active** evita repetir para quem chega atrasado.
+
+```text no-numbers
+On Narrative Audience Enter (Player, Already Active)  >  not Already Active ?  >  Player Camera Manager > Start Camera Fade
+On Narrative Task Enter  >  Delay (Seconds)  >  Finish Narrative Task
+```
+
+<MediaSlot src="/blueprints/vision.txt" alt="BPT_Vision: Event Graph" />
+
+**`BP_Shade`**: no servidor, vai até o jogador mais perto a 260 unidades por segundo. Um instante depois de tocar em um, volta para onde foi criada. O Narrative Component dela tem um trigger só, **On Overlap** com `Station.Shade`. Ela não sabe que custa uma vida.
+
+<MediaSlot src="/blueprints/shade.txt" alt="BP_Shade: Event Graph" />
+
+<Callout variant="note" title="Replicates">
+  `BP_Shade` e `BP_Keeper` são criados durante o jogo, então os dois têm **Replicates** ligado.
+</Callout>
+
+## Experimente
+
+- Jogue sozinho, e depois com 4 jogadores. As vidas e a votação se adaptam, e nenhum node muda.
+- Mude **Who** para **Everybody** na votação. Agora um jogador pode segurar o grupo até o tempo acabar.
+- Ache a música antes da espera, e veja a variável `Lives` no título da Task durante o Play.

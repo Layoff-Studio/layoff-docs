@@ -1,0 +1,80 @@
+---
+title: A sua primeira narrativa
+description: Monte um pequeno segredo do começo ao fim, sem código. Três lugares para achar, uma parede que se abre e uma história que se revela.
+manual: narrative-graph
+section: getting-started
+order: 3
+updatedAt: 2026-12-23
+---
+import Callout from '@components/docs/Callout.astro';
+import FlowGraph from '@components/docs/FlowGraph.astro';
+import StepItem from '@components/docs/StepItem.astro';
+import Steps from '@components/docs/Steps.astro';
+import MediaSlot from '@components/media/MediaSlot.astro';
+import secret from '@/content/graphs/concept-secret.json';
+
+O jogador passa por três lugares, sem saber que algo está sendo contado, e uma parede some. Você precisa de um level com um jogador que possa andar nele, três actors **Trigger Box** e um cubo.
+
+<MediaSlot
+  src="/media/narrative-graph/first-narrative.mp4"
+  alt="O jogador passa por três lugares e uma parede some"
+/>
+
+## 1. Desenhe a história
+
+<Steps>
+  <StepItem title="Crie a narrativa do level">
+    No drop-down ao lado do **Play**, escolha **New...** e dê um nome. O graph abre, e daqui em diante ele começa com este level.
+  </StepItem>
+  <StepItem title="Esconda do jogador">
+    Com nada selecionado no graph, ponha **Narrative Awareness** em **Unaware**, no Details.
+  </StepItem>
+  <StepItem title="Coloque um Beat depois do Start">
+    Puxe um fio do **Start** e escolha **Narrative Beat**. Nas listas dele:
+
+    - **Narrative Tasks**: **Wait For Narrative Event**, com `Secret.PartFound` e **Count** 3.
+    - **Complete Narrative Tasks**: **Set Narrative Fact**, com `Secret.Open`.
+  </StepItem>
+  <StepItem title="Revele e termine">
+    Depois do Beat, coloque um **Reveal Narrative** e um **Narrative Outcome**.
+  </StepItem>
+</Steps>
+
+Deve ficar assim:
+
+<FlowGraph {...secret} />
+
+<Callout variant="tip" title="Criar as tags">
+  `Secret.PartFound` e `Secret.Open` são gameplay tags comuns. O campo da tag tem um botão para criar uma nova.
+</Callout>
+
+## 2. Faça o level falar com ela
+
+<Steps>
+  <StepItem title="Os três lugares avisam o que aconteceu">
+    Em cada **Trigger Box**, use **Add > Narrative**. Em **Narrative Triggers**, adicione um **On Overlap** com o evento `Secret.PartFound`, e ligue **Only Once**.
+  </StepItem>
+  <StepItem title="A parede escuta">
+    No cubo, use **Add > Narrative**. Em **Narrative Reactions**, adicione uma regra no modo **While**:
+
+    - **Narrative Conditions**: um **Narrative Fact**, com `Secret.Open`.
+    - **Narrative Reactions**: um **Set Visibility**, com **Visible** desligado.
+  </StepItem>
+  <StepItem title="Play">
+    Passe pelas três caixas. O cubo some, e ninguém mais esbarra nele.
+  </StepItem>
+</Steps>
+
+## O que aconteceu
+
+- As caixas não conhecem o graph. Elas enviam um evento, e toda narrativa que espera aquela tag recebe.
+- O cubo também não conhece o graph. Ele olha para um Fact, então também começa escondido para quem carrega um save depois que o segredo foi achado.
+- O graph nunca aponta para um actor. O mesmo graph funciona em outro level, com outros actors.
+
+Se nada acontecer, abra o graph durante o Play. O node que está rodando tem uma borda verde e diz quanto falta, como `In progress (1/3)`. O [Output Log](/docs/narrative-graph/troubleshooting) também conta cada passo, em `LogNarrative`.
+
+## Tente depois
+
+- Desligue **Only Once** nas caixas, e veja que a mesma caixa agora conta três vezes.
+- Ponha a narrativa em **Hinted**, e leia sobre [o que o jogador sabe](/docs/narrative-graph/roles-and-awareness).
+- Abra [The Gallery](/docs/narrative-demo/gallery), um exemplo que roda uma visita guiada e um segredo ao mesmo tempo.

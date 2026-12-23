@@ -1,0 +1,149 @@
+---
+title: Conectar actors
+description: Faça qualquer actor avisar a narrativa do que aconteceu com ele, e reagir à história, com um component e sem código.
+manual: narrative-graph
+section: features
+order: 8
+updatedAt: 2026-12-23
+---
+import Accordion from '@components/docs/Accordion';
+import Callout from '@components/docs/Callout.astro';
+import ParamTable from '@components/docs/ParamTable.astro';
+import StepItem from '@components/docs/StepItem.astro';
+import Steps from '@components/docs/Steps.astro';
+import MediaSlot from '@components/media/MediaSlot.astro';
+
+Um actor entra na narrativa em dois passos, e não precisa de classe base.
+
+<Steps>
+  <StepItem title="Adicione o component">
+    No actor, use **Add > Narrative**.
+  </StepItem>
+  <StepItem title="Preencha só o que precisar">
+    | Lista | O que responde | Exemplo |
+    | --- | --- | --- |
+    | Narrative Roles | Quem ele é | `Guard.Captain` |
+    | Narrative Triggers | O que ele avisa | Ao ser tocado, enviar `Secret.PartFound` |
+    | Narrative Reactions | O que ele faz | Enquanto `Secret.Open` for verdadeiro, sumir |
+  </StepItem>
+</Steps>
+
+<MediaSlot
+  src="/media/narrative-graph/component-details.png"
+  alt="Roles, triggers e reações no Details de um Narrative Component"
+  windowTitle="Details"
+/>
+
+<MediaSlot src="/media/narrative-graph/actor-reaction.mp4" alt="Uma porta que abre quando um Fact fica verdadeiro" />
+
+## A narrativa do level
+
+O drop-down ao lado do **Play** escolhe a narrativa que começa com o level, depois que todos os actors estão prontos. A escolha fica salva no level. É opcional: um level sem narrativa funciona normalmente, e **Start Narrative** começa qualquer graph em qualquer momento.
+
+## Triggers
+
+| Trigger | Quando avisa |
+| --- | --- |
+| On Start | O actor apareceu |
+| On Overlap | Algo entrou na colisão dele, ou já estava lá quando ele apareceu |
+| On Leave | Algo saiu da colisão dele. Quem some lá dentro não saiu |
+| On Damage | Tomou dano |
+| On Destroyed | Foi destruído. Trocar de level ou fechar o jogo não conta |
+| On Dispatcher | Um **Event Dispatcher** que o actor, ou um component dele, já tem foi chamado |
+
+O **On Dispatcher** é o mais útil em um projeto que já existe. Se a sua interação já chama `OnUsed`, basta escolhê-lo na lista. Um actor nos parâmetros vai junto, como quem causou.
+
+<ParamTable
+  params={[
+    { name: 'Narrative Event', type: 'FGameplayTag', description: 'O evento a enviar. O actor vai como o Target dele.' },
+    { name: 'Narrative To Start', type: 'UNarrativeGraph*', default: 'None', description: 'Uma narrativa para começar. O trigger pode ter os dois.' },
+    { name: 'Only Once', type: 'bool', default: 'false', description: 'Funciona só na primeira vez. Um actor colocado no level é lembrado, também depois de carregar um save.' },
+    { name: 'When Too Early', type: 'ENarrativeEarlyTrigger', default: 'Send Anyway', description: 'O que fazer quando nenhuma narrativa está esperando o evento ainda.' },
+    { name: 'Narrative Conditions', type: 'TArray<UNarrativeCondition*>', description: 'Ele só funciona enquanto todas forem verdadeiras. Quem ainda está lá quando elas passam a valer conta na hora.' },
+    { name: 'Only Players', type: 'bool', default: 'true', description: 'Em On Overlap e On Leave, ignora tudo que não é controlado por um jogador.' },
+  ]}
+/>
+
+### Quando o jogador chega antes da hora
+
+Um jogador rápido pega o primeiro item enquanto a história ainda está na abertura. Ninguém esperava aquele evento, então ele não conta. Se o item some, a contagem nunca fecha. O **When Too Early** resolve isso:
+
+| Opção | Enquanto nenhuma narrativa espera o evento |
+| --- | --- |
+| Send Anyway | O evento sai, o level ouve e nenhuma narrativa conta |
+| Wait For Narrative | O trigger ainda não funciona. O item continua lá, e o **Only Once** não se gasta |
+| Count Later | O level reage na hora, e a próxima narrativa que esperar aquele evento já o conta |
+
+Com **Wait For Narrative**, quem já está dentro da área conta assim que a narrativa pedir. [The Old Lighthouse](/docs/narrative-demo/lighthouse) usa isso nos três fusíveis.
+
+## Reactions
+
+Cada regra tem um de dois modos:
+
+| Modo | Para | Quem chega depois |
+| --- | --- | --- |
+| While | O que dura: uma porta aberta, uma luz acesa | Vê o mundo certo |
+| When | O que é um momento: uma explosão, um som | Não recebe |
+
+O **While** pergunta as mesmas [Conditions](/docs/narrative-graph/conditions) do graph, e desfaz a reação quando elas deixam de ser verdadeiras. O **When** espera um evento.
+
+| Reaction | O que faz |
+| --- | --- |
+| Set Visibility | Mostra ou esconde o actor, com ou sem a colisão |
+| Activate Component | Liga ou desliga uma luz, som, partícula ou malha |
+| Move | Leva o actor, ou um component dele, até outro lugar, e traz de volta |
+| Set Material | Troca o material de uma malha, e devolve o de antes |
+| Call Event | Chama um evento do próprio Blueprint |
+| Play Animation, Play Sound | Toca no actor |
+| Play Level Sequence | Toca uma sequência com o actor nela, e de trás para a frente no fim. Veja [Cutscenes](/docs/narrative-graph/cutscenes) |
+
+<Accordion
+  client:visible
+  defaultOpenIndex={-1}
+  items={[
+    {
+      title: 'Set Visibility, Activate Component',
+      content:
+        'Visible (true) e Activate (true) escolhem o que acontece enquanto a regra for verdadeira. Com Affect Collision (true), o que está escondido também deixa de bloquear o caminho. O que volta, volta como estava antes: uma malha que o seu Blueprint já escondia continua escondida.',
+    },
+    {
+      title: 'Move',
+      content:
+        'Offset e Rotation seguem a direção do próprio objeto. Seconds (1.0) é o tempo para ir e para voltar, e Easing (Ease In Out) é como ele se move. Sem um Component Name, o actor inteiro se move. Se a regra mudar no meio do caminho, ele volta de onde está.',
+    },
+    {
+      title: 'Set Material',
+      content: 'Material, e o Slot (0) da malha. Sem um Component Name, usa a primeira malha do actor.',
+    },
+    {
+      title: 'Call Event',
+      content:
+        'Begin Event é chamado quando a regra passa a ser verdadeira. End Event, que é opcional, quando ela deixa de ser. Os dois são eventos do Blueprint do actor.',
+    },
+  ]}
+/>
+
+<ParamTable
+  nameLabel="Regra"
+  params={[
+    { name: 'Mode', type: 'ENarrativeReactionMode', default: 'While', description: 'Enquanto algo for verdadeiro, ou quando algo acontecer.' },
+    { name: 'Seen By', type: 'ENarrativeReactionViewer', default: 'Everyone', description: 'Com Each Player, cada um vê só enquanto souber dela.' },
+    { name: 'Narrative Conditions', type: 'TArray<UNarrativeCondition*>', description: 'No While. Todas precisam ser verdadeiras.' },
+    { name: 'Narrative Event', type: 'FGameplayTag', description: 'No When. Também aceita qualquer tag abaixo desta.' },
+    { name: 'Only When Target', type: 'bool', default: 'false', description: 'No When. Ignora o evento quando o Target dele é outro actor.' },
+    { name: 'Narrative Reactions', type: 'TArray<UNarrativeReaction*>', description: 'O que o actor faz. Uma regra pode ter várias.' },
+  ]}
+/>
+
+- Duas regras podem pedir a mesma coisa. A luz só apaga quando nenhuma delas pedir mais.
+- Um actor criado durante o jogo já nasce com a aparência certa.
+- Para reagir com nodes, use os eventos do component: **On Narrative Reaction Begin**, **On Narrative Reaction End** e **On Narrative Event Received**.
+
+## Sem o component
+
+Qualquer Blueprint pode usar **Send Narrative Event**, **Start Narrative**, **Is Narrative Event Expected** e os nodes **Listen To**. Em uma animação, o notify **Send Narrative Event** avisa no quadro certo. Um actor também pode implementar a interface `INarrativeListener`, que é chamada quando um evento chega com ele como Target. Veja [Falar com as narrativas](/docs/narrative-graph/blueprint-and-cpp).
+
+<Callout variant="note" title="Actors que já estão no level">
+  Eles seguem o Blueprint: trocar um trigger ou uma reação ali chega a todos. O que você mudou em um actor do level fica
+  como você escolheu. **Reset to Default** faz ele seguir o Blueprint de novo.
+</Callout>

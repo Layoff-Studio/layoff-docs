@@ -1,0 +1,137 @@
+---
+title: Multiplayer
+description: Escolha quem participa de uma narrativa, deixe cada jogador descobrir sozinho e decida o que um cliente pode saber e pedir.
+manual: narrative-graph
+section: features
+order: 11
+updatedAt: 2026-12-23
+---
+import Callout from '@components/docs/Callout.astro';
+import CodeTabs from '@components/docs/CodeTabs';
+import FlowGraph from '@components/docs/FlowGraph.astro';
+import ParamTable from '@components/docs/ParamTable.astro';
+import whisper from '@/content/graphs/island-whisper.json';
+
+O servidor roda a narrativa, e cada jogador recebe só o que pode saber. O mesmo graph funciona em single player, com um anfitrião que joga e em um servidor dedicado, com a replicação legada e com o Iris. Você não escreve código de rede, e não precisa de GameState, PlayerController nem PlayerState do plugin.
+
+| Situação | O que acontece sem configurar nada |
+| --- | --- |
+| Alguém entra no meio | Vê tudo como está, e nada é anunciado como novo |
+| Alguém sai e volta | Continua sabendo o que sabia |
+| Tela dividida | Cada jogador da tela sabe o que é dele |
+| Reações de um actor do level | Aparecem para todos, mesmo que o actor não replique |
+
+## Quem participa
+
+Com nada selecionado no graph, **Narrative Audience** diz para quem é a narrativa:
+
+| Audience | Quem participa |
+| --- | --- |
+| None | Todos os jogadores |
+| Who Started It | Só quem começou |
+| Who Is Near | Quem está perto de um Role. Entra quem chega, e sai quem se afasta |
+| Uma sua | O grupo, a facção, quem está em uma sala |
+
+<ParamTable
+  nameLabel="Who Is Near"
+  params={[
+    { name: 'Narrative Role', type: 'FGameplayTag', description: 'De onde a distância é medida.' },
+    { name: 'Distance', type: 'float', default: '1500 cm', description: 'A que distância alguém precisa estar para entrar.' },
+    { name: 'Extra Distance To Leave', type: 'float', default: '300 cm', description: 'Quanto mais longe é preciso ir para sair, para ninguém ficar entrando e saindo no limite.' },
+  ]}
+/>
+
+Quem não participa não recebe nada, e o que faz não conta. Durante o jogo, a própria narrativa tem **Add Narrative Player**, **Remove Narrative Player**, **Has Narrative Player**, **Get Narrative Players** e **Get Narrative Starter**.
+
+## Cada jogador descobre sozinho
+
+É o segredo clássico de um jogo cooperativo: quem achou, sabe. Os outros continuam sem saber de nada. Comece a narrativa como **Unaware**, e ligue **Only Who Caused It** no **Reveal Narrative**:
+
+<FlowGraph {...whisper} caption="De The Island. O fio volta, então cada jogador que toca a pedra fica sabendo do caminho." />
+
+Quem causou é o jogador por trás do **Instigator** do evento: um pawn, um controller, ou algo que ele jogou ou possui. O caminho lembra disso mesmo depois de esperar, e um **Wait For Narrative Event** com **Count** 3 lembra de todos que ajudaram.
+
+## Mostrar na tela
+
+Tudo que a interface pode mostrar está no **Narrative Player Subsystem**, que cada jogador local tem.
+
+| Ponto | Para quê |
+| --- | --- |
+| Get Narratives | O que este jogador sabe, com títulos, Beats, Tasks, progresso e como terminou |
+| On Narrative Changed | Avisa o que mudou |
+| Get Narrative Time Left | Segundos que faltam em uma Task com contagem de tempo |
+| Is Narrative Tag Active | Se ele sabe de algo ativo com aquela tag |
+| Is Narrative Ready | Falso em um cliente que acabou de chegar |
+
+| Change | O que fazer |
+| --- | --- |
+| Started | Anunciar |
+| Already Active | Só mostrar. Já estava assim quando o jogador chegou |
+| Updated | Atualizar o progresso |
+| Ended | Anunciar o fim. **Narrative Outcome** diz como foi |
+| Removed | Tirar da tela |
+
+Um exemplo completo, em uma widget, está em [O log na tela](/docs/narrative-demo/on-screen-log).
+
+<Callout variant="warning" title="Leia sempre do Narrative Player Subsystem">
+  Na máquina do anfitrião, o Narrative Subsystem tem a narrativa inteira, com os segredos.
+</Callout>
+
+## Falar com cada jogador
+
+Uma Task roda no servidor. Para algo que cada jogador vê ou ouve na própria tela, ela tem mais três eventos:
+
+| Evento | Quando |
+| --- | --- |
+| On Narrative Audience Enter | A Task começou. Roda na máquina de cada jogador, e traz o **Player** |
+| On Narrative Audience Update | A Task chamou **Update Narrative Audience**, e as variáveis dela já têm o valor novo |
+| On Narrative Audience Exit | Terminou, ou o jogador deixou de participar |
+
+**Seen By** diz a quem: **Everyone**, **Who Knows** ou **Who Caused It**. As variáveis marcadas como **Replicated** vão junto. Em C++, ligue `bRunsForNarrativeAudience` no construtor. **Play Sound**, **Show View** e as cutscenes são feitas com esses mesmos eventos.
+
+## Reações dos actors
+
+| Campo | Para quê |
+| --- | --- |
+| Seen By: Everyone | O padrão. Todos veem o mesmo |
+| Seen By: Each Player | Cada um vê só enquanto **ele** souber. Use com **Is Narrative Active** e a tag do Beat secreto |
+| Only On Server | Na reação, avançado. Para o que a Unreal já leva aos clientes, como criar um actor |
+
+- **Each Player** muda só a aparência. O actor continua lá para todos, com a colisão dele.
+- Um actor criado durante o jogo precisa ter **Replicates** ligado. Sem isso, só o servidor vê as reações dele, e o log avisa.
+
+## O que um cliente pode saber e pedir
+
+Facts, Decisions, tags ativas e eventos ficam no servidor. Duas listas abrem exceções, em **Project Settings > Plugins > Narrative Settings > Multiplayer**, e as duas incluem as tags abaixo das que você escolher:
+
+- **Shared Narrative Tags**: o que todo jogador pode perguntar e escutar.
+- **Client Narrative Events**: os eventos que um cliente pode pedir para o servidor enviar.
+
+<CodeTabs
+  client:visible
+  items={[
+    {
+      label: 'DefaultGame.ini',
+      language: 'ini',
+      filename: 'Config/DefaultGame.ini',
+      code: `[/Script/NarrativeCore.NarrativeSettings]
+ClientNarrativeEvents=(GameplayTags=((TagName="Example.Island.Bell"),(TagName="Example.Observatory.Skip")))`,
+    },
+  ]}
+/>
+
+O mesmo **Send Narrative Event** funciona nos dois lados. De um cliente, vão só a tag e o **Target**. Quem enviou é sempre o próprio jogador, e a quantidade é sempre 1. Mais de 10 por segundo do mesmo jogador são recusados.
+
+Para dar a última palavra sobre cada pedido, como se o jogador está perto o bastante do Target, faça um Blueprint de **Narrative Player Rules** com **Can Send Narrative Event**. A outra função dele, **Get Narrative Player Id**, diz quem é cada pessoa quando o projeto tem as próprias contas.
+
+## Ver o que chegou
+
+O comando de console `Narrative.Known`, em uma janela de Play, escreve no log o que cada jogador daquela janela sabe.
+
+## Limites
+
+- Um Fact é só do servidor ou de todos. Ele não pode ser visível para só uma parte dos jogadores.
+- Replays gravados no servidor mostram as reações, e não o que cada jogador sabia.
+- O que um jogador não sabe não chega à máquina dele durante a partida, mas o asset está nos arquivos do jogo.
+
+O que acontece quando alguém sai, volta ou chega depois está em [Save, Checkpoints e jogadores](/docs/narrative-graph/save-and-players).

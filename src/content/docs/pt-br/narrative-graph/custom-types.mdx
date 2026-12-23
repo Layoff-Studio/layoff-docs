@@ -1,0 +1,134 @@
+---
+title: Conditions, nodes e outros tipos
+description: Estenda as outras partes do Narrative Graph em Blueprint ou C++, de uma Condition ou um node até quem participa e onde o estado fica guardado.
+manual: narrative-graph
+section: guides
+order: 3
+updatedAt: 2026-12-23
+---
+import Callout from '@components/docs/Callout.astro';
+import CodeTabs from '@components/docs/CodeTabs';
+import StepItem from '@components/docs/StepItem.astro';
+import Steps from '@components/docs/Steps.astro';
+import MediaSlot from '@components/media/MediaSlot.astro';
+
+O que vem com o plugin usa as mesmas classes públicas que você estende. É aqui que cada uma responde:
+
+| Tipo | Em C++ | Em Blueprint |
+| --- | --- | --- |
+| Narrative Condition | `IsNarrativeConditionMet_Implementation` | Is Narrative Condition Met |
+| Narrative Node | `OnNarrativeNodeInput`, `FinishNarrativeNode` | On Narrative Node Input, Finish Narrative Node |
+| Narrative Trigger | `OnNarrativeTriggerStart`, `FireNarrativeTrigger` | On Narrative Trigger Start, Fire Narrative Trigger |
+| Narrative Reaction | `OnNarrativeReactionBegin`, `OnNarrativeReactionEnd` | On Narrative Reaction Begin, On Narrative Reaction End |
+| Narrative Role Resolver | `FindNarrativeActor_Implementation` | Find Narrative Actor |
+| Narrative Audience | `IsInNarrativeAudience_Implementation` | Is In Narrative Audience |
+| Narrative Player Policy | `OnNarrativePlayerLeft_Implementation` e as outras | On Narrative Player Left e as outras |
+| Narrative Player Rules | `GetNarrativePlayerId_Implementation`, `CanSendNarrativeEvent_Implementation` | Get Narrative Player Id, Can Send Narrative Event |
+| Narrative Storage | `SaveNarrativeState_Implementation`, `LoadNarrativeState_Implementation`, `ClearNarrativeState_Implementation` | Save, Load e Clear Narrative State |
+
+As Tasks têm [uma página só delas](/docs/narrative-graph/custom-tasks). O ícone, o título e os campos obrigatórios funcionam do mesmo jeito em todos.
+
+## Uma Condition
+
+Ela só responde, e pode ser perguntada a qualquer momento, então não deve mudar nada.
+
+<CodeTabs
+  client:visible
+  items={[
+    {
+      label: 'C++',
+      language: 'cpp',
+      filename: 'IsNightCondition.cpp',
+      code: `bool UIsNightCondition::IsNarrativeConditionMet_Implementation() const
+{
+\tconst UGameSkySubsystem* Sky = GetWorld()->GetSubsystem<UGameSkySubsystem>();
+\treturn Sky && Sky->IsNight();
+}`,
+    },
+    {
+      label: 'Blueprint',
+      language: 'text',
+      code: `Is Narrative Condition Met
+\x20 Get Narrative Role (Role)  >  Is Valid
+\x20   valid      Return: distância do jogador até ele < Distance
+\x20   not valid  Return: false`,
+    },
+  ]}
+/>
+
+A de Blueprint é a `BPC_PlayerNearRole`, de [The Old Lighthouse](/docs/narrative-demo/lighthouse).
+
+Ela é conferida cinco vezes por segundo, e a cada mudança de um Fact, uma Decision ou um Role. Se a resposta só depende disso, desligue **Check Periodically**. Em C++, `GetWatchedState` diz do que ela depende.
+
+## Um node
+
+Faça um node quando precisar de várias saídas, ou de seguir por uma enquanto ele ainda está rodando. Na maior parte das vezes, uma Task basta.
+
+- **Input Pins** e **Output Pins** definem os pinos.
+- **Trigger Narrative Output** segue por uma saída e mantém o node ativo. **Finish Narrative Node** encerra.
+- **Trigger Narrative Output And Wait** chama **On Narrative Path Ended** quando tudo que começou ali terminou. É assim que o Loop funciona sem um fio que volta.
+- **Start Narrative Task** roda uma Task de uma lista sua, e **On Narrative Task Finished** avisa o fim dela. Um node com um array de Tasks ou Conditions ganha as mesmas listas do Beat.
+- **Narrative Node Style** diz de que tipo é o node, e dá a cor a ele.
+
+A contagem regressiva de [The Old Lighthouse](/docs/narrative-demo/lighthouse) segue por **Tick** algumas vezes, e depois por **Finished**:
+
+<MediaSlot src="/blueprints/countdown.txt" alt="BPN_Countdown: Event Graph" />
+<MediaSlot src="/blueprints/countdown-step.txt" alt="BPN_Countdown: Step" />
+
+```text no-numbers
+On Narrative Node Input  >  Remaining = Steps  >  Set Timer (Step, Interval, looping)
+
+Step:  Remaining = Remaining - 1  >  Trigger Narrative Output "Tick"
+       Remaining <= 0 ?           >  Finish Narrative Node "Finished"
+```
+
+## Um trigger e uma reação
+
+Crie em **Narrative > Narrative Trigger** e **Narrative > Narrative Reaction**, no Content Browser. Eles aparecem sozinhos nas listas do [Narrative Component](/docs/narrative-graph/actors).
+
+| Ponto de uma reação | Para quê |
+| --- | --- |
+| On Narrative Reaction Begin, On Narrative Reaction End | Começou e deixou de valer |
+| On Narrative Reaction Start Inactive | O actor apareceu, e ela ainda não vale |
+| On Narrative Reaction Stop | O actor está saindo. Timers e Delays param logo depois |
+| Wait For Begin Play | Desligue em uma reação que só muda a aparência, para ela nunca ficar errada por um quadro |
+| Has Same Narrative Effect | Diz se outra reação faz o mesmo, para uma não desfazer a outra |
+
+Em um trigger, **Is Narrative Trigger Still True** diz se o que aconteceu ainda vale, como quem ainda está dentro de uma área.
+
+## Quem participa, e quem é quem
+
+- **Narrative Audience** responde a uma pergunta: este jogador participa? Ela é feita de novo a cada meio segundo. Se a resposta nunca muda, desligue **Check Periodically**.
+- **Narrative Role Resolver** devolve um actor, ou nada. Nada também serve: ele é perguntado de novo quando alguém procurar o Role.
+
+## Uma widget dentro do node
+
+Para mostrar algo que uma lista não mostra, como o rosto de quem fala:
+
+<Steps>
+  <StepItem title="Crie uma Widget Blueprint comum">
+    Com o tamanho que quiser.
+  </StepItem>
+  <StepItem title="Adicione a interface">
+    Em **Class Settings > Implemented Interfaces**, adicione **Narrative Node Widget**.
+  </StepItem>
+  <StepItem title="Preencha">
+    Em **On Narrative Node Changed**, faça um cast de **Narrative Object** para a sua Task ou o seu node, e preencha os textos e as imagens.
+  </StepItem>
+  <StepItem title="Escolha a widget">
+    Em **Narrative Node Widget**: nos Class Defaults vale para todos, e em um node do graph vale só para ele.
+  </StepItem>
+</Steps>
+
+<MediaSlot
+  src="/media/narrative-graph/node-widget.png"
+  alt="Um node que mostra uma carta, desenhado por uma widget"
+  windowTitle="NG_Harbor"
+/>
+
+O nome, a linha e os pinos continuam os mesmos. A widget só existe no editor, e o jogo empacotado não a carrega por causa do graph. [The Harbor](/docs/narrative-demo/harbor) tem uma.
+
+<Callout variant="note" title="Nomes a evitar nos seus campos">
+  A Unreal reclama de uma variável com o mesmo nome de uma da classe que ela estende. As do plugin sempre levam
+  `Narrative` ou `Editor`, então `Title` e `Count` estão livres para você.
+</Callout>

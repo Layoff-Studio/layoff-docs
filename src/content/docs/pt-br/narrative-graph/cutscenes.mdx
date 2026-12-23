@@ -1,0 +1,137 @@
+---
+title: Cutscenes
+description: Toque as suas Level Sequences a partir da história, escolha quem aparece nelas, reaja a um ponto da cena e deixe os jogadores pularem.
+manual: narrative-graph
+section: features
+order: 10
+updatedAt: 2026-12-23
+---
+import Accordion from '@components/docs/Accordion';
+import CodeTabs from '@components/docs/CodeTabs';
+import ParamTable from '@components/docs/ParamTable.astro';
+import StepItem from '@components/docs/StepItem.astro';
+import Steps from '@components/docs/Steps.astro';
+import MediaSlot from '@components/media/MediaSlot.astro';
+
+Você monta a cena no Sequencer, como sempre. O graph decide quando ela começa, quem aparece nela e o que vem depois. Esta parte fica no módulo `NarrativeSequencer`, e nada mais depende dele.
+
+<Steps>
+  <StepItem title="Adicione a Task">
+    Coloque **Play Level Sequence** no graph, sozinha ou dentro de um Beat.
+  </StepItem>
+  <StepItem title="Escolha a cena">
+    Em **Level Sequence**, escolha o seu asset.
+  </StepItem>
+  <StepItem title="Continue a história">
+    Ligue o **Completed** no que vem depois. Quando os jogadores podem pular, também existe o **Skipped**.
+  </StepItem>
+</Steps>
+
+Se a sequência tem um Camera Cut, cada jogador vê pela câmera dela, fica parado e volta ao normal no fim. Se não tem, ela acontece em volta de quem continua jogando.
+
+<MediaSlot
+  src="/media/narrative-graph/sequence-task.png"
+  alt="O Details do Play Level Sequence, ao lado de um Marked Frame no Sequencer"
+/>
+
+## Quem aparece nela
+
+**Narrative Roles** dá o lugar de um actor da sequência a alguém da narrativa:
+
+| Sequence Actor | Narrative Role | Quem faz o papel |
+| --- | --- | --- |
+| `Gate` | `Harbor.Gate` | O actor do level que faz esse Role |
+| `Hero` | Vazio | O pawn de **quem está assistindo**. Em multiplayer, cada jogador vê a si mesmo |
+
+O nome vem de uma lista, com os actors da sequência e os **Binding Tags** dela. Prefira um Binding Tag: ele continua igual quando alguém renomeia o actor.
+
+**At Narrative Role** faz a cena acontecer em volta de alguém, no lugar onde esse alguém está quando ela começa. Anime a sequência em torno da origem do mundo.
+
+## Reagir a um ponto da cena
+
+No Sequencer, crie um **Marked Frame** e dê um nome a ele. Em **Narrative Events**, ligue esse nome a um evento. O graph espera por ele e os actors reagem a ele, como a qualquer outro.
+
+**Also When Skipped** vem ligado: quem pula a cena antes da marca também recebe o evento, então a história não perde nada. Desligue para o que só faz sentido na hora, como um susto.
+
+## Deixar os jogadores pularem
+
+Escolha um evento em **Skip Narrative Event**. Sem ele, ninguém pula. No seu input, chame **Skip Narrative Sequence**:
+
+<CodeTabs
+  client:visible
+  items={[
+    {
+      label: 'C++',
+      language: 'cpp',
+      filename: 'MyController.cpp',
+      code: `#include "NarrativeSequenceLibrary.h"
+
+void AMyController::HandleSkipHeld()
+{
+\tUNarrativeSequenceLibrary::SkipNarrativeSequence(this);
+}`,
+    },
+    {
+      label: 'Blueprint',
+      language: 'text',
+      code: `Get Narrative Sequence            o que este jogador está assistindo agora
+Is Watching Narrative Sequence    para esconder as suas widgets
+Can Skip Narrative Sequence       para mostrar "segure para pular"
+Skip Narrative Sequence           pede para pular`,
+    },
+  ]}
+/>
+
+Quem pula sai por **Skipped**, e o level fica como se a cena tivesse ido até o fim. Em multiplayer, coloque o evento em **Client Narrative Events**, nas [Narrative Settings](/docs/narrative-graph/settings).
+
+## As cinco Tasks
+
+| Task | O que faz |
+| --- | --- |
+| Play Level Sequence | Toca para cada jogador, todos no mesmo ponto, e espera o fim |
+| Control Level Sequence | De outro caminho: pausa, continua, vai a uma marca, muda a velocidade, pula ou para |
+| Wait For Level Sequence | Espera uma marca, ou o fim |
+| Play Level Sequence Actor | Toca uma que já está no level |
+| Load Level Sequence | Deixa carregada. Coloque nas **Background Narrative Tasks** do Beat anterior, e uma cena pesada começa sem espera |
+
+<ParamTable
+  nameLabel="Play Level Sequence"
+  params={[
+    { name: 'Level Sequence', type: 'TSoftObjectPtr<ULevelSequence>', required: true, description: 'Carregada só quando vai ser tocada.' },
+    { name: 'Narrative Roles', type: 'TArray<FNarrativeSequenceRole>', description: 'Quem toma o lugar dos actors da sequência.' },
+    { name: 'At Narrative Role', type: 'FGameplayTag', description: 'Tudo acontece em volta de quem faz esse Role.' },
+    { name: 'Narrative Events', type: 'TArray<FNarrativeSequenceMark>', description: 'Eventos nos Marked Frames.' },
+    { name: 'Times To Play', type: 'int32', default: '1', description: 'Zero repete até outra coisa parar a Task.' },
+    { name: 'Play Rate', type: 'float', default: '1.0', description: 'A velocidade.' },
+    { name: 'Player Control', type: 'ENarrativeSequenceControl', default: 'Automatic', description: 'Automatic deixa parado só quando a sequência tem câmera. Stand Still, sempre. Free joga normalmente.' },
+    { name: 'Hide Hud', type: 'bool', default: 'true', description: 'O HUD da engine, só enquanto o jogador está parado. As suas widgets, quem esconde é o seu jogo.' },
+    { name: 'Hide Player', type: 'bool', default: 'false', description: 'Cada jogador não vê o próprio pawn.' },
+    { name: 'Skip Narrative Event', type: 'FGameplayTag', description: 'Enviar este evento pede para pular.' },
+    { name: 'Who Has To Ask', type: 'ENarrativeQuorum', default: 'Anyone', description: 'Quantos dos jogadores precisam pedir para pular.' },
+    { name: 'Seconds Before Skip', type: 'float', default: '0', description: 'Antes disso o pedido não conta, para ninguém pular sem querer.' },
+  ]}
+/>
+
+<Accordion
+  client:visible
+  defaultOpenIndex={-1}
+  items={[
+    {
+      title: 'Campos avançados',
+      content:
+        'From Mark e To Mark tocam só um trecho da sequência. Plays On Server (true) também move o level em um servidor dedicado. When Finished (None) diz o que acontece com o que a cena moveu. Go To End When Stopped (false) deixa o level como no fim quando outra coisa para a Task. When Resumed (Continue) diz o que acontece ao carregar um save no meio: continuar, começar de novo ou ir para o fim.',
+    },
+  ]}
+/>
+
+## Em um actor
+
+A reação **Play Level Sequence**, no [Narrative Component](/docs/narrative-graph/actors), toca uma sequência com aquele actor nela: um portão com muitas peças, uma ponte que desce. Enquanto a regra valer, o actor fica no fim da sequência. Quando deixa de valer, ela toca de trás para a frente. Ela nunca mexe na câmera nem no jogador.
+
+## Bom saber
+
+- A track de **Transform** também escreve a escala. Se quem entra na cena tem outro tamanho, desligue **Scale** em **Transform Channels**, na track.
+- Cada máquina toca a própria cópia, e o servidor só diz em que ponto ela está. Quem entra no meio entra naquele ponto.
+- O que precisa valer para todos depois da cena, como uma porta aberta, é melhor em um Fact com uma reação. Funciona também para quem não assistiu e depois de carregar um save.
+
+[The Observatory](/docs/narrative-demo/observatory) usa tudo isto em uma história curta.

@@ -1,0 +1,80 @@
+---
+title: Ver rodando
+description: Acompanhe uma história no graph durante o Play, pare com breakpoints e entenda o que o compilador diz.
+manual: narrative-graph
+section: help
+order: 1
+updatedAt: 2026-12-23
+---
+import Callout from '@components/docs/Callout.astro';
+import ShortcutBar from '@components/docs/ShortcutBar.astro';
+import MediaSlot from '@components/media/MediaSlot.astro';
+
+Deixe o graph aberto enquanto você joga. Ele mostra onde a história está, e um balão em cima do node que está rodando diz o que falta: `In progress (2/3)`, `In progress (4.5 s left)`.
+
+<MediaSlot
+  src="/media/narrative-graph/play-debug.png"
+  alt="Um graph durante o Play, com o balão em cima do node que está rodando e os fios acesos"
+  windowTitle="Durante o Play"
+/>
+
+| O que você vê | O que significa |
+| --- | --- |
+| Borda verde, linha acesa | Está rodando |
+| Borda verde tracejada | Está esperando as **Narrative Conditions** dele |
+| Node apagado | A história já passou por ele |
+| Borda vermelha | Parou em um breakpoint, ou tem um erro. O erro fica escrito no node |
+| Borda vermelha tracejada | A classe dele foi apagada. Os valores continuam guardados |
+
+Os fios por onde a história passou ficam acesos. A lista de um Beat mostra o progresso de cada Task na própria linha. Quando a história passa de novo pelo mesmo node, o balão diz `time 2`.
+
+- Com mais de uma narrativa do mesmo graph, escolha qual na barra. Com mais de uma janela de Play, o nome diz de qual janela ela é.
+- Quando ela termina, o graph continua mostrando por onde ela passou, até outra começar ou o Play acabar.
+- Durante o Play, o graph é só leitura.
+
+## Breakpoints
+
+O jogo para **antes** de o node rodar, e o graph abre com uma seta em cima dele.
+
+<ShortcutBar
+  title="Com um node selecionado"
+  items={[
+    { keys: ['F9'], action: 'Marca ou desmarca um breakpoint' },
+    { keys: ['F10'], action: 'Step Over: roda este node e para no próximo' },
+    { keys: ['F11'], action: 'Step Into: o mesmo, entrando em um Subgraph' },
+  ]}
+/>
+
+<MediaSlot
+  src="/media/narrative-graph/breakpoint.png"
+  alt="O jogo parado em um breakpoint, com uma seta em cima do node"
+  windowTitle="Breakpoint"
+/>
+
+- **Resume**, na barra, continua.
+- **Disable Breakpoint**, no menu do clique direito, desliga sem apagar. O menu ao lado do **Play** faz isso com todos.
+- São só seus. Ficam nas suas preferências, e não no asset.
+- Com o jogo parado, todas as narrativas esperam, e todas as janelas de Play param juntas.
+
+## Compiler Results
+
+Salvar e dar Play já compilam sozinhos. Com erro, a narrativa não começa. Com aviso, começa. O cook e o **Validate Assets** mostram as mesmas mensagens.
+
+| Mensagem | O que fazer |
+| --- | --- |
+| **Fill** Narrative Event Tag **in** Beat | Preencher o campo |
+| **is empty in** Beat | Escolher uma Task para a entrada vazia, ou remover |
+| **does not exist anymore** | A classe foi apagada. Os valores ficam guardados, e voltam se ela voltar |
+| **This pin does not exist anymore** | Uma saída sumiu. Religar o fio vermelho em outra |
+| **comes from** X, **which does not exist anymore** | A variável de onde vinha o valor foi apagada. Escolher outra no botão de elo |
+| **comes from** X, **which is of another type** | O tipo da variável mudou, e não serve mais ali |
+| **never calls Finish Narrative Task** | A Task nunca termina, e a narrativa para nela |
+| **finishes with** X, **which is not one of its Outcomes** | O nome não existe na lista da Task |
+| **is noticed by every player of the narrative** | Um lembrete: uma narrativa que ninguém conhece tem um som ou uma câmera para todos. Se não for de propósito, mude o **Seen By** |
+| **is not connected to Start** | Um aviso: esse node nunca roda |
+
+<Callout variant="tip" title="Dentro da sua própria Task">
+  Os breakpoints do Blueprint dela funcionam como sempre.
+</Callout>
+
+Se a história não anda, vá para [Solução de problemas](/docs/narrative-graph/troubleshooting).

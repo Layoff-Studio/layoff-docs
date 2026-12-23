@@ -1,0 +1,110 @@
+---
+title: Nodes de fluxo
+description: Todos os nodes que escolhem o caminho de uma narrativa, de Sequence e Join a Loop, Subgraph e Checkpoint, com desenhos de como se ligam.
+manual: narrative-graph
+section: features
+order: 3
+updatedAt: 2026-12-23
+---
+import Callout from '@components/docs/Callout.astro';
+import FlowGraph from '@components/docs/FlowGraph.astro';
+import ParamTable from '@components/docs/ParamTable.astro';
+import decision from '@/content/graphs/concept-decision.json';
+import loop from '@/content/graphs/concept-loop.json';
+import parallel from '@/content/graphs/concept-parallel.json';
+import retry from '@/content/graphs/concept-retry.json';
+
+| Node | O que faz |
+| --- | --- |
+| Start | Onde a narrativa começa. Todo graph tem um |
+| Narrative Outcome | Encerra a narrativa inteira, mesmo com outros caminhos ainda rodando. O nome dele diz como ela terminou |
+| Branch | Um caminho quando todas as Conditions dele são verdadeiras, outro quando não são |
+| Sequence | Roda as saídas em ordem. Cada caminho vai até onde der sem esperar, e só depois começa o próximo |
+| Join | Reúne caminhos |
+| Random | Sorteia um caminho, com peso |
+| Loop | Repete o que está dentro dele |
+| Do Once | Deixa o fluxo passar só na primeira vez. **Reset** deixa passar de novo |
+| Gate | Deixa o fluxo passar só enquanto está aberto. Começa fechado, e tem **Open**, **Close** e **Toggle** |
+| Switch On Narrative Decision | Um caminho por resposta, e um para quando nada foi decidido |
+| Narrative Subgraph | Roda outro Narrative Graph, e segue pelo Outcome dele |
+| Narrative Checkpoint | Guarda este momento |
+| Return To Narrative Checkpoint | Volta para ele |
+| Reveal Narrative | Muda o quanto o jogador sabe. Veja [Roles e Awareness](/docs/narrative-graph/roles-and-awareness) |
+
+Uma Task colocada direto no graph também é um node, com uma saída por resultado.
+
+## Duas coisas ao mesmo tempo
+
+O **Sequence** divide o caminho e o **Join** reúne de novo. Aqui um caminho é guiado e o outro é escondido, e a narrativa termina quando os dois acabam:
+
+<FlowGraph {...parallel} />
+
+<ParamTable
+  nameLabel="Join"
+  params={[
+    { name: 'Input Count', type: 'int32', default: '2', description: 'Quantos caminhos chegam.' },
+    { name: 'Mode', type: 'ENarrativeJoinMode', default: 'All', description: 'Todos, o primeiro, ou uma quantidade deles.' },
+    { name: 'Required Count', type: 'int32', default: '1', description: 'Quantos, no modo Count.' },
+  ]}
+/>
+
+Uma entrada sem fio não conta. Um Join continua uma vez a cada vez que os caminhos se separam, então ele também funciona dentro de um Loop.
+
+## Repetir
+
+Um Loop roda as Tasks que estão **dentro dele**, uma depois da outra, e depois o que está ligado em **Body**. A próxima volta começa sozinha, então nenhum fio precisa voltar:
+
+<FlowGraph {...loop} caption="Três caixas para o navio, em um node só." />
+
+<ParamTable
+  nameLabel="Loop"
+  params={[
+    { name: 'Count', type: 'int32', default: '3', description: 'Quantas voltas.' },
+    { name: 'Repeat Forever', type: 'bool', default: 'false', description: 'Só acaba junto com a narrativa, ou quando uma Task dentro dele não termina como Completed. Ponha algo que espere no meio.' },
+    { name: 'Narrative Tasks', type: 'TArray<UNarrativeTask*>', description: 'O que roda em cada volta, na ordem.' },
+    { name: 'Use Next Input', type: 'bool', default: 'false', description: 'A volta seguinte começa quando um fio chega em Next, e não no fim da anterior.' },
+  ]}
+/>
+
+- Use a lista para uma sequência simples, e o **Body** para o que se divide em caminhos.
+- Uma Task que não termina como **Completed** sai do Loop na hora, por uma saída com o nome do resultado. É o jeito de parar no meio.
+
+## Escolher pelo que foi decidido
+
+Uma Decision fica lembrada, então ela pode importar muito depois. O **Switch On Narrative Decision** tem um caminho para cada resposta que você listar:
+
+<FlowGraph {...decision} caption="Não decidir também é uma resposta." />
+
+Uma resposta fora da lista também sai por **Not Decided**, com um aviso no log. Veja [Facts, Decisions e Events](/docs/narrative-graph/facts-decisions-events).
+
+## Tentar de novo
+
+Ponha a parte difícil em outro graph, rode com um **Narrative Subgraph**, e ligue o final ruim dele a um **Return To Narrative Checkpoint**:
+
+<FlowGraph {...retry} />
+
+- As variáveis da narrativa voltam junto. Em **Narrative Facts**, o Checkpoint também diz quais Facts voltam.
+- Sem um Checkpoint antes dele, a narrativa volta para o começo.
+- O que aconteceu depois do Checkpoint também sai da tela do jogador, então as tentativas que falharam não se acumulam.
+
+[The Long Night](/docs/narrative-demo/long-night) usa exatamente isso.
+
+## Narrative Subgraph
+
+<ParamTable
+  params={[
+    { name: 'Narrative Graph', type: 'UNarrativeGraph*', required: true, description: 'O graph que vai rodar. Cada Outcome dele vira uma saída.' },
+    { name: 'Override Narrative Awareness', type: 'bool', default: 'false', description: 'Escolhe o quanto o jogador sabe do que roda aqui, mesmo quando esta narrativa é escondida.' },
+    { name: 'Narrative Awareness', type: 'ENarrativeAwareness', default: 'Aware', description: 'Sem a opção acima, ele nunca mostra mais do que a narrativa que o roda.' },
+  ]}
+/>
+
+- Ele sai por **Failed** se foi parado ou não pôde rodar.
+- Ele é para os mesmos jogadores da narrativa que o roda, a não ser que tenha uma Audience própria.
+- Uma variável com o mesmo nome e tipo nos dois graphs entra no começo e volta no fim.
+- Para começar uma narrativa sem esperar por ela, use a Task **Start Narrative**.
+
+<Callout variant="warning" title="Um Outcome encerra tudo">
+  Um Narrative Outcome para todos os outros caminhos da narrativa. Se algo precisa terminar primeiro, reúna os caminhos
+  com um Join antes dele.
+</Callout>

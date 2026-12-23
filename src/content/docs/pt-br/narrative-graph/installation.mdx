@@ -1,0 +1,126 @@
+---
+title: Instalação
+description: Adicione o Narrative Graph a um projeto da Unreal Engine 5.8, confira se ele funciona e ligue os módulos dele quando escrever C++.
+manual: narrative-graph
+section: getting-started
+order: 2
+updatedAt: 2026-12-23
+---
+import Callout from '@components/docs/Callout.astro';
+import CodeTabs from '@components/docs/CodeTabs';
+import FileTree from '@components/docs/FileTree.astro';
+import StepItem from '@components/docs/StepItem.astro';
+import Steps from '@components/docs/Steps.astro';
+
+## O que você precisa
+
+- **Unreal Engine 5.8.** É a versão em que o plugin é feito e testado.
+- **Um projeto C++**, porque o plugin vem como código-fonte. Em um projeto Blueprint, **Tools > New C++ Class** cria o que falta.
+- Acesso ao repositório do plugin.
+
+O único outro plugin que ele usa é o **Engine Asset Definitions**, que já vem com a engine.
+
+## Adicionar a um projeto
+
+<Steps>
+  <StepItem title="Feche o editor e clone o plugin">
+    Na pasta do seu projeto:
+
+    ```bash
+    git clone https://github.com/Layoff-Studio/narrative-graph Plugins/NarrativeGraph
+    ```
+
+    A pasta precisa ficar como `Plugins/NarrativeGraph`, com o `NarrativeGraph.uplugin` logo dentro dela.
+  </StepItem>
+  <StepItem title="Abra o projeto">
+    A Unreal pergunta se deve compilar os módulos que faltam. Aceite, ou compile o projeto pela sua IDE.
+  </StepItem>
+  <StepItem title="Confira se ele está ligado">
+    Em **Edit > Plugins**, procure por **Narrative Graph**. Ele está na categoria **Narrative**.
+  </StepItem>
+</Steps>
+
+## Conferir se funciona
+
+1. No Content Browser, use o clique direito. O menu tem uma seção **Narrative**, com **Narrative Graph** dentro dela.
+2. Ao lado do botão **Play** há um drop-down novo, onde você escolhe a narrativa do level.
+3. **Project Settings > Plugins** tem uma página **Narrative Settings**.
+
+## Os módulos
+
+O jogo só leva os de Runtime. O graph que você desenha e o editor ficam fora do jogo empacotado.
+
+<FileTree
+  title="Plugins/NarrativeGraph"
+  nodes={[
+    {
+      name: 'NarrativeGraph.uplugin',
+      type: 'file',
+    },
+    {
+      name: 'Source',
+      type: 'folder',
+      children: [
+        { name: 'NarrativeCore', type: 'folder', badge: 'Runtime', comment: 'Configurações e o que os outros compartilham' },
+        { name: 'NarrativeGraph', type: 'folder', badge: 'Runtime', comment: 'O que roda no jogo', highlight: true },
+        { name: 'NarrativeTasks', type: 'folder', badge: 'Runtime', comment: 'Tasks prontas' },
+        { name: 'NarrativeGameplay', type: 'folder', badge: 'Runtime', comment: 'Component, triggers e reações' },
+        { name: 'NarrativeSequencer', type: 'folder', badge: 'Runtime', comment: 'Cutscenes' },
+        { name: 'NarrativeNodes', type: 'folder', badge: 'UncookedOnly', comment: 'O graph que você desenha, e o compilador dele' },
+        { name: 'NarrativeEditor', type: 'folder', badge: 'Editor', comment: 'A janela do asset' },
+        { name: 'NarrativeTests', type: 'folder', badge: 'Editor', comment: 'Testes automáticos' },
+      ],
+    },
+  ]}
+/>
+
+Cada módulo só conhece os que estão acima dele.
+
+## Ligar os módulos em C++
+
+Você só precisa disso para escrever as suas classes ou chamar o plugin em C++. A Unreal não acrescenta sozinha, e sem isso a classe não compila.
+
+<CodeTabs
+  client:visible
+  items={[
+    {
+      label: 'Tasks, Conditions, nodes',
+      language: 'csharp',
+      filename: 'Source/MyGame/MyGame.Build.cs',
+      code: `PublicDependencyModuleNames.AddRange(new string[]
+{
+\t"GameplayTags",
+\t"NarrativeGraph"
+});`,
+    },
+    {
+      label: '+ Triggers e reações',
+      language: 'csharp',
+      filename: 'Source/MyGame/MyGame.Build.cs',
+      code: `PublicDependencyModuleNames.AddRange(new string[]
+{
+\t"GameplayTags",
+\t"NarrativeGraph",
+\t"NarrativeGameplay"
+});`,
+    },
+    {
+      label: '+ Cutscenes',
+      language: 'csharp',
+      filename: 'Source/MyGame/MyGame.Build.cs',
+      code: `PublicDependencyModuleNames.AddRange(new string[]
+{
+\t"GameplayTags",
+\t"NarrativeGraph",
+\t"NarrativeSequencer"
+});`,
+    },
+  ]}
+/>
+
+<Callout variant="note" title="Com Iris">
+  A própria Unreal pede `net.SubObjects.DefaultUseSubObjectReplicationList=1`, em `[SystemSettings]` do
+  `DefaultEngine.ini`, quando um projeto usa Iris. O plugin não acrescenta nenhuma exigência dele.
+</Callout>
+
+A seguir: [a sua primeira narrativa](/docs/narrative-graph/first-narrative).

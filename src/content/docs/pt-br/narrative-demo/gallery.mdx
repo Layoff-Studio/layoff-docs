@@ -1,0 +1,68 @@
+---
+title: 03 The Gallery
+description: Siga uma visita guiada enquanto um segredo conta os seus passos. Duas narrativas em um level, com Awareness diferente.
+manual: narrative-demo
+section: examples
+order: 3
+updatedAt: 2026-12-23
+---
+import FlowGraph from '@components/docs/FlowGraph.astro';
+import MediaSlot from '@components/media/MediaSlot.astro';
+import secret from '@/content/graphs/gallery-secret.json';
+import tour from '@/content/graphs/gallery-tour.json';
+
+**Level:** `L_03_Gallery`. **Graphs:** `NG_GalleryTour` e `NG_GallerySecret`.
+
+Um curador recebe você: "Three paintings, no more." (Três quadros, nada mais.) Existe um quarto. "The visit is on the screen. Something else is not." (A visita está na tela. Outra coisa não está.)
+
+<MediaSlot src="/media/narrative-demo/gallery-play.mp4" alt="Uma marca é tocada, e depois uma parede que não está mais lá" />
+
+## O que ele ensina
+
+- Duas narrativas ao mesmo tempo, uma guiada e uma escondida.
+- **Awareness** que muda no meio, de Unaware para Hinted e para Aware.
+- Falar com um **Role**, e não com um actor.
+- Uma **Active Narrative Tag** que ilumina a sala.
+
+## A visita
+
+<FlowGraph {...tour} caption="NG_GalleryTour, a narrativa do level." />
+
+<MediaSlot src="/media/narrative-demo/gallery-tour-graph.png" alt="NG_GalleryTour no editor" windowTitle="NG_GalleryTour" />
+
+Ela avisa o curador que a visita começou e que terminou, com **Send Narrative Event** e o **Target Narrative Role** `Gallery.Curator`. O graph não sabe qual actor é o curador.
+
+A narrativa inteira tem a **Active Narrative Tag** `Gallery.Tour`. As luzes dos três quadros ficam acesas enquanto ela roda, e nada no graph acende ou apaga essas luzes.
+
+## O segredo
+
+<FlowGraph {...secret} caption="NG_GallerySecret, que começa em Unaware." />
+
+<MediaSlot src="/media/narrative-demo/gallery-secret-graph.png" alt="NG_GallerySecret no editor" windowTitle="NG_GallerySecret" />
+
+| Momento | O que o jogador sabe |
+| --- | --- |
+| Antes da primeira marca | Nada. A narrativa está rodando, e a tela não mostra |
+| Depois da primeira marca | Que existe algo. O **Reveal Narrative** vai para **Hinted**, com **Include Past** desligado |
+| Depois das outras duas | Tudo, inclusive o que já aconteceu. **Include Past** está ligado |
+
+Um Beat de uma narrativa escondida também tem título e texto. Eles só aparecem quando o jogador pode saber deles, então você escreve a história uma vez só.
+
+## O level
+
+| Actor | O que o Narrative Component dele tem |
+| --- | --- |
+| Secret Keeper | **On Start**, com `NG_GallerySecret` em **Narrative To Start** |
+| Dawn, Tide e Ember Area | **On Overlap**, envia `Gallery.Painting`, **Only Once** |
+| Dawn, Tide e Ember Light | **While** `Gallery.Tour` está ativa: a luz fica acesa |
+| The Curator | O Role `Gallery.Curator`, e **When** `Gallery.TourDone` chega para ele: uma luz |
+| Mark 1, 2 e 3 | **On Overlap**, envia `Gallery.Shard`, **Only Once**. **When** ele chega para ela: uma luz |
+| The Wall That Is Not | **While** `Gallery.SecretOpen is True`: sai do lugar |
+| Hidden Room | **On Overlap**, envia `Gallery.SecretFound`, com **Wait For Narrative** |
+
+O **Secret Keeper** é o jeito mais curto de começar uma segunda narrativa junto com o level: uma **Trigger Box** vazia com um trigger **On Start**.
+
+## Experimente
+
+- Comece `NG_GallerySecret` em **Aware** e jogue de novo. Ela vira uma segunda missão, e nenhum node mudou.
+- Remova o primeiro **Reveal Narrative**. Agora o segredo só surpreende o jogador no fim.

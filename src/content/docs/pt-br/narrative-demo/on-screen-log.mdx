@@ -1,0 +1,66 @@
+---
+title: O log na tela
+description: Como os exemplos mostram o título, os passos, o progresso e o tempo que falta do que o jogador sabe, com uma widget só.
+manual: narrative-demo
+section: guides
+order: 1
+updatedAt: 2026-12-23
+---
+import Callout from '@components/docs/Callout.astro';
+import MediaSlot from '@components/media/MediaSlot.astro';
+
+Todo exemplo tem um painel com o título "WHAT YOU KNOW" (O que você sabe). Ele lista as narrativas do jogador, com os Beats, as Tasks, o progresso e as contagens delas. Nenhum graph fala dele. Ele só lê o que o plugin já sabe.
+
+<MediaSlot
+  src="/media/narrative-demo/on-screen-log.png"
+  alt="O painel com uma narrativa, os passos dela, o progresso e o tempo que falta"
+/>
+
+É a interface mais simples possível, feita para acompanhar os exemplos. A sua pode ser qualquer coisa, porque o plugin entrega os dados e nenhuma widget.
+
+## As três peças
+
+| Asset | O que faz |
+| --- | --- |
+| `BP_ExampleGameMode` | Estende o do template Third Person, e só muda a **HUD Class** |
+| `BP_ExampleHUD` | No Begin Play, cria a widget para o jogador dele e a coloca na tela |
+| `WBP_NarrativeLog` | Lê o que o jogador sabe, e escreve |
+
+## Como ele lê
+
+A widget chama a função **Refresh** dela a cada 0,2 segundo. Isto é tudo que ela faz:
+
+```text no-numbers
+Narrative Player Subsystem  >  Get Narratives  >  For Each (Narrative View)
+  Narrative Title está vazio ?    escreve  "? ? ?   (something is going on)"
+  senão                           escreve  Narrative Title (Narrative Status)
+
+  For Each Narrative Beats  (Beat View)
+    escreve  Narrative Beat Title, quando ele tem um
+
+    For Each Narrative Tasks  (Task View)
+      escreve  Narrative Task Text
+      Goal > 0 ?                        acrescenta  Progress/Goal
+      Narrative Status is Completed ?   acrescenta  "- done"
+      Get Narrative Time Left > 0 ?     acrescenta  os segundos que faltam
+```
+
+<MediaSlot src="/blueprints/narrative-log.txt" alt="WBP_NarrativeLog: Refresh" />
+
+| Do subsystem | O que o painel usa |
+| --- | --- |
+| **Narrative View** | O título e o status |
+| **Narrative Beat View** | O título de cada momento, na ordem em que aconteceram |
+| **Narrative Task View** | O texto, o progresso e o objetivo |
+| **Get Narrative Time Left** | A contagem. É a mesma em todas as máquinas |
+
+## Por que nada vaza
+
+- O **Narrative Player Subsystem** só tem o que este jogador sabe. Um segredo não chega ao painel, nem na máquina do anfitrião.
+- Uma Task sem **Narrative Player Text** não chega, então o que é só do designer fica de fora.
+- Uma narrativa **Hinted** vem sem título e sem Tasks. O painel só diz "? ? ?   (something is going on)" (algo está acontecendo).
+
+<Callout variant="tip" title="Para uma interface de verdade">
+  Use **On Narrative Changed** em vez de um timer. Ele diz o que mudou, e com **Already Active** você sabe o que não
+  anunciar para quem acabou de chegar. Veja [Multiplayer](/docs/narrative-graph/multiplayer).
+</Callout>

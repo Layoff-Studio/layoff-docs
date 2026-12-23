@@ -1,0 +1,135 @@
+---
+title: O editor
+description: Como desenhar, ler e organizar um Narrative Graph, com a Toolbox, o botão Format, os fios e todos os atalhos.
+manual: narrative-graph
+section: features
+order: 1
+updatedAt: 2026-12-23
+---
+import FlowGraph from '@components/docs/FlowGraph.astro';
+import ParamTable from '@components/docs/ParamTable.astro';
+import ShortcutBar from '@components/docs/ShortcutBar.astro';
+import MediaSlot from '@components/media/MediaSlot.astro';
+import example from '@/content/graphs/concept-beat.json';
+
+A janela funciona como a de um Blueprint: o graph no meio, a **Toolbox** com tudo que cabe em uma narrativa, o **Details** do que está selecionado e o **Compiler Results**. Salvar e dar Play já compilam sozinhos.
+
+<MediaSlot
+  src="/media/narrative-graph/editor-window.png"
+  alt="O editor do Narrative Graph, com a Toolbox, o graph e o Details"
+  windowTitle="Editor do Narrative Graph"
+/>
+
+Para criar um graph, use o clique direito no Content Browser e escolha **Narrative > Narrative Graph**.
+
+## Ler o graph
+
+A linha colorida que atravessa cada node é a história indo de um pino ao outro. Em cima dela fica o nome, e embaixo o que acontece. A cor diz o que o node é:
+
+<FlowGraph {...example} caption="Um Beat com as cinco listas. Os quadrados azuis são Tasks, e os verdes são Conditions." />
+
+| Tipo | Cor | O que é | Exemplos |
+| --- | --- | --- | --- |
+| Beat, Story | Âmbar | Um momento da história, ou algo que muda a própria história | Narrative Beat, Reveal Narrative, nodes do seu projeto |
+| Task | Azul | Algo que acontece, ou que precisa acontecer | Wait, Spawn Actor, Play Sound |
+| Condition | Verde | Uma pergunta de sim ou não | Narrative Fact, Distance |
+| Flow | Cinza | Só o caminho | Branch, Sequence, Loop, Narrative Checkpoint |
+| Start And End | Vermelho | Onde começa e como termina | Start, Narrative Outcome |
+
+As cores estão em **Project Settings > Plugins > Narrative Settings > Graph Colors**.
+
+## Colocar coisas nele
+
+- **Arraste** da Toolbox para o graph, para um pino, para um node ou para uma lista dele. Uma linha azul mostra o lugar.
+- O **+** de cada lista abre os mesmos itens. Digite para achar um, e aperte **Enter**.
+- Dê **duplo clique** em um item para abrir o Blueprint ou o código dele.
+- **New** cria uma Task, uma Condition ou um node seu, em Blueprint ou C++.
+- Uma Condition solta em um lugar vazio vira um **Branch** com ela dentro.
+
+<MediaSlot src="/media/narrative-graph/toolbox-drag.mp4" alt="Uma Task arrastada da Toolbox para um Beat" />
+
+## Organizar
+
+**Format** põe a história da esquerda para a direita, com o caminho principal em linha reta e os outros embaixo dele. Com dois ou mais nodes selecionados, ele só mexe neles. **Ctrl+Z** desfaz.
+
+**Automatic**, no menu do botão, diz o que o graph faz sozinho:
+
+| Opção | O que acontece |
+| --- | --- |
+| Never | Nada |
+| New Nodes | Um node criado a partir de um fio nasce alinhado com ele, e nunca em cima de outro. É o padrão |
+| Whole Graph | Tudo se organiza de novo a cada mudança |
+
+<MediaSlot src="/media/narrative-graph/format.mp4" alt="Um graph bagunçado, antes e depois do botão Format" />
+
+## As configurações da narrativa
+
+Com nada selecionado, o Details mostra o próprio graph:
+
+<ParamTable
+  params={[
+    { name: 'Narrative Title', type: 'FText', description: 'O que o jogador lê sobre ela. Sem ele, só os Beats aparecem na interface.' },
+    { name: 'Narrative Audience', type: 'UNarrativeAudience*', default: 'None', description: 'Quem participa dela. None quer dizer todos os jogadores.' },
+    { name: 'Narrative Player Policy', type: 'UNarrativePlayerPolicy*', default: 'None', description: 'O que acontece quando os jogadores dela saem, voltam ou vão para outro level. None usa a do projeto.' },
+    { name: 'Narrative Awareness', type: 'ENarrativeAwareness', default: 'Aware', description: 'O quanto o jogador sabe quando a narrativa começa.' },
+    { name: 'Active Narrative Tag', type: 'FGameplayTag', description: 'Deixa o jogo saber enquanto esta narrativa está rodando.' },
+    { name: 'Narrative Roles', type: 'TArray<FNarrativeRole>', description: 'Roles que esta narrativa encontra do jeito dela. Os outros são achados entre os actors do level.' },
+    { name: 'Narrative Variables', type: 'FInstancedPropertyBag', description: 'O que cada narrativa deste graph guarda só para ela.' },
+  ]}
+/>
+
+## Atalhos
+
+<ShortcutBar
+  title="Editar"
+  items={[
+    { keys: ['F7'], action: 'Compila' },
+    { keys: ['C'], action: 'Comentário em volta da seleção' },
+    { keys: ['Q'], action: 'Endireita os fios' },
+    { keys: ['Shift', 'W A S D'], action: 'Alinha os nodes' },
+    { keys: ['F2'], action: 'Renomeia o Beat' },
+    { keys: ['Ctrl', 'C X V D'], action: 'Copia, recorta, cola e duplica', context: 'Vale também entre graphs e entre projetos' },
+    { keys: ['Shift', 'Delete'], action: 'Apaga, e liga o que vinha antes ao que vinha depois' },
+    { keys: ['Alt', 'F'], action: 'Organiza os nodes selecionados, ou o graph inteiro' },
+    { keys: ['Alt', 'Shift', 'F'], action: 'Organiza o graph inteiro' },
+  ]}
+/>
+
+<ShortcutBar
+  title="Andar pelo graph"
+  items={[
+    { keys: ['Alt', 'G'], action: 'Abre o Blueprint ou o código', context: 'Ou duplo clique no node' },
+    { keys: ['Alt', '→'], action: 'Seleciona tudo que vem depois' },
+    { keys: ['Alt', '←'], action: 'Seleciona tudo que vem antes' },
+    { keys: ['Ctrl', '→'], action: 'Vai para o próximo node' },
+    { keys: ['Ctrl', '←'], action: 'Vai para o node anterior' },
+    { keys: ['Alt', 'W'], action: 'Troca o estilo dos fios' },
+    { keys: ['Alt', 'Shift', 'W'], action: 'Mostra ou esconde os pontos que correm nos fios' },
+  ]}
+/>
+
+<ShortcutBar
+  title="Segure e clique para colocar um node"
+  items={[
+    { keys: ['T'], action: 'Narrative Beat' },
+    { keys: ['B'], action: 'Branch' },
+    { keys: ['S'], action: 'Sequence' },
+    { keys: ['J'], action: 'Join' },
+    { keys: ['L'], action: 'Loop' },
+    { keys: ['G'], action: 'Gate' },
+    { keys: ['O'], action: 'Do Once' },
+    { keys: ['R'], action: 'Reroute' },
+    { keys: ['W'], action: 'Wait' },
+    { keys: ['E'], action: 'Wait For Narrative Event' },
+    { keys: ['D'], action: 'Switch On Narrative Decision' },
+    { keys: ['X'], action: 'Narrative Outcome' },
+  ]}
+/>
+
+Puxando um fio, basta apertar a tecla: o node já nasce ligado. Para trocar uma tecla, ou dar uma a um node seu, use **Narrative Settings > Node Shortcuts**.
+
+## Deixar do seu jeito
+
+Os fios, os espaços e as teclas estão em **Editor Preferences > Plugins > Narrative Graph**. São de cada pessoa e não mudam nenhum asset. A lista completa está em [Configurações](/docs/narrative-graph/settings).
+
+Durante o Play o graph é só leitura, porque o que está rodando depende dele. Veja [Ver rodando](/docs/narrative-graph/debugging).

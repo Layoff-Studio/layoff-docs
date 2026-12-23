@@ -1,0 +1,127 @@
+---
+title: 02 The Old Lighthouse
+description: Ache três fusíveis e acenda a torre de novo, com uma Task, uma Condition e um node seus, feitos em Blueprint.
+manual: narrative-demo
+section: examples
+order: 2
+updatedAt: 2026-12-23
+---
+import Callout from '@components/docs/Callout.astro';
+import FlowGraph from '@components/docs/FlowGraph.astro';
+import ParamTable from '@components/docs/ParamTable.astro';
+import MediaSlot from '@components/media/MediaSlot.astro';
+import graph from '@/content/graphs/lighthouse.json';
+
+**Level:** `L_02_Lighthouse`. **Graph:** `NG_Lighthouse`.
+
+A luz apagou, e a maré levou três fusíveis. Você os acha, vai até o painel no pé da torre, e a luz volta em três passos.
+
+<MediaSlot src="/media/narrative-demo/lighthouse-play.mp4" alt="A luz da torre volta, passo a passo" />
+
+## O que ele ensina
+
+- Criar uma **Task**, uma **Condition** e um **node** em Blueprint.
+- A narrativa do level, que começa sozinha.
+- Itens que esperam a história pedir por eles.
+
+## O graph
+
+<FlowGraph {...graph} caption="NG_Lighthouse. As três legendas, a condição e a contagem são Blueprints do exemplo." />
+
+<MediaSlot src="/media/narrative-demo/lighthouse-graph.png" alt="NG_Lighthouse no editor" windowTitle="NG_Lighthouse" />
+
+O level diz isso em uma placa: "This narrative starts with the level: see it next to the Play button" (Esta narrativa começa com o level: veja ao lado do botão Play).
+
+**Os fusíveis** são um Beat com uma Task: **Wait For Narrative Event** com **Count** 3. O jogador vê "Find the fuses" (Ache os fusíveis), com o progresso.
+
+**O painel** não tem trigger. O Beat espera uma Condition, que pergunta se o jogador está perto de quem faz `Lighthouse.Panel`.
+
+**A contagem** tem duas saídas. **Tick** soma 1 em `Lighthouse.Charge` a cada vez, e acende mais uma lâmpada. **Finished** liga a torre.
+
+## O level
+
+| Actor | O que o Narrative Component dele tem |
+| --- | --- |
+| Fuse 1, 2 e 3 | **On Overlap**, envia `Lighthouse.Fuse`, com **Only Once** e **When Too Early** em **Wait For Narrative** |
+| Os mesmos três | **When** `Lighthouse.Fuse` chega, com **Only When Target**: escondido |
+| Panel | O Role `Lighthouse.Panel` |
+| Charge 1, 2 e 3 | **While** `Lighthouse.Charge >= 1`, `2` ou `3`: visível, com uma luz |
+| Light Bulb, Beam A, Beam B | **While** `Lighthouse.Lit is True`: luz, facho e movimento |
+
+<Callout variant="tip" title="Por que os fusíveis esperam">
+  A história começa com uma legenda, e só pede os fusíveis depois dela. Um jogador rápido chega ao primeiro antes disso.
+  Com **Wait For Narrative**, o fusível continua lá e conta assim que a história pedir, mesmo que o jogador já esteja
+  parado em cima dele.
+</Callout>
+
+**Only When Target** é o que faz cada fusível esconder só a si mesmo. Os três ouvem o mesmo evento, e cada um confere se aconteceu com ele.
+
+## Os Blueprints
+
+### BPT_ShowSubtitle, uma Task
+
+Escreve uma frase na tela e espera até ela sumir. O título dela no graph é `Say "{Message}"`.
+
+<MediaSlot src="/blueprints/show-subtitle.txt" alt="BPT_ShowSubtitle: Event Graph" />
+
+```text no-numbers
+On Narrative Task Enter  >  Print String (Message, Seconds)  >  Delay (Seconds)  >  Finish Narrative Task
+```
+
+<ParamTable
+  params={[
+    { name: 'Message', type: 'String', default: '...', description: 'A frase, em várias linhas se você quiser.' },
+    { name: 'Seconds', type: 'Float', default: '3.0', description: 'Quanto tempo ela fica, e quanto a narrativa espera.' },
+  ]}
+/>
+
+### BPC_PlayerNearRole, uma Condition
+
+Verdadeira enquanto o jogador está perto de quem faz um Role.
+
+<MediaSlot src="/blueprints/player-near-role.txt" alt="BPC_PlayerNearRole: Is Narrative Condition Met" />
+
+```text no-numbers
+Is Narrative Condition Met
+  Get Narrative Role (Role)  >  Is Valid?
+    sim   return  Get Player Pawn > Get Distance To  <  Distance
+    não   return  false
+```
+
+<ParamTable
+  params={[
+    { name: 'Role', type: 'Gameplay Tag', default: 'None', description: 'De quem estar perto.' },
+    { name: 'Distance', type: 'Float', default: '300', description: 'No graph, este exemplo usa 330.' },
+  ]}
+/>
+
+O plugin já tem uma Condition **Distance**, que também funciona com vários jogadores. Esta está aqui para mostrar como uma Condition é curta.
+
+### BPN_Countdown, um node
+
+Segue por **Tick** algumas vezes, e depois por **Finished**.
+
+<MediaSlot src="/blueprints/countdown.txt" alt="BPN_Countdown: Event Graph" />
+<MediaSlot src="/blueprints/countdown-step.txt" alt="BPN_Countdown: Step" />
+
+```text no-numbers
+On Narrative Node Input  >  Remaining = Steps  >  Set Timer by Function Name ("Step", Interval, looping)
+
+Step  >  Remaining = Remaining - 1  >  Trigger Narrative Output (Tick)
+      >  Remaining <= 0 ?           >  Finish Narrative Node (Finished)
+```
+
+<ParamTable
+  params={[
+    { name: 'Steps', type: 'Integer', default: '3', description: 'Quantos ticks.' },
+    { name: 'Interval', type: 'Float', default: '1.0', description: 'Segundos entre eles. Este exemplo usa 0.8.' },
+    { name: 'Output Pins', type: 'Array of Name', default: 'Tick, Finished', description: 'Nos Class Defaults.' },
+  ]}
+/>
+
+É um node, e não uma Task, porque segue por uma saída enquanto ainda está rodando.
+
+## Experimente
+
+- Ponha **Steps** em 5 na contagem, e adicione mais duas lâmpadas ao level.
+- Mude **When Too Early** para **Send Anyway** em um fusível, corra até ele com a legenda ainda na tela e veja a contagem que nunca fecha. O log explica por quê.
