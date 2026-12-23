@@ -1,9 +1,8 @@
 ---
 /** Manual Switcher + section links. Shared by the desktop sidebar and mobile drawer. */
-import { siteConfig } from '@config/site';
 import { getDocsNavigation, getManualConfig } from '@utils/docs';
+import { getI18n, stripLocale } from '@utils/i18n';
 import { isHubMode } from '@utils/nav';
-import { stripBase, withBase } from '@utils/url';
 import ManualSwitcher from './ManualSwitcher.astro';
 
 interface Props {
@@ -11,10 +10,11 @@ interface Props {
 }
 
 const { manualId } = Astro.props;
+const { locale, t, config, link } = getI18n(Astro.url);
 // Outside the docs of a hub there is no "current" manual, so only the switcher shows.
-const manual = manualId || !isHubMode ? getManualConfig(manualId) : undefined;
-const groups = manual || !isHubMode ? (await getDocsNavigation(manual?.id)).groups : [];
-const current = stripBase(Astro.url.pathname).replace(/\/+$/, '');
+const manual = manualId || !isHubMode ? getManualConfig(manualId, locale) : undefined;
+const groups = manual || !isHubMode ? (await getDocsNavigation(manual?.id, locale)).groups : [];
+const current = stripLocale(Astro.url.pathname).replace(/\/+$/, '');
 ---
 
 {
@@ -32,14 +32,14 @@ const current = stripBase(Astro.url.pathname).replace(/\/+$/, '');
 
 {
   groups.length > 0 && (
-    <nav class="docs-nav" data-glider aria-label={`${manual?.name ?? siteConfig.site.name} sections`}>
+    <nav class="docs-nav" data-glider aria-label={t('docs.sections', { name: manual?.name ?? config.site.name })}>
       {groups.map((group) => (
         <div>
           <h2 class="docs-nav-label">{group.label}</h2>
           <ul>
             {group.items.map((item) => (
               <li>
-                <a href={withBase(item.slug)} aria-current={current === item.slug ? 'page' : undefined}>
+                <a href={link(item.slug)} aria-current={current === item.slug ? 'page' : undefined}>
                   <span>{item.title}</span>
                   {item.badge && <small>{item.badge}</small>}
                 </a>

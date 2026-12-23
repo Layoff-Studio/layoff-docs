@@ -1,9 +1,8 @@
 import type { APIRoute } from 'astro';
-import { siteConfig } from '@config/site';
 import { docHref, getDocManualId, getPublishedDocs } from '@utils/docs';
-import { withBase } from '@utils/url';
+import { getI18n, getLocalePaths } from '@utils/i18n';
 
-const sectionLabels = new Map(siteConfig.sidebarSections.map(({ id, label }) => [id, label]));
+export const getStaticPaths = getLocalePaths;
 
 /**
  * MDX to searchable text. Component props are kept on purpose: CVar names, pin
@@ -26,10 +25,12 @@ function toPlainText(body: string): string {
  * Static JSON index: search suggestions in production, full search during
  * `npm run dev` (Pagefind only exists after `npm run build`).
  */
-export const GET: APIRoute = async () => {
-  const docs = await getPublishedDocs();
+export const GET: APIRoute = async ({ url }) => {
+  const { locale, config, link } = getI18n(url);
+  const sectionLabels = new Map(config.sidebarSections.map(({ id, label }) => [id, label]));
+  const docs = await getPublishedDocs(undefined, locale);
   const payload = docs.map((doc) => ({
-    url: withBase(docHref(doc.id)),
+    url: link(docHref(doc.id)),
     title: doc.data.title,
     description: doc.data.description,
     section: doc.data.sectionLabel ?? sectionLabels.get(doc.data.section) ?? doc.data.section,

@@ -1,0 +1,18 @@
+{
+  "title": "NG_OldSong",
+  "nodes": [
+    {"id": "n0", "title": "Start", "kind": "terminal"},
+    {"id": "n1", "title": "Play the melody of the wall", "kind": "story", "lists": [{"label": "Narrative Tasks", "kind": "task", "items": ["Wait For 4 Events In Order"]}]},
+    {"id": "n2", "title": "Reveal Narrative: Aware", "kind": "story"},
+    {"id": "n3", "title": "Set Station.Song: True", "kind": "task"},
+    {"id": "n4", "title": "Play StartSimulate_Cue", "kind": "task"},
+    {"id": "n5", "title": "Narrative Outcome: Played", "kind": "terminal"}
+  ],
+  "links": [
+    ["n0", "n1"],
+    ["n1", "n2"],
+    ["n2", "n3"],
+    ["n3", "n4"],
+    ["n4", "n5"]
+  ]
+}

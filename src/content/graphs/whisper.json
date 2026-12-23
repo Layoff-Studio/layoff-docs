@@ -1,0 +1,12 @@
+{
+  "title": "NG_Whisper",
+  "nodes": [
+    {"id": "n0", "title": "Start", "kind": "terminal"},
+    {"id": "n1", "title": "Listen", "kind": "story", "lists": [{"label": "Narrative Tasks", "kind": "task", "items": ["Wait For Station.Passage is True"]}]},
+    {"id": "n2", "title": "Narrative Outcome: Silence", "kind": "terminal"}
+  ],
+  "links": [
+    ["n0", "n1"],
+    ["n1", "n2"]
+  ]
+}

@@ -1,8 +1,12 @@
 ---
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '@layouts/BaseLayout.astro';
-import { siteConfig } from '@config/site';
 import { formatDate } from '@utils/docs';
+import { getI18n, getLocalePaths } from '@utils/i18n';
+
+export const getStaticPaths = getLocalePaths;
+
+const { locale, t, config } = getI18n(Astro.url);
 
 const byVersion = (a: string, b: string) => b.localeCompare(a, 'en', { numeric: true });
 const entries = (await getCollection('changelog')).sort(
@@ -13,29 +17,22 @@ const releases = await Promise.all(
   entries.map(async (entry) => ({ ...entry, Content: (await render(entry)).Content }))
 );
 
-const tagLabels = {
-  release: 'Initial release',
-  feature: 'Feature release',
-  fix: 'Bug fixes',
-  breaking: 'Breaking changes',
-};
-
 /** Splits `code` spans out of a plain changelog line. */
 const inline = (text: string) => text.split('`').map((part, idx) => ({ part, code: idx % 2 === 1 }));
 
-const repo = siteConfig.engine.repositoryUrl?.replace(/\/+$/, '');
+const repo = config.engine.repositoryUrl?.replace(/\/+$/, '');
 ---
 
 <BaseLayout
-  title="Changelog"
-  description="Version history, engine compatibility updates and release notes."
-  cta={repo ? { label: 'GitHub releases', href: `${repo}/releases`, external: true } : undefined}
+  title={t('changelog.title')}
+  description={t('changelog.description')}
+  cta={repo ? { label: t('changelog.github'), href: `${repo}/releases`, external: true } : undefined}
 >
   <div class="container page timeline">
     <header data-enter>
-      <p class="eyebrow">Release history</p>
-      <h1>Changelog</h1>
-      {releases.length === 0 && <p class="lead">No release has been published yet.</p>}
+      <p class="eyebrow">{t('changelog.history')}</p>
+      <h1>{t('changelog.title')}</h1>
+      {releases.length === 0 && <p class="lead">{t('changelog.empty')}</p>}
     </header>
 
     {
@@ -45,8 +42,8 @@ const repo = siteConfig.engine.repositoryUrl?.replace(/\/+$/, '');
             <a href={`#v${data.version}`} class="release-version">
               v{data.version}
             </a>
-            <time datetime={data.date.toISOString().slice(0, 10)}>{formatDate(data.date)}</time>
-            <p>{tagLabels[data.tag]}</p>
+            <time datetime={data.date.toISOString().slice(0, 10)}>{formatDate(data.date, locale)}</time>
+            <p>{t(`changelog.${data.tag}`)}</p>
             <div class="release-engines">
               {data.engineVersions.map((version) => (
                 <span class="tag">{version}</span>
@@ -62,7 +59,7 @@ const repo = siteConfig.engine.repositoryUrl?.replace(/\/+$/, '');
                 {data.changes.map((change) => (
                   <li>
                     <span class="change" data-type={change.type} data-pagefind-ignore>
-                      {change.type}
+                      {t(`changelog.${change.type}`)}
                     </span>
                     <span>
                       {inline(change.text).map(({ part, code }) =>

@@ -196,7 +196,23 @@ const ideCodeTransformer = {
 
 const { site, base } = resolveGitHubPagesConfig();
 
-/** Prefixes `[links](/docs/x)` and `![images](/media/x.jpg)` in Markdown with the site base. */
+const templateFile = new URL('./template.json', import.meta.url);
+const templateMode = process.env.TEMPLATE_MODE || JSON.parse(readFileSync(templateFile, 'utf8')).mode;
+const { siteConfig } = await import(
+  templateMode === 'example' ? './examples/site.config.ts' : './src/config/site.config.ts'
+);
+const localeSlugs = (siteConfig.site.locales ?? []).map(({ code }) => code.toLowerCase());
+
+/** Language folder of a page (`content/docs/pt-br/x.mdx` -> `pt-br`), if it has one. */
+function getLocaleSlug(fileURL) {
+  const folder = fileURL?.pathname.match(/\/content\/docs\/([^/]+)\//)?.[1];
+  return localeSlugs.find((slug) => slug === folder);
+}
+
+/**
+ * Prefixes `[links](/docs/x)` and `![images](/media/x.jpg)` in Markdown with the site base.
+ * Links between pages also stay in the language of the page.
+ */
 const markdownBasePath = {
   name: 'ue-kit-markdown-base-path',
   element: {
@@ -205,24 +221,23 @@ const markdownBasePath = {
       const key = node.tagName === 'a' ? 'href' : 'src';
       const url = node.properties?.[key];
       const prefix = base.replace(/\/+$/, '');
-      if (!prefix || typeof url !== 'string' || !/^\/(?!\/)/.test(url)) return;
-      if (url === prefix || url.startsWith(`${prefix}/`)) return;
-      ctx.setProperty(node, key, prefix + url);
+      if (typeof url !== 'string' || !/^\/(?!\/)/.test(url)) return;
+      if (prefix && (url === prefix || url.startsWith(`${prefix}/`))) return;
+      const slug = node.tagName === 'a' && !/\.[a-z0-9]{2,5}(?:[?#]|$)/i.test(url) ? getLocaleSlug(ctx.fileURL) : undefined;
+      if (!prefix && !slug) return;
+      ctx.setProperty(node, key, prefix + (slug ? `/${slug}` : '') + url);
     },
   },
 };
 
-const templateFile = new URL('./template.json', import.meta.url);
-
 /** `example` shows the showcase in `examples/`, `cleared` your own site. See `src/config/mode.ts`. */
-const templateMode = {
+const templateModeIntegration = {
   name: 'ue-kit-template-mode',
   hooks: {
     // `npm run template:*` while the dev server runs: restart it with the other content
     'astro:config:setup': ({ addWatchFile }) => addWatchFile(templateFile),
     'astro:build:done': async ({ dir }) => {
-      const mode = process.env.TEMPLATE_MODE || JSON.parse(readFileSync(templateFile, 'utf8')).mode;
-      if (mode !== 'example') await rm(new URL('examples/', dir), { recursive: true, force: true });
+      if (templateMode !== 'example') await rm(new URL('examples/', dir), { recursive: true, force: true });
     },
   },
 };
@@ -237,7 +252,7 @@ export default defineConfig({
   integrations: [
     react(),
     mdx(),
-    templateMode,
+    templateModeIntegration,
     sitemap({ filter: (page) => !/\/dev\/?$/.test(page) }),
   ],
   markdown: {

@@ -1,11 +1,12 @@
 import { siteConfig, type NavItem } from '@config/site';
+import { getSiteConfig, stripLocale } from './i18n';
 import { isActivePath } from './url';
 
 /** True when 2+ manuals are registered: enables `/hub` and the Manual Switcher. */
 export const isHubMode = siteConfig.manuals.length > 1;
 
-export function getNavItems(): NavItem[] {
-  return siteConfig.nav.filter((item) => {
+export function getNavItems(locale: string): NavItem[] {
+  return getSiteConfig(locale).nav.filter((item) => {
     if (item.requires === 'hub') return isHubMode;
     if (item.requires === 'devConsole') return siteConfig.features.devConsole;
     return true;
@@ -14,7 +15,7 @@ export function getNavItems(): NavItem[] {
 
 export function isNavItemActive(pathname: string, item: NavItem): boolean {
   if (item.external) return false;
-  return isActivePath(pathname, item.match ?? item.href);
+  return isActivePath(stripLocale(pathname), item.match ?? item.href);
 }
 
 export interface Crumb {

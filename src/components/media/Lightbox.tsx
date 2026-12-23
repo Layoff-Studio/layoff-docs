@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Download, X } from 'lucide-react';
+import { useTranslate } from '@components/ui/useTranslate';
 import { withBase } from '@utils/url';
 
 export interface LightboxItem {
@@ -21,6 +22,7 @@ interface LightboxProps {
  * A native modal <dialog> provides the top layer, focus trap, focus return and Esc.
  */
 export default function Lightbox({ items, index, onIndexChange, onClose }: LightboxProps) {
+  const t = useTranslate();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [actualSize, setActualSize] = useState(false);
   const item = items[index];
@@ -67,15 +69,15 @@ export default function Lightbox({ items, index, onIndexChange, onClose }: Light
             100%
           </button>
           <button type="button" aria-pressed={!actualSize} onClick={() => setActualSize(false)}>
-            Fit screen
+            {t('media.fit')}
           </button>
-          <a href={withBase(item.src)} download aria-label="Download image">
+          <a href={withBase(item.src)} download aria-label={t('media.downloadImage')}>
             <Download size={13} />
-            <span>Download</span>
+            <span>{t('media.download')}</span>
           </a>
           <button type="button" onClick={() => dialogRef.current?.close()}>
             <X size={13} />
-            Close <kbd className="kbd">ESC</kbd>
+            {t('shell.close')} <kbd className="kbd">ESC</kbd>
           </button>
         </div>
       </div>
@@ -97,10 +99,10 @@ export default function Lightbox({ items, index, onIndexChange, onClose }: Light
 
       {many && (
         <>
-          <button type="button" className="lightbox-nav" data-dir="prev" aria-label="Previous image" onClick={() => step(-1)}>
+          <button type="button" className="lightbox-nav" data-dir="prev" aria-label={t('media.previousImage')} onClick={() => step(-1)}>
             <ChevronLeft size={20} />
           </button>
-          <button type="button" className="lightbox-nav" data-dir="next" aria-label="Next image" onClick={() => step(1)}>
+          <button type="button" className="lightbox-nav" data-dir="next" aria-label={t('media.nextImage')} onClick={() => step(1)}>
             <ChevronRight size={20} />
           </button>
         </>
@@ -114,7 +116,7 @@ export default function Lightbox({ items, index, onIndexChange, onClose }: Light
               <button
                 key={`${thumb.src}-${idx}`}
                 type="button"
-                aria-label={`Show ${thumb.alt}`}
+                aria-label={t('media.show', { name: thumb.alt })}
                 aria-current={idx === index || undefined}
                 onClick={() => onIndexChange(idx)}
               >

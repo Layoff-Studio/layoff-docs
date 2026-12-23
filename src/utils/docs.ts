@@ -1,5 +1,6 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { siteConfig, type ManualProjectConfig } from '@config/site';
+import { defaultLocale, getLocaleSlug, getSiteConfig, locales } from './i18n';
 
 export type DocEntry = CollectionEntry<'docs'>;
 
@@ -20,9 +21,23 @@ export interface SidebarGroup {
   items: SidebarItem[];
 }
 
+/** Language of a doc, from its folder: `pt-br/guides/setup` -> `pt-BR`. */
+export function getDocLocale(docId: string): string {
+  return locales.find((locale) => {
+    const slug = getLocaleSlug(locale);
+    return slug !== undefined && docId.startsWith(`${slug}/`);
+  }) ?? defaultLocale;
+}
+
+/** Id of a doc without its language: the same for every translation of a page. */
+export function getDocKey(docId: string): string {
+  const slug = getLocaleSlug(getDocLocale(docId));
+  return slug ? docId.slice(slug.length + 1) : docId;
+}
+
 /** Route slug of a doc (`guides/index` -> `guides`). A root `index` keeps its own page. */
 export function docSlug(docId: string): string {
-  return docId.replace(/\/index$/, '');
+  return getDocKey(docId).replace(/\/index$/, '');
 }
 
 export function docHref(docId: string): string {
@@ -51,8 +66,8 @@ export function getEditUrl(doc: DocEntry): string | undefined {
 }
 
 /** Frontmatter dates are UTC midnights: formatting in local time can shift them a day back. */
-export function formatDate(date: Date): string {
-  return date.toLocaleDateString(siteConfig.site.lang, {
+export function formatDate(date: Date, locale = defaultLocale): string {
+  return date.toLocaleDateString(locale, {
     year: 'numeric',
     month: 'short',
     day: 'numeric',
@@ -60,19 +75,27 @@ export function formatDate(date: Date): string {
   });
 }
 
-export function getManualConfig(manualId?: string): ManualProjectConfig | undefined {
-  if (!siteConfig.manuals.length) return undefined;
-  if (!manualId) return siteConfig.manuals[0];
-  return siteConfig.manuals.find((m) => m.id === manualId) || siteConfig.manuals[0];
+export function getManualConfig(manualId?: string, locale = defaultLocale): ManualProjectConfig | undefined {
+  const { manuals } = getSiteConfig(locale);
+  return manuals.find((m) => m.id === manualId) ?? manuals[0];
 }
 
-export async function getPublishedDocs(manualId?: string): Promise<DocEntry[]> {
+/** Every page in one language. A page that has no translation comes in the default one. */
+export async function getPublishedDocs(manualId?: string, locale = defaultLocale): Promise<DocEntry[]> {
   const entries = await getCollection('docs', (doc) => {
     if (doc.data.draft) return false;
     return manualId ? getDocManualId(doc) === manualId : true;
   });
 
-  return entries.sort((a, b) => {
+  const pages = new Map(
+    entries.filter((doc) => getDocLocale(doc.id) === defaultLocale).map((doc) => [doc.id, doc])
+  );
+  for (const doc of locale === defaultLocale ? [] : entries) {
+    const key = getDocKey(doc.id);
+    if (getDocLocale(doc.id) === locale && pages.has(key)) pages.set(key, doc);
+  }
+
+  return [...pages.values()].sort((a, b) => {
     const orderDiff = a.data.order - b.data.order;
     if (orderDiff !== 0) return orderDiff;
     return a.data.title.localeCompare(b.data.title);
@@ -86,13 +109,13 @@ function formatSectionLabel(sectionId: string): string {
     .join(' ');
 }
 
-export async function getDocsNavigation(manualId?: string): Promise<{
+export async function getDocsNavigation(manualId?: string, locale = defaultLocale): Promise<{
   groups: SidebarGroup[];
   flat: SidebarItem[];
 }> {
-  const docs = await getPublishedDocs(manualId);
+  const docs = await getPublishedDocs(manualId, locale);
   const configuredSections = new Map(
-    siteConfig.sidebarSections.map((section) => [section.id, section])
+    getSiteConfig(locale).sidebarSections.map((section) => [section.id, section])
   );
 
   const grouped = new Map<string, SidebarGroup>();
@@ -113,7 +136,7 @@ export async function getDocsNavigation(manualId?: string): Promise<{
     }
 
     group.items.push({
-      id: doc.id,
+      id: getDocKey(doc.id),
       slug: docHref(doc.id),
       title: doc.data.title,
       badge: doc.data.badge,
@@ -142,6 +165,14 @@ export async function getManualHref(manual: ManualProjectConfig): Promise<string
   return (await getDocsNavigation(manual.id)).flat[0]?.slug ?? '/docs';
 }
 
+/** Languages in which a page was really written, the default one included. */
+export async function getDocLocales(docId: string): Promise<string[]> {
+  const key = getDocKey(docId);
+  const translations = await getCollection('docs', (doc) => !doc.data.draft && getDocKey(doc.id) === key);
+  const written = new Set(translations.map((doc) => getDocLocale(doc.id)));
+  return locales.filter((locale) => written.has(locale));
+}
+
 /** Number of published pages per manual id. */
 export async function getDocCounts(): Promise<Record<string, number>> {
   const counts: Record<string, number> = {};
@@ -154,13 +185,14 @@ export async function getDocCounts(): Promise<Record<string, number>> {
 
 export async function getPrevNextDocs(
   currentId: string,
-  manualId?: string
+  manualId?: string,
+  locale = defaultLocale
 ): Promise<{
   prev: SidebarItem | null;
   next: SidebarItem | null;
 }> {
-  const { flat } = await getDocsNavigation(manualId);
-  const index = flat.findIndex((item) => item.id === currentId);
+  const { flat } = await getDocsNavigation(manualId, locale);
+  const index = flat.findIndex((item) => item.id === getDocKey(currentId));
   if (index === -1) return { prev: null, next: null };
 
   return {

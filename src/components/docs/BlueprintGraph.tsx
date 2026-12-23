@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ExternalLink, Play } from 'lucide-react';
 import { withBase } from '@utils/url';
 import { useCopy } from '@components/ui/useCopy';
+import { useTranslate } from '@components/ui/useTranslate';
 
 export interface BlueprintGraphProps {
   /** Raw Unreal Engine clipboard text (`Ctrl+C` in Blueprint Editor) */
@@ -53,6 +54,7 @@ export default function BlueprintGraph({
   const [graphText, setGraphText] = useState<string>(code ?? '');
   const [isLoading, setIsLoading] = useState<boolean>(Boolean(src && !code));
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const t = useTranslate();
   const { copied, copy } = useCopy();
   const [rawMode, setRawMode] = useState(false);
   const [expanded, setExpanded] = useState(false);
@@ -219,16 +221,16 @@ export default function BlueprintGraph({
             </a>
           )}
           <button type="button" className="copy-btn" aria-pressed={expanded} onClick={toggleFullscreen}>
-            {expanded ? 'Exit fullscreen' : 'Fullscreen'}
+            {t(expanded ? 'graph.exitFullscreen' : 'graph.fullscreen')}
           </button>
           {!isRemote && graphText && (
             <button
               type="button"
               className="copy-btn copy-btn-primary"
               onClick={() => copy(graphText)}
-              title="Paste into the Unreal Blueprint editor with Ctrl+V"
+              title={t('graph.pasteHint')}
             >
-              {copied ? 'Copied' : 'Copy for UE'}
+              {t(copied ? 'copy.copied' : 'graph.copyForUe')}
             </button>
           )}
         </div>
@@ -244,20 +246,20 @@ export default function BlueprintGraph({
             />
           ) : (
             <div className="bp-graph-facade">
-              <p>This graph is hosted on blueprintue.com. Nothing is loaded from there until you ask.</p>
+              <p>{t('graph.hosted')}</p>
               <button
                 type="button"
                 className="btn btn-primary"
                 onClick={() => setEmbedLoaded(true)}
               >
                 <Play size={14} fill="currentColor" />
-                Load graph
+                {t('graph.load')}
               </button>
             </div>
           )
         ) : isLoading ? (
           <div className="bp-graph-facade">
-            <p role="status">Loading Blueprint graph…</p>
+            <p role="status">{t('graph.loading')}</p>
           </div>
         ) : errorMsg ? (
           <div className="bp-graph-facade">

@@ -1,6 +1,9 @@
 ---
 import { isExample } from '@config/mode';
 import OwnHome from '@components/home/Home.astro';
+import { getLocalePaths } from '@utils/i18n';
+
+export const getStaticPaths = getLocalePaths;
 
 type HomeModule = { default: typeof OwnHome };
 

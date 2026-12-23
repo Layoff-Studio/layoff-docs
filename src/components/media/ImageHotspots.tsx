@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslate } from '@components/ui/useTranslate';
 import { withBase } from '@utils/url';
 
 export interface HotspotItem {
@@ -30,6 +31,7 @@ export default function ImageHotspots({
   hotspots,
   caption,
 }: ImageHotspotsProps) {
+  const t = useTranslate();
   const [active, setActive] = useState<number | null>(0);
 
   return (
@@ -41,9 +43,9 @@ export default function ImageHotspots({
     >
       <div className="frame-head">
         <span className="frame-title">
-          {windowTitle ?? alt} ({hotspots.length} {hotspots.length === 1 ? 'pin' : 'pins'})
+          {windowTitle ?? alt} ({t(hotspots.length === 1 ? 'media.pins.one' : 'media.pins.other', { count: hotspots.length })})
         </span>
-        <span className="frame-note">Click a pin to inspect</span>
+        <span className="frame-note">{t('media.pinHint')}</span>
       </div>
 
       <div className="hotspots">
@@ -64,7 +66,7 @@ export default function ImageHotspots({
                 style={{ left: `${spot.x}%`, top: `${spot.y}%` }}
                 onClick={() => setActive(open ? null : idx)}
                 aria-expanded={open}
-                aria-label={`Pin ${idx + 1}: ${spot.title}`}
+                aria-label={t('media.pin', { count: idx + 1, name: spot.title })}
               >
                 {idx + 1}
               </button>

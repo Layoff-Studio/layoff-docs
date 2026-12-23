@@ -1,0 +1,56 @@
+---
+/** Links to this page in every language. Hidden on a site with a single one. */
+import { getI18n, getLocaleName, getLocaleSlug, localizePath, locales, stripLocale } from '@utils/i18n';
+import { withBase } from '@utils/url';
+import Icon from './Icon.astro';
+
+interface Props {
+  /** Every language side by side, for the navigation drawer */
+  inline?: boolean;
+}
+
+/** Pages that exist only once: their other languages begin at the home page. */
+const SINGLE_PAGES = /^\/(?:404|dev)(?:[/.]|$)/;
+
+const { inline = false } = Astro.props;
+const { locale, t } = getI18n(Astro.url);
+const page = stripLocale(Astro.url.pathname);
+const options = locales.map((code) => ({
+  code,
+  name: getLocaleName(code),
+  href: withBase(localizePath(SINGLE_PAGES.test(page) ? '/' : page, code)),
+}));
+---
+
+{
+  options.length > 1 &&
+    (inline ? (
+      <div class="appearance-group" role="group" aria-label={t('locale.label')}>
+        <span class="appearance-label">{t('locale.label')}</span>
+        <div class="segmented">
+          {options.map(({ code, name, href }) => (
+            <a href={href} lang={code} hreflang={code} data-set-locale={code} aria-current={code === locale ? 'page' : undefined}>
+              {name}
+            </a>
+          ))}
+        </div>
+      </div>
+    ) : (
+      <details class="locale" data-switcher>
+        <summary aria-label={t('locale.current', { name: getLocaleName(locale) })}>
+          <Icon name="globe" size={14} />
+          <span>{(getLocaleSlug(locale) ?? locale).split('-')[0].toUpperCase()}</span>
+        </summary>
+        <ul>
+          {options.map(({ code, name, href }) => (
+            <li>
+              <a href={href} lang={code} hreflang={code} data-set-locale={code} aria-current={code === locale ? 'true' : undefined}>
+                {name}
+                {code === locale && <Icon name="check" size={14} />}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </details>
+    ))
+}

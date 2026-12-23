@@ -5,21 +5,22 @@
  */
 import { getCollection } from 'astro:content';
 import BaseLayout from '@layouts/BaseLayout.astro';
-import { siteConfig } from '@config/site';
 import EngineCompat from '@components/docs/EngineCompat.astro';
 import FeatureCard from '@components/docs/FeatureCard.astro';
 import ParticleField from '@components/fx/ParticleField';
 import ManualCard from '@components/hub/ManualCard.astro';
 import { getDocCounts, getDocsNavigation, getManualHref } from '@utils/docs';
+import { getI18n } from '@utils/i18n';
 import { isHubMode } from '@utils/nav';
 import { withBase } from '@utils/url';
 
-const { site, engine, manuals, features } = siteConfig;
+const { locale, t, config, link } = getI18n(Astro.url);
+const { site, engine, manuals, features } = config;
 const docCounts = await getDocCounts();
-const { groups, flat } = await getDocsNavigation(isHubMode ? undefined : manuals[0]?.id);
+const { groups, flat } = await getDocsNavigation(isHubMode ? undefined : manuals[0]?.id, locale);
 const hasReleases = (await getCollection('changelog')).length > 0;
 const start = isHubMode ? '/hub' : manuals[0] ? await getManualHref(manuals[0]) : '/docs';
-const primary = { label: isHubMode ? `Explore ${site.hubLabel}` : 'Read the manual', href: start };
+const primary = { label: isHubMode ? t('home.explore', { label: site.hubLabel }) : t('home.readManual'), href: start };
 const cover = manuals[0]?.coverImage;
 ---
 
@@ -40,8 +41,8 @@ const cover = manuals[0]?.coverImage;
         {
           flat.length > 0 && (
             <div class="hero-actions">
-              <a href={withBase(primary.href)} class="btn btn-primary">{primary.label}</a>
-              {hasReleases && <a href={withBase('/changelog')} class="btn btn-secondary">Changelog</a>}
+              <a href={link(primary.href)} class="btn btn-primary">{primary.label}</a>
+              {hasReleases && <a href={link('/changelog')} class="btn btn-secondary">{t('changelog.title')}</a>}
             </div>
           )
         }
@@ -66,7 +67,7 @@ const cover = manuals[0]?.coverImage;
           <div class="section-head">
             <div>
               <p class="eyebrow">{site.hubLabel}</p>
-              <h2>Pick a manual</h2>
+              <h2>{t('home.pickManual')}</h2>
             </div>
           </div>
           <div class="manual-row">
@@ -102,14 +103,14 @@ const cover = manuals[0]?.coverImage;
       <section class="section">
         <div class="container">
           <div class="surface-card empty">
-            <h2>Nothing published yet</h2>
+            <h2>{t('home.empty')}</h2>
             {import.meta.env.DEV ? (
               <p>
                 This is your clean start. Fill in <code class="inline-code">DOCS_PLAN.md</code>, or ask your
                 coding assistant to: “Read AGENTS.md and start the documentation of my plugin”.
               </p>
             ) : (
-              <p>The documentation is on its way.</p>
+              <p>{t('home.emptyText')}</p>
             )}
           </div>
         </div>

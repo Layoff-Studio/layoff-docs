@@ -1,0 +1,24 @@
+{
+  "title": "NG_LongNight",
+  "nodes": [
+    {"id": "n0", "title": "Start", "kind": "terminal"},
+    {"id": "n1", "title": "The night is coming", "kind": "story", "lists": [{"label": "Narrative Tasks", "kind": "task", "items": ["Wait For Camp.Fire (1)"]}, {"label": "Complete Narrative Tasks", "kind": "task", "items": ["Set Camp.Fire: True"]}]},
+    {"id": "n2", "title": "Narrative Checkpoint", "kind": "flow"},
+    {"id": "n3", "title": "Run NG_Climb", "kind": "flow", "outputs": ["Summit", "Froze"]},
+    {"id": "n4", "title": "Set Camp.Summit: True", "kind": "task"},
+    {"id": "n5", "title": "Return To Narrative Checkpoint", "kind": "flow"},
+    {"id": "n6", "title": "A light answers from below", "kind": "story", "lists": [{"label": "Narrative Tasks", "kind": "task", "items": ["Wait For Cave.Lantern (1)"]}, {"label": "Complete Narrative Tasks", "kind": "task", "items": ["Set Camp.Lantern: True"]}]},
+    {"id": "n7", "title": "Until the morning", "kind": "story", "lists": [{"label": "Narrative Tasks", "kind": "task", "items": ["Wait For Camp.Fire (1)"]}]},
+    {"id": "n8", "title": "Narrative Outcome: Morning", "kind": "terminal"}
+  ],
+  "links": [
+    ["n0", "n1"],
+    ["n1", "n2"],
+    ["n2", "n3"],
+    ["n3:Summit", "n4"],
+    ["n3:Froze", "n5"],
+    ["n4", "n6"],
+    ["n6", "n7"],
+    ["n7", "n8"]
+  ]
+}

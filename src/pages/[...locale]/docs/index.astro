@@ -1,33 +1,35 @@
 ---
 import BaseLayout from '@layouts/BaseLayout.astro';
-import { siteConfig } from '@config/site';
 import { getDocsNavigation } from '@utils/docs';
-import { withBase } from '@utils/url';
+import { getI18n, getLocalePaths } from '@utils/i18n';
 
+export const getStaticPaths = getLocalePaths;
+
+const { locale, t, config, link } = getI18n(Astro.url);
 const manuals = await Promise.all(
-  siteConfig.manuals.map(async (manual) => ({
+  config.manuals.map(async (manual) => ({
     manual,
-    groups: (await getDocsNavigation(manual.id)).groups,
+    groups: (await getDocsNavigation(manual.id, locale)).groups,
   }))
 );
 ---
 
-<BaseLayout title="All pages" description="Every documentation page, grouped by manual and section.">
+<BaseLayout title={t('docs.allPages')} description={t('docs.allPagesDescription')}>
   <div class="container page">
     <header data-enter>
-      <p class="eyebrow">Documentation</p>
-      <h1>All pages</h1>
+      <p class="eyebrow">{t('docs.documentation')}</p>
+      <h1>{t('docs.allPages')}</h1>
     </header>
 
     {
       manuals.every(({ groups }) => groups.length === 0) && (
-        <p class="lead" style="margin-top:12px;">No page has been published yet.</p>
+        <p class="lead" style="margin-top:12px;">{t('docs.empty')}</p>
       )
     }
 
     {
       manuals.filter(({ groups }) => groups.length > 0).map(({ manual, groups }) => (
-        <section class="manual" data-accent={manual.accent ?? siteConfig.theme.accent}>
+        <section class="manual" data-accent={manual.accent ?? config.theme.accent}>
           <div class="manual-title">
             <span class="accent-dot" aria-hidden="true" />
             <h2>{manual.name}</h2>
@@ -40,7 +42,7 @@ const manuals = await Promise.all(
                 <ul>
                   {group.items.map((item) => (
                     <li>
-                      <a href={withBase(item.slug)}>
+                      <a href={link(item.slug)}>
                         <strong>{item.title}</strong>
                         <span>{item.description}</span>
                       </a>

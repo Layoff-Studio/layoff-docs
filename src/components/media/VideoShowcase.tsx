@@ -3,6 +3,7 @@ import { Pause, Play } from 'lucide-react';
 import { getMotionLevel } from '@utils/motion';
 import { withBase } from '@utils/url';
 import WindowDots from '@components/ui/WindowDots';
+import { useTranslate } from '@components/ui/useTranslate';
 
 export interface VideoShowcaseProps {
   /** Local MP4 / WebM path inside `public/` (e.g. `/media/demo.mp4`) */
@@ -35,6 +36,7 @@ export default function VideoShowcase({
   windowTitle,
   ambientLoop = false,
 }: VideoShowcaseProps) {
+  const t = useTranslate();
   const [activated, setActivated] = useState(false);
   const [playing, setPlaying] = useState(false);
   /** Reader pressed pause: scrolling back must not restart the loop */
@@ -116,7 +118,7 @@ export default function VideoShowcase({
               type="button"
               className="video-toggle"
               onClick={toggleLoop}
-              aria-label={playing ? 'Pause loop' : 'Play loop'}
+              aria-label={t(playing ? 'media.pauseLoop' : 'media.playLoop')}
             >
               {playing ? <Pause size={14} /> : <Play size={14} />}
             </button>
@@ -134,7 +136,7 @@ export default function VideoShowcase({
             type="button"
             className="video-facade"
             onClick={() => setActivated(true)}
-            aria-label={`Play video: ${title}`}
+            aria-label={t('media.playVideo', { name: title })}
           >
             {resolvedPoster && (
               <img src={resolvedPoster} alt="" loading="lazy" decoding="async" />

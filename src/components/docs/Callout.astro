@@ -1,22 +1,17 @@
 ---
+import { getI18n } from '@utils/i18n';
+
 interface Props {
   variant?: 'note' | 'tip' | 'warning' | 'danger' | 'engine';
   title?: string;
 }
 
 const { variant = 'note', title } = Astro.props;
-
-const defaultTitles: Record<NonNullable<Props['variant']>, string> = {
-  note: 'Note',
-  tip: 'Tip',
-  warning: 'Warning',
-  danger: 'Caution',
-  engine: 'Engine Note',
-};
+const { t } = getI18n(Astro.url);
 ---
 
 <aside class="callout kit-block" data-variant={variant}>
-  <p class="callout-title">{title || defaultTitles[variant]}</p>
+  <p class="callout-title">{title || t(`block.${variant}`)}</p>
   <div class="callout-body">
     <slot />
   </div>

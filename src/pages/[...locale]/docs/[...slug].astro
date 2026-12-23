@@ -2,13 +2,18 @@
 import { render } from 'astro:content';
 import DocsLayout from '@layouts/DocsLayout.astro';
 import { docSlug, getPublishedDocs, type DocEntry } from '@utils/docs';
+import { getLocaleSlug, locales } from '@utils/i18n';
 
 export async function getStaticPaths() {
-  const docs = await getPublishedDocs();
-  return docs.map((doc) => ({
-    params: { slug: docSlug(doc.id) },
-    props: { doc },
-  }));
+  const pages = await Promise.all(
+    locales.map(async (locale) =>
+      (await getPublishedDocs(undefined, locale)).map((doc) => ({
+        params: { locale: getLocaleSlug(locale), slug: docSlug(doc.id) },
+        props: { doc },
+      }))
+    )
+  );
+  return pages.flat();
 }
 
 interface Props {

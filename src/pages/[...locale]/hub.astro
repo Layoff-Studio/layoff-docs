@@ -1,36 +1,37 @@
 ---
 import BaseLayout from '@layouts/BaseLayout.astro';
 import HubCatalog from '@components/hub/HubCatalog.astro';
-import { siteConfig } from '@config/site';
+import { isExample } from '@config/mode';
 import { getDocCounts } from '@utils/docs';
+import { getI18n, getLocalePaths } from '@utils/i18n';
 import { formatEngineRange } from '@utils/nav';
 
-const { manuals, site, engine } = siteConfig;
+export const getStaticPaths = getLocalePaths;
+
+const { t, config } = getI18n(Astro.url);
+const { manuals, site, engine } = config;
 const docCounts = await getDocCounts();
 const pageCount = Object.values(docCounts).reduce((sum, count) => sum + count, 0);
 
 const stats = [
-  { value: String(manuals.length), label: manuals.length === 1 ? 'manual' : 'manuals' },
-  { value: String(pageCount), label: 'searchable pages' },
+  { value: String(manuals.length), label: t(manuals.length === 1 ? 'hub.manual.one' : 'hub.manual.other') },
+  { value: String(pageCount), label: t('hub.searchablePages') },
   { value: formatEngineRange(engine.versions), label: engine.name },
-];
+].filter(({ value }) => value);
 ---
 
 <BaseLayout
   title={site.hubLabel}
-  description="Every plugin manual, tool and technical reference published in this hub."
+  description={t('hub.description')}
   version={site.badge}
-  cta={{ label: 'Add a manual', href: '/docs/configuration' }}
+  cta={isExample ? { label: t('hub.addManual'), href: '/docs/configuration' } : undefined}
 >
   <div class="container page">
     <header class="hub-head" data-enter>
       <div>
         <p class="eyebrow">{site.hubLabel}</p>
-        <h1>One repository. Unlimited public plugin manuals.</h1>
-        <p class="lead">
-          Pick a plugin to open its manual. Each one keeps its own sidebar, version, engine support
-          and accent color.
-        </p>
+        <h1>{t('hub.title')}</h1>
+        <p class="lead">{t('hub.lead')}</p>
       </div>
       <dl>
         {

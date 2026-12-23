@@ -69,6 +69,29 @@ export interface ManualProjectConfig {
   externalUrl?: string;
 }
 
+/** Texts of this config in another language. Anything left out stays in the default one. */
+export interface ConfigTranslation {
+  site?: Partial<Pick<SiteConfig['site'], 'tagline' | 'description' | 'hubLabel'>>;
+  /** By manual `id` */
+  manuals?: Record<string, Partial<Pick<ManualProjectConfig, 'tagline' | 'category'>>>;
+  /** By `href` */
+  nav?: Record<string, Partial<Pick<NavItem, 'label' | 'shortLabel'>>>;
+  /** Sidebar section labels, by `id` */
+  sections?: Record<string, string>;
+  footer?: {
+    note?: string;
+    /** By `href` */
+    links?: Record<string, string>;
+  };
+}
+
+/** Another language of the site, served under `/<code in lowercase>/`. */
+export interface LocaleConfig {
+  /** BCP 47 language tag (e.g. "pt-BR"). Its interface texts live in `src/i18n/`. */
+  code: string;
+  translation?: ConfigTranslation;
+}
+
 export interface SocialLink {
   label: string;
   href: string;
@@ -88,8 +111,13 @@ export interface SiteConfig {
     tagline: string;
     /** Default SEO description */
     description: string;
-    /** BCP 47 language tag (e.g. "en", "pt-BR") */
+    /** BCP 47 tag of the default language (e.g. "en", "pt-BR") */
     lang: string;
+    /**
+     * Other languages. Pages go in `src/content/docs/<code in lowercase>/`, with the same path
+     * as the original. A page without a translation is shown in the default language.
+     */
+    locales?: LocaleConfig[];
     /** Optional path inside `public/` to a custom logo image */
     logoSrc?: string;
     /** Optional path inside `public/` for Open Graph social previews */

@@ -1,4 +1,6 @@
 ---
+import { getI18n } from '@utils/i18n';
+
 export type BlueprintPinType =
   | 'exec'
   | 'bool'
@@ -35,6 +37,8 @@ const {
   cppSignature,
 } = Astro.props;
 
+const { t } = getI18n(Astro.url);
+
 /** Pin hues follow the Unreal Blueprint editor, tuned to stay legible in both themes. */
 const pinColors: Record<BlueprintPinType, string> = {
   exec: 'var(--text-primary)',
@@ -61,13 +65,13 @@ const columns = [
       <strong>{title}</strong>
       {subtitle && <small>{subtitle}</small>}
     </div>
-    <span class="bp-kind">{kind}</span>
+    <span class="bp-kind">{t(`block.${kind}`)}</span>
   </div>
 
   <div class="bp-pins">
     {
       columns.map(({ side, pins }) => (
-        <ul data-side={side} aria-label={side === 'in' ? 'Inputs' : 'Outputs'}>
+        <ul data-side={side} aria-label={t(side === 'in' ? 'block.inputs' : 'block.outputs')}>
           {pins.map((pin) => (
             <li>
               <i data-exec={pin.type === 'exec' ? '' : undefined} style={`--pin:${pinColors[pin.type]}`} aria-hidden="true" />

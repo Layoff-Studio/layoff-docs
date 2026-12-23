@@ -1,4 +1,6 @@
 ---
+import { getI18n } from '@utils/i18n';
+
 export interface ParamDefinition {
   name: string;
   type: string;
@@ -13,17 +15,18 @@ interface Props {
   nameLabel?: string;
 }
 
-const { params, nameLabel = 'Property' } = Astro.props;
+const { t } = getI18n(Astro.url);
+const { params, nameLabel = t('block.property') } = Astro.props;
 ---
 
-<div class="params kit-block" tabindex="0" role="region" aria-label={`${nameLabel} reference`}>
+<div class="params kit-block" tabindex="0" role="region" aria-label={t('block.reference', { name: nameLabel })}>
   <table>
     <thead>
       <tr>
         <th scope="col">{nameLabel}</th>
-        <th scope="col">Type</th>
-        <th scope="col">Default</th>
-        <th scope="col">Description</th>
+        <th scope="col">{t('block.type')}</th>
+        <th scope="col">{t('block.default')}</th>
+        <th scope="col">{t('block.description')}</th>
       </tr>
     </thead>
     <tbody>
@@ -32,7 +35,7 @@ const { params, nameLabel = 'Property' } = Astro.props;
           <tr>
             <th scope="row">
               <code>{item.name}</code>
-              {item.required && <span class="param-required">required</span>}
+              {item.required && <span class="param-required">{t('block.required')}</span>}
             </th>
             <td><code class="param-type">{item.type}</code></td>
             <td>{item.default ? <code>{item.default}</code> : <span class="text-muted">—</span>}</td>

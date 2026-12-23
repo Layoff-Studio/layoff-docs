@@ -3,6 +3,7 @@ import WindowDots from '@components/ui/WindowDots';
 import { handleTabKeys } from '@components/ui/tabs';
 import { useCopy } from '@components/ui/useCopy';
 import { useSmoothHeight } from '@components/ui/useSmoothHeight';
+import { useTranslate } from '@components/ui/useTranslate';
 import { useTabMarker } from '@components/ui/useTabMarker';
 import { highlightLine } from './highlight';
 
@@ -25,6 +26,7 @@ export interface CodeTabsProps {
  */
 export default function CodeTabs({ items, defaultIndex = 0, showLineNumbers = true }: CodeTabsProps) {
   const [active, setActive] = useState(defaultIndex);
+  const t = useTranslate();
   const { copied, copy } = useCopy();
   const id = useId();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -49,7 +51,7 @@ export default function CodeTabs({ items, defaultIndex = 0, showLineNumbers = tr
           ref={tabsRef}
           className="code-tabs"
           role="tablist"
-          aria-label="Code variants"
+          aria-label={t('block.codeVariants')}
           onKeyDown={handleTabKeys}
         >
           {items.map((item, idx) => (
@@ -74,7 +76,7 @@ export default function CodeTabs({ items, defaultIndex = 0, showLineNumbers = tr
           data-copied={copied ? '' : undefined}
           onClick={() => copy(code)}
         >
-          {copied ? 'Copied' : 'Copy'}
+          {t(copied ? 'copy.copied' : 'copy.copy')}
         </button>
       </div>
 

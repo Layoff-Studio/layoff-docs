@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Maximize2 } from 'lucide-react';
 import { withBase } from '@utils/url';
 import WindowDots from '@components/ui/WindowDots';
+import { useTranslate } from '@components/ui/useTranslate';
 import Lightbox from './Lightbox';
 
 export interface ScreenshotFrameProps {
@@ -35,6 +36,7 @@ export default function ScreenshotFrame({
   tilt = true,
   priority = false,
 }: ScreenshotFrameProps) {
+  const t = useTranslate();
   const [open, setOpen] = useState(false);
 
   const image = (
@@ -62,11 +64,11 @@ export default function ScreenshotFrame({
           type="button"
           className="frame-media"
           onClick={() => setOpen(true)}
-          aria-label={`Inspect fullscreen: ${alt}`}
+          aria-label={t('media.inspect', { name: alt })}
         >
           {image}
           <span className="frame-hint" aria-hidden="true">
-            <Maximize2 size={12} /> Inspect
+            <Maximize2 size={12} /> {t('media.inspectHint')}
           </span>
         </button>
       ) : (

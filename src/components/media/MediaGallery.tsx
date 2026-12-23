@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslate } from '@components/ui/useTranslate';
 import { withBase } from '@utils/url';
 import Lightbox from './Lightbox';
 
@@ -15,6 +16,7 @@ export interface MediaGalleryProps {
 
 /** Responsive tile grid; every tile opens the shared multi-slide Lightbox. */
 export default function MediaGallery({ items, columns = 2 }: MediaGalleryProps) {
+  const t = useTranslate();
   const [index, setIndex] = useState<number | null>(null);
 
   return (
@@ -25,7 +27,7 @@ export default function MediaGallery({ items, columns = 2 }: MediaGalleryProps) 
             type="button"
             className="frame-media"
             onClick={() => setIndex(idx)}
-            aria-label={`Inspect fullscreen: ${item.alt}`}
+            aria-label={t('media.inspect', { name: item.alt })}
           >
             <img src={withBase(item.src)} alt={item.alt} loading="lazy" decoding="async" />
             <span className="frame-hint" aria-hidden="true">

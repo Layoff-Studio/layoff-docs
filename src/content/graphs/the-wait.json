@@ -1,0 +1,18 @@
+{
+  "title": "NG_TheWait",
+  "nodes": [
+    {"id": "n0", "title": "Start", "kind": "terminal"},
+    {"id": "n1", "title": "Sequence", "kind": "flow", "outputs": ["Then 0", "Then 1"]},
+    {"id": "n2", "title": "Hold the platform", "kind": "story", "lists": [{"label": "Narrative Tasks", "kind": "task", "items": ["Wait 20 s"]}, {"label": "Background Narrative Tasks", "kind": "task", "items": ["Spawn BP_Shade", "Spawn BP_Shade"]}]},
+    {"id": "n3", "title": "Narrative Beat", "kind": "story", "lists": [{"label": "Narrative Tasks", "kind": "task", "items": ["Wait For Station.Shade ([Lives])"]}]},
+    {"id": "n4", "title": "Narrative Outcome: Held", "kind": "terminal"},
+    {"id": "n5", "title": "Narrative Outcome: Lost", "kind": "terminal"}
+  ],
+  "links": [
+    ["n0", "n1"],
+    ["n1:Then 0", "n2"],
+    ["n1:Then 1", "n3"],
+    ["n2", "n4"],
+    ["n3", "n5"]
+  ]
+}

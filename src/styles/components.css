@@ -849,6 +849,134 @@
   }
 
   /* ==== Blueprint node ==================================================== */
+  /* ---- Flow graph: rows have the heights of `flow-layout.ts` ---- */
+  .flow [data-kind='terminal'] {
+    --kind: var(--flow-terminal);
+  }
+  .flow [data-kind='story'] {
+    --kind: var(--flow-story);
+  }
+  .flow [data-kind='task'] {
+    --kind: var(--flow-task);
+  }
+  .flow [data-kind='condition'] {
+    --kind: var(--flow-condition);
+  }
+  .flow [data-kind='flow'] {
+    --kind: var(--flow-flow);
+  }
+  .flow-stage {
+    overflow-x: auto;
+    background: radial-gradient(var(--border-subtle) 1px, transparent 1px) 0 0 / 18px 18px var(--bg-inset);
+  }
+  .flow-canvas {
+    position: relative;
+    margin-inline: auto;
+  }
+  .flow-canvas svg {
+    position: absolute;
+    inset: 0;
+  }
+  .flow-canvas path {
+    fill: none;
+    stroke: var(--kind);
+    stroke-width: 2;
+  }
+  .flow-canvas ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .flow-node {
+    position: absolute;
+    margin: 0;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-xs);
+    background: var(--bg-elevated);
+    font-size: var(--text-xs);
+    line-height: 22px;
+    color: var(--text-secondary);
+  }
+  .flow-node > strong {
+    display: block;
+    height: 31px;
+    padding-inline: 11px;
+    overflow: hidden;
+    line-height: 32px;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--text-primary);
+  }
+  .flow-pins span {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    height: 24px;
+    padding-inline: 11px;
+  }
+  .flow-pins span:not(:empty) {
+    padding-right: 14px;
+  }
+  /* The line of the story, from one pin to the other */
+  .flow-pins span:first-child::before {
+    content: '';
+    flex: 1;
+    height: 2px;
+    background: color-mix(in srgb, var(--kind) 45%, transparent);
+  }
+  .flow-pins[data-input] span:first-child::before {
+    margin-left: -11px;
+  }
+  .flow-pins[data-output] span:first-child:empty::before {
+    margin-right: -11px;
+  }
+  .flow-pins[data-input]::before,
+  .flow-pins[data-output] span::after {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    width: 9px;
+    height: 9px;
+    border: 2px solid var(--kind);
+    border-radius: 50%;
+    background: var(--bg-inset);
+  }
+  .flow-pins[data-input]::before {
+    top: 38px;
+    left: -5px;
+  }
+  .flow-pins[data-output] span::after {
+    top: 7px;
+    right: -6px;
+  }
+  .flow-list small,
+  .flow-list span {
+    display: block;
+    height: 22px;
+    padding-inline: 11px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .flow-list small {
+    font-size: var(--text-2xs);
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+  .flow-list span::before {
+    content: '';
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin-right: 8px;
+    border-radius: 2px;
+    vertical-align: 1px;
+    background: var(--kind);
+  }
+
   .bp-node {
     --kind: #2f7fc4;
     overflow: hidden;

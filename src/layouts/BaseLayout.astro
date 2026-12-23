@@ -9,6 +9,7 @@ import {
   type LinkItem,
   type ManualProjectConfig,
 } from '@config/site';
+import { defaultLocale, getI18n, getLocaleSlug, localizePath, locales, stripLocale } from '@utils/i18n';
 import type { Crumb } from '@utils/nav';
 import { getBasePath, withBase } from '@utils/url';
 import AnnouncementBar from '@components/core/AnnouncementBar.astro';
@@ -34,13 +35,16 @@ interface Props {
   /** Manual being read (docs pages) */
   manual?: ManualProjectConfig;
   noindex?: boolean;
+  /** Languages in which the content of this page is written. Defaults to all of them */
+  writtenIn?: string[];
   /** Keep this page free of spatial motion */
   still?: boolean;
 }
 
+const { locale, t, config } = getI18n(Astro.url);
 const {
   title,
-  description = siteConfig.site.description,
+  description = config.site.description,
   ogImage = siteConfig.site.ogImage,
   accent = siteConfig.theme.accent,
   crumbs = title ? [{ label: title }] : [],
@@ -49,10 +53,11 @@ const {
   cta,
   manual,
   noindex = false,
+  writtenIn = locales,
   still = false,
 } = Astro.props;
 
-const { theme, features, site, motion } = siteConfig;
+const { theme, features, site, motion } = config;
 const motionFeatures = still
   ? ''
   : [
@@ -65,13 +70,24 @@ const motionFeatures = still
       .join(' ');
 const fullTitle = title ? `${title} — ${site.name}` : `${site.name} — ${site.tagline}`;
 const origin = Astro.site ?? Astro.url.origin;
-const canonicalUrl = new URL(Astro.url.pathname, origin);
+const page = stripLocale(Astro.url.pathname);
+const getPageUrl = (code: string) => new URL(withBase(localizePath(page, code)), origin).href;
+// A page that is not translated points to the original, so search engines keep only one
+const canonicalUrl = getPageUrl(writtenIn.includes(locale) ? locale : defaultLocale);
+const alternates = locales.length > 1 && !noindex ? writtenIn : [];
+const localeSlug = getLocaleSlug(locale);
+const searchIndex = withBase(`${localeSlug ? `/${localeSlug}` : ''}/search-index.json`);
+/** The default home page sends the reader to the language that they chose before */
+const localeHomes =
+  page === '/' && locale === defaultLocale && locales.length > 1
+    ? Object.fromEntries(locales.slice(1).map((code) => [code, withBase(localizePath('/', code))]))
+    : undefined;
 const searchScopes = siteConfig.manuals.map(({ id, name }) => ({ id, name }));
 ---
 
 <!doctype html>
 <html
-  lang={site.lang}
+  lang={locale}
   data-theme={theme.defaultMode === 'light' ? 'light' : 'dark'}
   data-theme-mode={theme.defaultMode}
   data-accent={accent}
@@ -90,7 +106,9 @@ const searchScopes = siteConfig.manuals.map(({ id, name }) => ({ id, name }));
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex" />}
-    <link rel="canonical" href={canonicalUrl.href} />
+    <link rel="canonical" href={canonicalUrl} />
+    {alternates.length > 1 && alternates.map((code) => <link rel="alternate" hreflang={code} href={getPageUrl(code)} />)}
+    {alternates.length > 1 && <link rel="alternate" hreflang="x-default" href={getPageUrl(defaultLocale)} />}
     <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
     <meta name="generator" content={Astro.generator} />
 
@@ -98,9 +116,20 @@ const searchScopes = siteConfig.manuals.map(({ id, name }) => ({ id, name }));
     <meta property="og:site_name" content={site.name} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonicalUrl.href} />
+    <meta property="og:url" content={canonicalUrl} />
     {ogImage && <meta property="og:image" content={new URL(withBase(ogImage), origin).href} />}
     <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
+
+    {
+      localeHomes && (
+        <script is:inline define:vars={{ localeHomes }}>
+          try {
+            const home = localeHomes[localStorage.getItem('ue-kit-locale')];
+            if (home) location.replace(home);
+          } catch (e) {}
+        </script>
+      )
+    }
 
     {
       motion.allowToggle && (
@@ -146,7 +175,7 @@ const searchScopes = siteConfig.manuals.map(({ id, name }) => ({ id, name }));
     </noscript>
   </head>
   <body>
-    <a href="#main-content" class="skip-link">Skip to content</a>
+    <a href="#main-content" class="skip-link">{t('shell.skip')}</a>
 
     <CommandRail />
 
@@ -164,7 +193,14 @@ const searchScopes = siteConfig.manuals.map(({ id, name }) => ({ id, name }));
 
     {
       features.search && (
-        <SearchModal client:idle basePath={getBasePath()} scopes={searchScopes} activeScope={manual?.id} />
+        <SearchModal
+          client:idle
+          basePath={getBasePath()}
+          indexPath={searchIndex}
+          locale={locale}
+          scopes={searchScopes}
+          activeScope={manual?.id}
+        />
       )
     }
 

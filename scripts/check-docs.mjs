@@ -4,13 +4,15 @@
  *
  *   npm run docs:check            your site (src/)
  *   npm run docs:check -- example the example site
+ *   npm run docs:captures         also list the files that each <MediaSlot> waits for
  */
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const example = process.argv[2] === 'example';
+const example = process.argv.includes('example');
+const listCaptures = process.argv.includes('--captures');
 const contentDir = join(root, example ? 'examples/content' : 'src/content');
 const configFile = join(root, example ? 'examples/site.config.ts' : 'src/config/site.config.ts');
 
@@ -47,9 +49,14 @@ const sectionIds = new Set(siteConfig.sidebarSections.map((section) => section.i
 
 const docsDir = join(contentDir, 'docs');
 const docs = walk(docsDir);
-const slugOf = (file) =>
-  `/docs/${relative(docsDir, file).split(sep).join('/').replace(/\.mdx?$/, '').replace(/\/index$/, '')}`.toLowerCase();
-const routes = new Set(['/', '/docs', '/hub', '/changelog', ...docs.map(slugOf)]);
+const localeSlugs = (siteConfig.site.locales ?? []).map(({ code }) => code.toLowerCase());
+const pathOf = (file) => relative(docsDir, file).split(sep).join('/');
+const localeOf = (file) => localeSlugs.find((slug) => pathOf(file).startsWith(`${slug}/`));
+/** Path of a page without its language: the same for every translation */
+const keyOf = (file) => pathOf(file).slice(localeOf(file) ? localeOf(file).length + 1 : 0);
+const slugOf = (file) => `/docs/${keyOf(file).replace(/\.mdx?$/, '').replace(/\/index$/, '')}`.toLowerCase();
+const pages = ['/', '/docs', '/hub', '/changelog', ...docs.filter((file) => !localeOf(file)).map(slugOf)];
+const routes = new Set([...pages, ...localeSlugs.flatMap((slug) => pages.map((page) => `/${slug}${page}`.replace(/\/$/, '')))]);
 if (siteConfig.features.devConsole) routes.add('/dev');
 
 /** React blocks do nothing without a `client:` directive; Astro blocks must not have one. */
@@ -62,6 +69,11 @@ for (const folder of ['docs', 'media', 'motion', 'fx']) {
 const STATIC_OK = new Set(['Accordion']); // native <details>: works without hydration
 
 const order = new Map();
+/** Files that a <MediaSlot> waits for, with the pages that show them */
+const captures = new Map();
+/** What a translation has to repeat from the original, or the sidebar changes with the language */
+const SHARED_FIELDS = ['manual', 'section', 'order'];
+const readField = (text, name) => text.match(new RegExp(`^${name}:\\s*(.+)$`, 'm'))?.[1].trim();
 
 for (const file of [...docs, ...walk(join(contentDir, 'changelog'))]) {
   const text = readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
@@ -83,7 +95,16 @@ for (const file of [...docs, ...walk(join(contentDir, 'changelog'))]) {
     if (manual && !manualIds.has(manual)) report(errors, 0, `unknown manual "${manual}"`);
     const section = field('section') ?? 'getting-started';
     if (!sectionIds.has(section) && !field('sectionLabel')) report(errors, 0, `section "${section}" is not in sidebarSections`);
-    const place = `${manual ?? siteConfig.manuals[0]?.id}/${section}/${field('order') ?? 100}`;
+    const locale = localeOf(file);
+    const original = locale && join(docsDir, keyOf(file));
+    if (original && !existsSync(original)) {
+      report(errors, 0, `translation of a page that does not exist: ${keyOf(file)}`);
+    } else if (original) {
+      const source = readFileSync(original, 'utf8');
+      const changed = SHARED_FIELDS.filter((name) => readField(source, name) !== readField(front, name));
+      if (changed.length > 0) report(errors, 0, `${changed.join(', ')} should be the same as in ${where(original)}`);
+    }
+    const place = `${locale ?? ''}/${manual ?? siteConfig.manuals[0]?.id}/${section}/${field('order') ?? 100}`;
     if (order.has(place)) report(warnings, 0, `same section and order as ${where(order.get(place))}`);
     order.set(place, file);
     if (/^# /m.test(prose.replace(/^---[\s\S]*?\n---/, blank))) {
@@ -97,9 +118,14 @@ for (const file of [...docs, ...walk(join(contentDir, 'changelog'))]) {
 
   for (const match of prose.matchAll(/!\[\s*\]\(/g)) report(errors, match.index, 'image without a description');
 
+  for (const [, src] of prose.matchAll(/<MediaSlot\b[^>]*?\bsrc="([^"]+)"/g)) {
+    if (!existsSync(join(root, 'public', src))) captures.set(src, [...(captures.get(src) ?? []), where(file)]);
+  }
+  const linked = prose.replace(/<MediaSlot\b[^>]*>/g, blank);
+
   const local = [
-    ...prose.matchAll(/\]\((\/[^)\s#?]*)/g),
-    ...prose.matchAll(/\b(?:src|beforeSrc|afterSrc|poster|href)(?:=|:\s*)["'](\/[^"'#?]*)/g),
+    ...linked.matchAll(/\]\((\/[^)\s#?]*)/g),
+    ...linked.matchAll(/\b(?:src|beforeSrc|afterSrc|poster|href)(?:=|:\s*)["'](\/[^"'#?]*)/g),
   ];
   for (const match of local) {
     const path = match[1].replace(/\/+$/, '') || '/';
@@ -124,6 +150,16 @@ for (const file of [...docs, ...walk(join(contentDir, 'changelog'))]) {
 }
 
 if (docs.length === 0) warnings.push(`${where(docsDir)}  no pages yet`);
+
+for (const slug of localeSlugs) {
+  const translated = new Set(docs.filter((file) => localeOf(file) === slug).map(keyOf));
+  const missing = docs.filter((file) => !localeOf(file) && !translated.has(keyOf(file)));
+  if (missing.length > 0) warnings.push(`${slug}  ${missing.length} page(s) without a translation: ${missing.map(keyOf).join(', ')}`);
+}
+if (captures.size > 0) {
+  warnings.push(`public/  ${captures.size} capture(s) missing${listCaptures ? '' : '; list them with npm run docs:captures'}`);
+  if (listCaptures) for (const [src, files] of captures) warnings.push(`  public${src}  shown in ${files.join(', ')}`);
+}
 
 /* ---- Plan --------------------------------------------------------------- */
 

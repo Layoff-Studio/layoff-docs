@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Search } from 'lucide-react';
+import { getTranslate } from '@/i18n';
 import { useSmoothHeight } from '@components/ui/useSmoothHeight';
 
 interface SearchResult {
@@ -45,6 +46,9 @@ interface Pagefind {
 interface SearchModalProps {
   /** Site base path with a trailing slash */
   basePath: string;
+  /** JSON index of the language being read */
+  indexPath: string;
+  locale: string;
   scopes: Array<{ id: string; name: string }>;
   /** Manual being read: preselected as the search scope */
   activeScope?: string;
@@ -88,7 +92,8 @@ function toSuggestion(entry: IndexEntry): SearchResult {
  * `npm run build`; `npm run dev` falls back to `/search-index.json`, which also
  * provides the suggestions shown before typing.
  */
-export default function SearchModal({ basePath, scopes, activeScope }: SearchModalProps) {
+export default function SearchModal({ basePath, indexPath, locale, scopes, activeScope }: SearchModalProps) {
+  const t = useMemo(() => getTranslate(locale), [locale]);
   const hasScopes = scopes.length > 1;
   const [scope, setScope] = useState(hasScopes ? (activeScope ?? ALL) : ALL);
   const [query, setQuery] = useState('');
@@ -121,7 +126,7 @@ export default function SearchModal({ basePath, scopes, activeScope }: SearchMod
   }, [basePath]);
 
   const getIndex = useCallback(() => {
-    indexRef.current ??= fetch(`${basePath}search-index.json`)
+    indexRef.current ??= fetch(indexPath)
       .then((res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return res.json() as Promise<IndexEntry[]>;
@@ -131,7 +136,7 @@ export default function SearchModal({ basePath, scopes, activeScope }: SearchMod
         throw error;
       });
     return indexRef.current;
-  }, [basePath]);
+  }, [indexPath]);
 
   useEffect(() => {
     const show = () => {
@@ -289,7 +294,7 @@ export default function SearchModal({ basePath, scopes, activeScope }: SearchMod
     <dialog
       ref={dialogRef}
       className="search"
-      aria-label="Search documentation"
+      aria-label={t('search.dialog')}
       data-lenis-prevent
       data-pagefind-ignore
       onClose={() => {
@@ -310,22 +315,22 @@ export default function SearchModal({ basePath, scopes, activeScope }: SearchMod
           aria-expanded={results.length > 0}
           aria-controls="search-results"
           aria-activedescendant={results.length > 0 ? `search-result-${selected}` : undefined}
-          aria-label="Search documentation"
-          placeholder="Search docs, CVars, nodes…"
+          aria-label={t('search.dialog')}
+          placeholder={t('search.placeholder')}
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           onKeyDown={onInputKeyDown}
           autoComplete="off"
           spellCheck={false}
         />
-        <button type="button" className="kbd" aria-label="Close search" onClick={() => dialogRef.current?.close()}>
+        <button type="button" className="kbd" aria-label={t('search.close')} onClick={() => dialogRef.current?.close()}>
           ESC
         </button>
       </div>
 
       {hasScopes && (
-        <div className="search-scopes" role="group" aria-label="Search in">
-          {[{ id: ALL, name: 'All manuals' }, ...scopes].map((item) => (
+        <div className="search-scopes" role="group" aria-label={t('search.in')}>
+          {[{ id: ALL, name: t('search.allManuals') }, ...scopes].map((item) => (
             <button
               key={item.id}
               type="button"
@@ -340,8 +345,8 @@ export default function SearchModal({ basePath, scopes, activeScope }: SearchMod
       )}
 
       <div className="search-results">
-        {!term && results.length > 0 && <p className="search-heading">Suggested pages</p>}
-        <ul ref={listRef} id="search-results" role="listbox" aria-label="Results">
+        {!term && results.length > 0 && <p className="search-heading">{t('search.suggested')}</p>}
+        <ul ref={listRef} id="search-results" role="listbox" aria-label={t('search.results')}>
           {results.map((item, idx) => (
             <li
               key={`${item.url}-${idx}`}
@@ -360,19 +365,19 @@ export default function SearchModal({ basePath, scopes, activeScope }: SearchMod
         </ul>
         <div role="status">
           {status === 'error' && (
-            <p className="search-empty">The search index could not be loaded. Check your connection and try again.</p>
+            <p className="search-empty">{t('search.error')}</p>
           )}
           {status === 'ready' && !term && results.length === 0 && (
-            <p className="search-empty">There are no pages to search yet.</p>
+            <p className="search-empty">{t('search.nothingToSearch')}</p>
           )}
           {status === 'ready' && term && results.length === 0 && (
             <p className="search-empty">
-              Nothing found for “{term}”{scopeName ? ` in ${scopeName}` : ''}.
+              {scopeName ? t('search.emptyIn', { term, scope: scopeName }) : t('search.empty', { term })}
               {scope && (
                 <>
                   {' '}
                   <button type="button" className="copy-btn" onClick={() => setScope(ALL)}>
-                    Search all manuals
+                    {t('search.searchAll')}
                   </button>
                 </>
               )}
@@ -383,17 +388,17 @@ export default function SearchModal({ basePath, scopes, activeScope }: SearchMod
 
       <div className="search-foot">
         <span>
-          <kbd className="kbd">↑</kbd> <kbd className="kbd">↓</kbd> Navigate
+          <kbd className="kbd">↑</kbd> <kbd className="kbd">↓</kbd> {t('search.navigate')}
         </span>
         <span>
-          <kbd className="kbd">↵</kbd> Open
+          <kbd className="kbd">↵</kbd> {t('search.open')}
         </span>
         {hasScopes && (
           <span>
-            <kbd className="kbd">Tab</kbd> Switch manual
+            <kbd className="kbd">Tab</kbd> {t('search.switch')}
           </span>
         )}
-        <span>Offline index</span>
+        <span>{t('search.offline')}</span>
       </div>
     </dialog>
   );

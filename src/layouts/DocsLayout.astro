@@ -1,9 +1,10 @@
 ---
 import type { MarkdownHeading } from 'astro';
 import BaseLayout from './BaseLayout.astro';
-import { siteConfig } from '@config/site';
 import {
   formatDate,
+  getDocLocale,
+  getDocLocales,
   getDocManualId,
   getDocsNavigation,
   getEditUrl,
@@ -12,9 +13,10 @@ import {
   getPrevNextDocs,
   type DocEntry,
 } from '@utils/docs';
+import { getI18n, getLocaleName } from '@utils/i18n';
 import { formatEngineRange, isHubMode } from '@utils/nav';
-import { withBase } from '@utils/url';
 import Icon from '@components/core/Icon.astro';
+import Callout from '@components/docs/Callout.astro';
 import DocsNav from '@components/docs-shell/DocsNav.astro';
 import Toc from '@components/docs-shell/Toc.astro';
 
@@ -24,11 +26,13 @@ interface Props {
 }
 
 const { doc, headings } = Astro.props;
-const { features, engine, theme } = siteConfig;
-const manual = getManualConfig(getDocManualId(doc));
-const { groups } = await getDocsNavigation(manual?.id);
+const { locale, t, config, link } = getI18n(Astro.url);
+const { features, engine, theme } = config;
+const docLocale = getDocLocale(doc.id);
+const manual = getManualConfig(getDocManualId(doc), locale);
+const { groups } = await getDocsNavigation(manual?.id, locale);
 const { prev, next } = features.prevNext
-  ? await getPrevNextDocs(doc.id, manual?.id)
+  ? await getPrevNextDocs(doc.id, manual?.id, locale)
   : { prev: null, next: null };
 
 const section = groups.find((group) => group.id === doc.data.section)?.label ?? doc.data.section;
@@ -46,7 +50,7 @@ const markdownSource = JSON.stringify(`# ${doc.data.title}\n\n${doc.data.descrip
   .replaceAll('<', '\\u003c');
 
 const crumbs = [
-  ...(isHubMode && manual && manual.name !== siteConfig.site.name
+  ...(isHubMode && manual && manual.name !== config.site.name
     ? [{ label: manual.name, href: await getManualHref(manual) }]
     : []),
   { label: doc.data.title },
@@ -61,7 +65,8 @@ const crumbs = [
   engineVersions={engineVersions}
   manual={manual}
   still={doc.data.still}
-  cta={editUrl ? { label: 'Edit on GitHub', href: editUrl, external: true } : undefined}
+  writtenIn={await getDocLocales(doc.id)}
+  cta={editUrl ? { label: t('docs.edit'), href: editUrl, external: true } : undefined}
 >
   {
     features.scrollProgress && (
@@ -76,7 +81,7 @@ const crumbs = [
     {
       showToc && (
         <button type="button" aria-haspopup="dialog" data-open-dialog="toc-sheet">
-          On this page
+          {t('docs.onThisPage')}
           <Icon name="chevron" size={13} />
         </button>
       )
@@ -111,6 +116,13 @@ const crumbs = [
         </header>
 
         <div class="prose" data-enter="late">
+          {
+            docLocale !== locale && (
+              <Callout>
+                <p>{t('locale.fallback', { name: getLocaleName(docLocale) })}</p>
+              </Callout>
+            )
+          }
           <slot />
         </div>
       </div>
@@ -119,9 +131,9 @@ const crumbs = [
         {
           doc.data.updatedAt && (
             <p>
-              Last updated{' '}
+              {t('docs.lastUpdated')}{' '}
               <time datetime={doc.data.updatedAt.toISOString().slice(0, 10)}>
-                {formatDate(doc.data.updatedAt)}
+                {formatDate(doc.data.updatedAt, locale)}
               </time>
             </p>
           )
@@ -129,7 +141,7 @@ const crumbs = [
         {
           editUrl && (
             <a href={editUrl} class="mobile-only" target="_blank" rel="noopener noreferrer">
-              Edit this page on GitHub
+              {t('docs.editPage')}
             </a>
           )
         }
@@ -137,16 +149,16 @@ const crumbs = [
 
       {
         (prev || next) && (
-          <nav class="doc-pager" aria-label="Previous and next pages">
+          <nav class="doc-pager" aria-label={t('docs.pager')}>
             {prev && (
-              <a href={withBase(prev.slug)} rel="prev" data-tilt>
-                <small>← Previous</small>
+              <a href={link(prev.slug)} rel="prev" data-tilt>
+                <small>← {t('docs.previous')}</small>
                 <strong>{prev.title}</strong>
               </a>
             )}
             {next && (
-              <a href={withBase(next.slug)} rel="next" data-next data-tilt>
-                <small>Next →</small>
+              <a href={link(next.slug)} rel="next" data-next data-tilt>
+                <small>{t('docs.next')} →</small>
                 <strong>{next.title}</strong>
               </a>
             )}
@@ -155,11 +167,11 @@ const crumbs = [
       }
     </article>
 
-    <aside class="inspector desktop-only" aria-label="Page tools" data-lenis-prevent>
+    <aside class="inspector desktop-only" aria-label={t('docs.pageTools')} data-lenis-prevent>
       {
         showToc && (
-          <nav aria-label="On this page">
-            <h2 class="docs-nav-label">On this page</h2>
+          <nav aria-label={t('docs.onThisPage')}>
+            <h2 class="docs-nav-label">{t('docs.onThisPage')}</h2>
             <Toc headings={tocHeadings} />
           </nav>
         )
@@ -169,18 +181,18 @@ const crumbs = [
         manual && (
           <dl class="inspector-card">
             <div>
-              <dt>Manual</dt>
+              <dt>{t('docs.manual')}</dt>
               <dd>{manual.name}</dd>
             </div>
             <div>
-              <dt>Version</dt>
+              <dt>{t('docs.version')}</dt>
               <dd>
                 v{manual.version}
-                {manual.status ? ` · ${manual.status}` : ''}
+                {manual.status ? ` · ${t(`status.${manual.status}`)}` : ''}
               </dd>
             </div>
             <div>
-              <dt>Engine</dt>
+              <dt>{t('docs.engine')}</dt>
               <dd>{formatEngineRange(engineVersions)}</dd>
             </div>
           </dl>
@@ -190,13 +202,13 @@ const crumbs = [
       <div class="inspector-actions">
         <button type="button" data-copy-source="page-source">
           <Icon name="copy" size={14} />
-          <span data-label>Copy page as Markdown</span>
+          <span data-label>{t('docs.copyPage')}</span>
         </button>
         {
           editUrl && (
             <a href={editUrl} target="_blank" rel="noopener noreferrer">
               <Icon name="edit" size={14} />
-              Edit page on GitHub
+              {t('docs.editPage')}
             </a>
           )
         }
@@ -204,7 +216,7 @@ const crumbs = [
           issueUrl && (
             <a href={issueUrl} target="_blank" rel="noopener noreferrer">
               <Icon name="flag" size={14} />
-              Report an issue
+              {t('docs.report')}
             </a>
           )
         }
@@ -214,10 +226,10 @@ const crumbs = [
 
   {
     showToc && (
-      <dialog id="toc-sheet" class="sheet" aria-label="On this page" data-lenis-prevent>
+      <dialog id="toc-sheet" class="sheet" aria-label={t('docs.onThisPage')} data-lenis-prevent>
         <div class="sheet-head">
-          <h2 class="docs-nav-label">On this page</h2>
-          <button type="button" class="icon-btn" aria-label="Close" data-close-dialog>
+          <h2 class="docs-nav-label">{t('docs.onThisPage')}</h2>
+          <button type="button" class="icon-btn" aria-label={t('shell.close')} data-close-dialog>
             <Icon name="close" size={16} />
           </button>
         </div>

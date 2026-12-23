@@ -1,4 +1,6 @@
 ---
+import { getI18n } from '@utils/i18n';
+
 export interface ShortcutEntry {
   keys: string[];
   action: string;
@@ -10,7 +12,7 @@ interface Props {
   items: ShortcutEntry[];
 }
 
-const { title = 'Editor shortcuts', items } = Astro.props;
+const { title = getI18n(Astro.url).t('block.shortcuts'), items } = Astro.props;
 ---
 
 <section class="shortcuts kit-block" aria-label={title}>

@@ -1,4 +1,6 @@
 ---
+import { getI18n } from '@utils/i18n';
+
 export interface FileTreeNode {
   name: string;
   type?: 'folder' | 'file';
@@ -13,7 +15,7 @@ interface Props {
   nodes: FileTreeNode[];
 }
 
-const { title = 'Plugin module structure', nodes } = Astro.props;
+const { title = getI18n(Astro.url).t('block.moduleStructure'), nodes } = Astro.props;
 
 interface FlatRow extends Omit<FileTreeNode, 'children'> {
   depth: number;

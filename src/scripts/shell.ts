@@ -3,15 +3,18 @@
  * Plain DOM on purpose: it runs on every page and must stay tiny.
  */
 
+import { getTranslate } from '@/i18n';
 import { getMotionLevel, onMotionChange } from '@utils/motion';
 import { withTransition } from './transition';
 import './motion';
 import './glide';
 
 const root = document.documentElement;
+const t = getTranslate(root.lang);
 const THEME_KEY = 'ue-kit-theme';
 const ACCENT_KEY = 'ue-kit-accent';
 const MOTION_KEY = 'ue-kit-motion';
+const LOCALE_KEY = 'ue-kit-locale';
 
 function read(key: string): string | null {
   try {
@@ -57,21 +60,24 @@ syncAppearance();
 
 const copyTimers = new WeakMap<Element, number>();
 
+// Code windows are built from Markdown, before the language of the page is known
+document.querySelectorAll('[data-copy-code]').forEach((el) => (el.textContent = t('copy.copy')));
+
 async function copyText(button: HTMLElement, text: string) {
   const label = button.querySelector<HTMLElement>('[data-label]') ?? button;
-  button.dataset.idleLabel ??= label.textContent ?? 'Copy';
+  button.dataset.idleLabel ??= label.textContent ?? t('copy.copy');
   try {
     await navigator.clipboard.writeText(text);
-    label.textContent = 'Copied';
+    label.textContent = t('copy.copied');
     button.dataset.copied = 'true';
   } catch {
-    label.textContent = 'Copy failed';
+    label.textContent = t('copy.failed');
   }
   window.clearTimeout(copyTimers.get(button));
   copyTimers.set(
     button,
     window.setTimeout(() => {
-      label.textContent = button.dataset.idleLabel ?? 'Copy';
+      label.textContent = button.dataset.idleLabel ?? t('copy.copy');
       delete button.dataset.copied;
     }, 1800)
   );
@@ -103,7 +109,7 @@ document.addEventListener('click', (event) => {
   }
 
   const el = target.closest<HTMLElement>(
-    '[data-set-theme],[data-set-accent],[data-set-motion],[data-open-search],[data-open-dialog],[data-close-dialog],[data-copy-code],[data-copy-source],[data-dismiss-announcement],dialog a[href^="#"]'
+    '[data-set-theme],[data-set-accent],[data-set-motion],[data-set-locale],[data-open-search],[data-open-dialog],[data-close-dialog],[data-copy-code],[data-copy-source],[data-dismiss-announcement],dialog a[href^="#"]'
   );
   if (!el) return;
   if (event.detail > 0) el.dataset.byPointer = '';
@@ -130,6 +136,8 @@ document.addEventListener('click', (event) => {
     root.dataset.motion = el.dataset.setMotion;
     write(MOTION_KEY, el.dataset.setMotion);
     syncAppearance();
+  } else if (el.dataset.setLocale) {
+    write(LOCALE_KEY, el.dataset.setLocale);
   } else if ('openSearch' in el.dataset) {
     window.dispatchEvent(new CustomEvent('ue-kit:open-search'));
   } else if (el.dataset.openDialog) {

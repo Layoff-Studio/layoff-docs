@@ -1,8 +1,9 @@
 ---
 import { siteConfig, type LinkItem } from '@config/site';
+import { getI18n } from '@utils/i18n';
 import { formatEngineRange, type Crumb } from '@utils/nav';
-import { withBase } from '@utils/url';
 import Icon from './Icon.astro';
+import LocaleSwitcher from './LocaleSwitcher.astro';
 
 interface Props {
   crumbs: Crumb[];
@@ -12,12 +13,13 @@ interface Props {
 }
 
 const { crumbs, version, engineVersions = siteConfig.engine.versions, cta } = Astro.props;
+const { t, link } = getI18n(Astro.url);
 const engineRange = formatEngineRange(engineVersions);
 const trail: Crumb[] = [{ label: siteConfig.site.name, href: '/' }, ...crumbs];
 ---
 
 <header class="workspace-bar desktop-only">
-  <nav class="crumbs" aria-label="Breadcrumb">
+  <nav class="crumbs" aria-label={t('shell.breadcrumb')}>
     <ol>
       {
         trail.map((crumb, idx) => {
@@ -27,7 +29,7 @@ const trail: Crumb[] = [{ label: siteConfig.site.name, href: '/' }, ...crumbs];
               {isLast || !crumb.href ? (
                 <span aria-current={isLast ? 'page' : undefined}>{crumb.label}</span>
               ) : (
-                <a href={withBase(crumb.href)}>{crumb.label}</a>
+                <a href={link(crumb.href)}>{crumb.label}</a>
               )}
             </li>
           );
@@ -42,16 +44,17 @@ const trail: Crumb[] = [{ label: siteConfig.site.name, href: '/' }, ...crumbs];
       siteConfig.features.search && (
         <button type="button" class="search-trigger" data-open-search>
           <Icon name="search" size={14} />
-          <span>Search docs, CVars, nodes…</span>
+          <span>{t('search.placeholder')}</span>
           <kbd class="kbd" data-search-kbd>Ctrl K</kbd>
         </button>
       )
     }
     {engineRange && <span class="tag tag-lg">{engineRange}</span>}
+    <LocaleSwitcher />
     {
       cta && (
         <a
-          href={withBase(cta.href)}
+          href={link(cta.href)}
           class="btn btn-primary btn-sm"
           target={cta.external ? '_blank' : undefined}
           rel={cta.external ? 'noopener noreferrer' : undefined}

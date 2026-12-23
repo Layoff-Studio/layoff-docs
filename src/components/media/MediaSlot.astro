@@ -1,0 +1,35 @@
+---
+/**
+ * A capture that can arrive later. While its file is not in `public/`, the page shows nothing here
+ * and `npm run docs:captures` lists it as missing.
+ */
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import BlueprintGraph from '@components/docs/BlueprintGraph';
+import ScreenshotFrame from './ScreenshotFrame';
+import VideoShowcase from './VideoShowcase';
+
+interface Props {
+  /** `.png`, `.jpg` or `.webp` for a picture, `.mp4` or `.webm` for a loop, `.txt` for a copied Blueprint */
+  src: string;
+  /** What it shows. Also the title of a video and of a Blueprint */
+  alt: string;
+  caption?: string;
+  windowTitle?: string;
+}
+
+const { src, alt, caption, windowTitle } = Astro.props;
+const exists = existsSync(join(process.cwd(), 'public', src));
+const extension = src.split('.').pop()?.toLowerCase() ?? '';
+---
+
+{
+  exists &&
+    (extension === 'txt' ? (
+      <BlueprintGraph client:visible src={src} title={alt} caption={caption} />
+    ) : /^(?:mp4|webm)$/.test(extension) ? (
+      <VideoShowcase client:visible src={src} title={alt} caption={caption} windowTitle={windowTitle} ambientLoop />
+    ) : (
+      <ScreenshotFrame client:visible src={src} alt={alt} caption={caption} windowTitle={windowTitle} />
+    ))
+}

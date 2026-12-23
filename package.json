@@ -16,6 +16,7 @@
     "template:example": "node scripts/template.mjs example",
     "template:remove-examples": "node scripts/template.mjs remove-examples",
     "docs:check": "node scripts/check-docs.mjs",
+    "docs:captures": "node scripts/check-docs.mjs --captures",
     "verify": "npm run docs:check && npm run check && npm run build"
   },
   "dependencies": {

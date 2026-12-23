@@ -5,6 +5,7 @@
  */
 import type { ManualProjectConfig } from '@config/site';
 import Icon from '@components/core/Icon.astro';
+import { getI18n } from '@utils/i18n';
 import ManualCard from './ManualCard.astro';
 
 interface Props {
@@ -13,6 +14,7 @@ interface Props {
 }
 
 const { manuals, docCounts } = Astro.props;
+const { t } = getI18n(Astro.url);
 const categories = [...new Set(manuals.map((m) => m.category))];
 const engines = [...new Set(manuals.flatMap((m) => m.engineVersions))].sort((a, b) =>
   a.localeCompare(b, 'en', { numeric: true })
@@ -21,8 +23,8 @@ const engines = [...new Set(manuals.flatMap((m) => m.engineVersions))].sort((a, 
 
 <div data-hub>
   <div class="hub-tools" hidden data-hub-tools>
-    <div class="hub-cats" role="group" aria-label="Category">
-      <button type="button" class="pill" data-filter="" aria-pressed="true">All</button>
+    <div class="hub-cats" role="group" aria-label={t('hub.category')}>
+      <button type="button" class="pill" data-filter="" aria-pressed="true">{t('hub.all')}</button>
       {
         categories.map((category) => (
           <button type="button" class="pill" data-filter={category} aria-pressed="false">
@@ -33,13 +35,13 @@ const engines = [...new Set(manuals.flatMap((m) => m.engineVersions))].sort((a, 
     </div>
     <label class="filter-input hub-search">
       <Icon name="search" size={13} />
-      <input type="search" placeholder="Filter manuals" aria-label="Filter manuals" />
+      <input type="search" placeholder={t('hub.filter')} aria-label={t('hub.filter')} />
     </label>
     {
       engines.length > 1 && (
         <label class="filter-input">
-          <select aria-label="Engine version">
-            <option value="">Engine: all versions</option>
+          <select aria-label={t('hub.engineVersion')}>
+            <option value="">{t('hub.allEngines')}</option>
             {engines.map((engine) => <option value={engine}>{engine}</option>)}
           </select>
         </label>
@@ -53,8 +55,8 @@ const engines = [...new Set(manuals.flatMap((m) => m.engineVersions))].sort((a, 
 
   <div role="status">
     <p class="search-empty" hidden data-hub-empty>
-      No manual matches these filters.
-      <button type="button" class="copy-btn" data-hub-reset>Clear filters</button>
+      {t('hub.noMatch')}
+      <button type="button" class="copy-btn" data-hub-reset>{t('hub.clear')}</button>
     </p>
   </div>
 </div>

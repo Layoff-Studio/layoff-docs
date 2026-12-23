@@ -1,21 +1,21 @@
 ---
-import { siteConfig } from '@config/site';
-import { withBase } from '@utils/url';
+import { getI18n } from '@utils/i18n';
 
+const { config, link: linkTo } = getI18n(Astro.url);
 const links = [
-  ...siteConfig.footer.links,
-  ...siteConfig.socials.map((social) => ({ ...social, external: true })),
+  ...config.footer.links,
+  ...config.socials.map((social) => ({ ...social, external: true })),
 ];
 ---
 
 <footer class="site-footer">
-  <p>{siteConfig.footer.note}</p>
+  <p>{config.footer.note}</p>
   <ul>
     {
       links.map((link) => (
         <li>
           <a
-            href={withBase(link.href)}
+            href={linkTo(link.href)}
             target={link.external ? '_blank' : undefined}
             rel={link.external ? 'noopener noreferrer' : undefined}
           >

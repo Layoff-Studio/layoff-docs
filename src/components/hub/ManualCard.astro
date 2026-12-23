@@ -1,6 +1,7 @@
 ---
 import { siteConfig, type ManualProjectConfig } from '@config/site';
 import { getManualHref } from '@utils/docs';
+import { getI18n } from '@utils/i18n';
 import { withBase } from '@utils/url';
 
 interface Props {
@@ -9,8 +10,9 @@ interface Props {
 }
 
 const { manual, docCount = 0 } = Astro.props;
-const href = withBase(await getManualHref(manual));
-const status = manual.status ? manual.status.charAt(0).toUpperCase() + manual.status.slice(1) : undefined;
+const { t, link } = getI18n(Astro.url);
+const href = link(await getManualHref(manual));
+const status = manual.status && t(`status.${manual.status}`);
 ---
 
 <article
@@ -38,15 +40,15 @@ const status = manual.status ? manual.status.charAt(0).toUpperCase() + manual.st
     <p>{manual.tagline}</p>
     <div class="manual-meta">
       {manual.engineVersions.map((version) => <span class="tag">{version}</span>)}
-      <span>{docCount} {docCount === 1 ? 'page' : 'pages'}</span>
+      <span>{t(docCount === 1 ? 'hub.page.one' : 'hub.page.other', { count: docCount })}</span>
       {
         manual.externalUrl && (
           <a class="manual-external" href={manual.externalUrl} target="_blank" rel="noopener noreferrer">
-            Get the plugin
+            {t('hub.getPlugin')}
           </a>
         )
       }
-      <span class="manual-open" aria-hidden="true">Open manual →</span>
+      <span class="manual-open" aria-hidden="true">{t('hub.open')} →</span>
     </div>
   </div>
 </article>

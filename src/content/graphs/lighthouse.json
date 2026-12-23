@@ -1,0 +1,26 @@
+{
+  "title": "NG_Lighthouse",
+  "nodes": [
+    {"id": "n0", "title": "Start", "kind": "terminal"},
+    {"id": "n1", "title": "Say \"The light is out. The tide took three fuses.\"", "kind": "task"},
+    {"id": "n2", "title": "Bring the light back", "kind": "story", "lists": [{"label": "Narrative Tasks", "kind": "task", "items": ["Wait For Lighthouse.Fuse (3)"]}]},
+    {"id": "n3", "title": "Say \"All three. Now the panel, at the foot of the tower.\"", "kind": "task"},
+    {"id": "n4", "title": "Turn it on", "kind": "story", "lists": [{"label": "Narrative Tasks", "kind": "task", "items": ["Wait For Player near Lighthouse.Panel"]}]},
+    {"id": "n5", "title": "Countdown 3 in 0.8", "kind": "story", "outputs": ["Tick", "Finished"]},
+    {"id": "n6", "title": "Add Lighthouse.Charge: 1", "kind": "task"},
+    {"id": "n7", "title": "Set Lighthouse.Lit: True", "kind": "task"},
+    {"id": "n8", "title": "Say \"There it is. The ships are coming home.\"", "kind": "task"},
+    {"id": "n9", "title": "Narrative Outcome", "kind": "terminal"}
+  ],
+  "links": [
+    ["n0", "n1"],
+    ["n1", "n2"],
+    ["n2", "n3"],
+    ["n3", "n4"],
+    ["n4", "n5"],
+    ["n5:Tick", "n6"],
+    ["n5:Finished", "n7"],
+    ["n7", "n8"],
+    ["n8", "n9"]
+  ]
+}
