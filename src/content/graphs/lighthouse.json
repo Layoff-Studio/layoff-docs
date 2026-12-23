@@ -10,7 +10,7 @@
     {"id": "n6", "title": "Add Lighthouse.Charge: 1", "kind": "task"},
     {"id": "n7", "title": "Set Lighthouse.Lit: True", "kind": "task"},
     {"id": "n8", "title": "Say \"There it is. The ships are coming home.\"", "kind": "task"},
-    {"id": "n9", "title": "Narrative Outcome", "kind": "terminal"}
+    {"id": "n9", "title": "Narrative Outcome: Completed", "kind": "terminal"}
   ],
   "links": [
     ["n0", "n1"],

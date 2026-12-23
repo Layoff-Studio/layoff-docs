@@ -1,0 +1,66 @@
+---
+title: 01 The Vault
+description: Light three symbols in the right order, and take only one of two treasures. The simplest narrative, from beginning to end.
+manual: narrative-demo
+section: examples
+order: 1
+updatedAt: 2026-12-23
+---
+import FlowGraph from '@components/docs/FlowGraph.astro';
+import MediaSlot from '@components/media/MediaSlot.astro';
+import graph from '@/content/graphs/vault.json';
+
+**Level:** `L_01_Vault`. **Graph:** `NG_Vault`.
+
+You pull a lever, and light three symbols in the order shown above the door. The vault opens. Inside there are two treasures, and one of them shines. You can take only one. "The other one will know."
+
+<MediaSlot src="/media/narrative-demo/vault-play.mp4" alt="The three symbols are lit, and the vault opens" />
+
+## What it teaches
+
+- A password with **Completion Mode** set to **In Order**.
+- **Random**, for something that changes in each game.
+- A final **Decision**, and an ending for each answer.
+- Starting a narrative from a Blueprint, and not with the level.
+
+## The graph
+
+<FlowGraph {...graph} caption="NG_Vault, whole." />
+
+<MediaSlot src="/media/narrative-demo/vault-graph.png" alt="NG_Vault in the editor" windowTitle="NG_Vault" />
+
+**The password** is a single Beat. Its Tasks run one after the other: wait for the moon, light the first step, wait for the star, light the second, wait for the sun, light the third. Touching a symbol out of turn does nothing, because nobody is waiting for it yet. When the last one is done, **Complete Narrative Tasks** writes `Vault.Open`.
+
+**The draw** writes 1 or 2 in `Vault.Glow`. It only decides which treasure shines, and tells the player nothing about what is right.
+
+**The choice** is a **Sequence** with two waits, side by side. The first one that happens records a Decision with **Final** on. From there, a **Switch On Narrative Decision** leads to the endings `Rich` and `Wise`. An Outcome ends the whole narrative, so the other wait goes away with it.
+
+## The level
+
+| Actor | What its Narrative Component has |
+| --- | --- |
+| Moon, Star and Sun Area | **On Overlap**, sends `Vault.Symbol.Moon`, `.Star` or `.Sun` |
+| Step 1, 2 and 3 Light | **While** `Vault.Step >= 1`, `2` or `3`: **Set Visibility** |
+| Vault Door | **While** `Vault.Open is True`: **Activate Component**, on its Movement |
+| Gold and Relic Halo | **While** `Vault.Glow == 1` or `2`: **Set Visibility** and **Activate Component**, on the lamp |
+| Gold and Relic Area | **On Overlap**, sends `Vault.Take.Gold` or `.Relic` |
+| The Gold, The Relic | **While** that answer was decided: hidden |
+| Ending Gold, Ending Relic | **While** that answer was decided: visible, with a lamp |
+
+The three lights ask for **at least** a number, so the first one stays on when the second one comes.
+
+## The Blueprint
+
+`BP_VaultLever` is a common actor that knows nothing about the component. It has a variable with the graph to start:
+
+```text no-numbers
+Event ActorBeginOverlap  >  Cast to Pawn  >  Is Player Controlled?  >  Do Once  >  Start Narrative (Narrative, Instigator)
+```
+
+<MediaSlot src="/blueprints/vault-lever.txt" alt="BP_VaultLever: Event Graph" />
+
+## Try it out
+
+- Change the order of the symbols: drag the Tasks inside the Beat.
+- Give 3 of **Weight** to `Gold shines` in **Random**, and see it win three times out of four.
+- Turn off **Final** in the two Decisions. Nothing changes here, because the narrative ends right after. It would matter if another one could change the answer later.

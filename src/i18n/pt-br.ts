@@ -164,6 +164,10 @@ export const ptBr: UiStrings = {
 
   'graph.fullscreen': 'Tela cheia',
   'graph.exitFullscreen': 'Sair da tela cheia',
+  'graph.panHint': 'Arraste para mover · Ctrl + roda para o zoom',
+  'graph.resetView': 'Recentrar',
+  'graph.rawText': 'Texto',
+  'graph.openSource': 'Abrir a origem',
   'graph.loading': 'Carregando o Blueprint…',
   'graph.hosted': 'Este graph está em blueprintue.com. Nada é carregado de lá até você pedir.',
   'graph.load': 'Carregar graph',

@@ -13,7 +13,7 @@
     {"id": "n9", "title": "Set Beacon.West: True", "kind": "task"},
     {"id": "n10", "title": "Join All", "kind": "flow"},
     {"id": "n11", "title": "Set Island.Portal: True", "kind": "task"},
-    {"id": "n12", "title": "Narrative Outcome", "kind": "terminal"}
+    {"id": "n12", "title": "Narrative Outcome: Completed", "kind": "terminal"}
   ],
   "links": [
     ["n0", "n1"],

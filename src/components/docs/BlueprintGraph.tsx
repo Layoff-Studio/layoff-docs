@@ -197,13 +197,13 @@ export default function BlueprintGraph({
     <figure ref={frameRef} className="frame bp-graph kit-block">
       <div className="frame-head frame-head-code">
         <span className="frame-title">{title}</span>
-        <span className="tag">{isRemote ? 'blueprintUE.com' : 'Drag to pan · Ctrl + wheel to zoom'}</span>
+        <span className="tag">{isRemote ? 'blueprintUE.com' : t('graph.panHint')}</span>
 
         <div className="bp-graph-actions">
           {!isRemote && graphText && (
             <>
               <button type="button" className="copy-btn" disabled={rawMode || !isReady} onClick={resetView}>
-                Reset view
+                {t('graph.resetView')}
               </button>
               <button
                 type="button"
@@ -211,13 +211,13 @@ export default function BlueprintGraph({
                 aria-pressed={rawMode}
                 onClick={() => setRawMode((prev) => !prev)}
               >
-                Raw text
+                {t('graph.rawText')}
               </button>
             </>
           )}
           {isRemote && (
             <a href={remotePageHref} target="_blank" rel="noopener noreferrer" className="copy-btn">
-              Open source <ExternalLink size={11} />
+              {t('graph.openSource')} <ExternalLink size={11} />
             </a>
           )}
           <button type="button" className="copy-btn" aria-pressed={expanded} onClick={toggleFullscreen}>

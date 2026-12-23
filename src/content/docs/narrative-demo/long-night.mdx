@@ -1,0 +1,108 @@
+---
+title: 05 The Long Night
+description: Climb before the cold wins, try again when it does, leave for a cave and come back, and keep the whole night in a file.
+manual: narrative-demo
+section: examples
+order: 5
+updatedAt: 2026-12-23
+---
+import Callout from '@components/docs/Callout.astro';
+import FlowGraph from '@components/docs/FlowGraph.astro';
+import MediaSlot from '@components/media/MediaSlot.astro';
+import climb from '@/content/graphs/climb.json';
+import echoes from '@/content/graphs/echoes.json';
+import night from '@/content/graphs/long-night.json';
+
+**Levels:** `L_05_LongNight` and `L_05_Cave`. **Graphs:** `NG_LongNight`, `NG_Climb` and `NG_Echoes`.
+
+"Light the fire, and then climb before the cold wins. If you freeze, you wake up at the fire, and the braziers are dark again." After the summit, something shines in the cave behind the camp.
+
+<MediaSlot src="/media/narrative-demo/long-night-play.mp4" alt="The cold wins, and the player tries the climb again" />
+
+## What it teaches
+
+- **Narrative Checkpoint** and **Return To Narrative Checkpoint**.
+- The hard part in a **Narrative Subgraph**, with two endings.
+- One story that continues in another level.
+- Keeping the state in your own **Save Game**.
+
+## The night
+
+<FlowGraph {...night} caption="NG_LongNight, the narrative of the mountain." />
+
+<MediaSlot src="/media/narrative-demo/long-night-graph.png" alt="NG_LongNight in the editor" windowTitle="NG_LongNight" />
+
+The Checkpoint comes right after the fire is lit. In **Narrative Facts** it has `Camp.Brazier`, and with it every tag below. When the player freezes, the three braziers go back to how they were at that moment: dark. The fire stays on, because it is not in the list.
+
+**When Level Changes** is set to **Continue**, in the **Narrative Player Policy** of the graph. That is why the Beat "A light answers from below" can wait for something that only exists in the cave.
+
+## The climb
+
+<FlowGraph {...climb} caption="NG_Climb. Three braziers against 20 seconds of cold." />
+
+<MediaSlot src="/media/narrative-demo/climb-graph.png" alt="NG_Climb in the editor" windowTitle="NG_Climb" />
+
+It ends as `Summit` or as `Froze`, and each Outcome is an output of the Subgraph. The Tasks wait for **Conditions**, and not for events: a brazier that is already lit counts right away.
+
+The **Wait** has a **Narrative Player Text**, so the player sees "The cold" with the seconds that are left.
+
+## The cave
+
+<FlowGraph {...echoes} caption="NG_Echoes, the narrative of the cave." />
+
+<MediaSlot src="/media/narrative-demo/echoes-graph.png" alt="NG_Echoes in the editor" windowTitle="NG_Echoes" />
+
+It belongs to its own level. Leaving halfway pauses it, and returning continues from the same point, with nothing to set up.
+
+The lantern has **When Too Early** in **Wait For Narrative**. Somebody who goes to the cave before the climb finds it, and cannot take it yet.
+
+<MediaSlot src="/media/narrative-demo/cave-level.png" alt="The level of the cave" />
+
+## The levels
+
+| Actor | What it does |
+| --- | --- |
+| Fire Area | **On Overlap**, sends `Camp.Fire`. It is the first and the last step of the night |
+| Camp Fire, Flame One, Two and Three | **While** its Fact is true: visible, with a lamp |
+| Signal, Slab | **While** `Camp.Summit is True`: the signal lights up, and the slab that closes the cave moves |
+| Light From Below | **While** `Camp.Summit is True` and `Camp.Lantern is True` is inverted: visible |
+| Lantern At Home | **While** `Camp.Lantern is True`: visible, with a lamp |
+| Low, Mid and High Area | In the cave. **On Overlap**, send `Echo.Low`, `Echo.Mid` and `Echo.High` |
+| Sleeping Wall | In the cave. **While** `Cave.Open is True`: moves |
+| The Lantern | In the cave. **While** `Camp.Lantern is True`: hidden |
+
+**Light From Below** is a rule with two Conditions, one of them with **Invert**. It shines only between the summit and the lantern.
+
+## The Blueprints
+
+**`BP_Brazier`** writes a Fact directly, without an event. It has two fields: **Fact**, and **Only After**, with `Camp.Fire`.
+
+```text no-numbers
+Event ActorBeginOverlap  >  Cast to Pawn  >  Is Player Controlled?
+  >  Get Narrative Fact As Integer (Only After) > 0 ?  >  Set Narrative Fact As Integer (Fact, 1)
+```
+
+<MediaSlot src="/blueprints/brazier.txt" alt="BP_Brazier: Event Graph" />
+
+**`BP_Passage`** opens the level that is in its **Level** field, when a player enters it. It does nothing else: the plugin takes the story along.
+
+**`BP_Journal`** is the save. There are three of them in the camp, with a different **Action** in each one:
+
+| Sign | Action | What it does |
+| --- | --- | --- |
+| WRITE | `Save` | **Create Save Game Object** (`BP_CampSave`), **Get Narrative State**, **Save Game to Slot** |
+| READ | `Load` | **Load Game from Slot**, **Restore Narrative State** |
+| TEAR THE PAGE | `New` | **Reset Narrative State** |
+
+`BP_CampSave` is a common Save Game with one variable, of the type **Narrative State**. It is everything that you need to add to a save that your game already has.
+
+<MediaSlot src="/blueprints/journal.txt" alt="BP_Journal: Event Graph" />
+
+<Callout variant="tip" title="Write it in the middle of the climb">
+  Then stop, play again and read it. The braziers that were lit are lit, and the cold has the seconds that were left.
+</Callout>
+
+## Try it out
+
+- Remove `Camp.Brazier` from the Checkpoint. After freezing, the braziers stay lit, and each try gets easier.
+- Turn on **Count While Away** in the **Wait** of the cold, write, and come back later.

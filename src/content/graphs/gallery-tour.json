@@ -5,7 +5,7 @@
     {"id": "n1", "title": "Send Gallery.Welcome", "kind": "task"},
     {"id": "n2", "title": "See the exhibition", "kind": "story", "lists": [{"label": "Narrative Tasks", "kind": "task", "items": ["Wait For Gallery.Painting (3)"]}]},
     {"id": "n3", "title": "Send Gallery.TourDone", "kind": "task"},
-    {"id": "n4", "title": "Narrative Outcome", "kind": "terminal"}
+    {"id": "n4", "title": "Narrative Outcome: Completed", "kind": "terminal"}
   ],
   "links": [
     ["n0", "n1"],

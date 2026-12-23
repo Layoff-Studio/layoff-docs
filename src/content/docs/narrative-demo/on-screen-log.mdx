@@ -1,0 +1,66 @@
+---
+title: The log on the screen
+description: How the examples show the title, the steps, the progress and the time left of what the player knows, with one widget.
+manual: narrative-demo
+section: guides
+order: 1
+updatedAt: 2026-12-23
+---
+import Callout from '@components/docs/Callout.astro';
+import MediaSlot from '@components/media/MediaSlot.astro';
+
+Every example has a panel with the title "WHAT YOU KNOW". It lists the narratives of the player, with their Beats, Tasks, progress and countdowns. No graph mentions it. It only reads what the plugin already knows.
+
+<MediaSlot
+  src="/media/narrative-demo/on-screen-log.png"
+  alt="The panel with a narrative, its steps, the progress and the time left"
+/>
+
+It is the simplest interface possible, made to follow the examples. Yours can be anything, because the plugin gives you the data and no widget.
+
+## The three pieces
+
+| Asset | What it does |
+| --- | --- |
+| `BP_ExampleGameMode` | Extends the one of the Third Person template, and only changes the **HUD Class** |
+| `BP_ExampleHUD` | In Begin Play, creates the widget for its player and adds it to the screen |
+| `WBP_NarrativeLog` | Reads what the player knows, and writes it |
+
+## How it reads
+
+The widget calls its function **Refresh** every 0.2 seconds. This is all that it does:
+
+```text no-numbers
+Narrative Player Subsystem  >  Get Narratives  >  For Each (Narrative View)
+  Narrative Title is empty ?      writes  "? ? ?   (something is going on)"
+  otherwise                       writes  Narrative Title (Narrative Status)
+
+  For Each Narrative Beats  (Beat View)
+    writes  Narrative Beat Title, when it has one
+
+    For Each Narrative Tasks  (Task View)
+      writes  Narrative Task Text
+      Goal > 0 ?                        adds  Progress/Goal
+      Narrative Status is Completed ?   adds  "- done"
+      Get Narrative Time Left > 0 ?     adds  the seconds that are left
+```
+
+<MediaSlot src="/blueprints/narrative-log.txt" alt="WBP_NarrativeLog: Refresh" />
+
+| From the subsystem | What the panel uses |
+| --- | --- |
+| **Narrative View** | The title and the status |
+| **Narrative Beat View** | The title of each moment, in the order that they happened |
+| **Narrative Task View** | The text, the progress and the goal |
+| **Get Narrative Time Left** | The countdown. It is the same on every machine |
+
+## Why nothing leaks
+
+- The **Narrative Player Subsystem** only has what this player knows. A secret does not reach the panel, not even on the machine of the host.
+- A Task without a **Narrative Player Text** does not arrive, so what is only for the designer stays out.
+- A narrative that is **Hinted** comes without a title and without Tasks. The panel only says "? ? ?   (something is going on)".
+
+<Callout variant="tip" title="For a real interface">
+  Use **On Narrative Changed** instead of a timer. It says what changed, and with **Already Active** you know what not to
+  announce for who has just arrived. See [Multiplayer](/docs/narrative-graph/multiplayer).
+</Callout>

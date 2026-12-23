@@ -1,0 +1,91 @@
+---
+title: 07 The Harbor
+description: Raise a flag and see every type of Fact at work, with a Loop that needs no wire back and a node that shows a letter.
+manual: narrative-demo
+section: examples
+order: 7
+updatedAt: 2026-12-23
+---
+import FlowGraph from '@components/docs/FlowGraph.astro';
+import ParamTable from '@components/docs/ParamTable.astro';
+import MediaSlot from '@components/media/MediaSlot.astro';
+import graph from '@/content/graphs/harbor.json';
+
+**Level:** `L_07_Harbor`. **Graph:** `NG_Harbor`.
+
+"The light is out, and three crates are still on the dock. Raise a flag, and the ship will know what to do." You give power to the lighthouse, take the crates on board and choose between sailing into the storm and staying.
+
+<MediaSlot src="/media/narrative-demo/harbor-play.mp4" alt="The crates go on board while the tide rises" />
+
+## What it teaches
+
+- The six types of Fact, each one with an actor that reacts to it.
+- A **Loop** with its Tasks inside.
+- A **Branch** by a Decision.
+- A widget of your own inside a node.
+
+## The graph
+
+<FlowGraph {...graph} caption="NG_Harbor, whole." />
+
+<MediaSlot src="/media/narrative-demo/harbor-graph.png" alt="NG_Harbor in the editor, with the letter drawn in the first node" windowTitle="NG_Harbor" />
+
+**The Loop** repeats three times: wait for a crate, add 1 to `Harbor.Crates`, add 0.25 to `Harbor.Tide`. When the last round ends, the story continues by itself.
+
+**The flag** is a Beat with a Condition, `Harbor.Crates >= 3`, and a **Wait For Narrative Decision**. Its two answers go to the same place, because who chose is written first: `Harbor.Captain` is linked to **Who Caused It**.
+
+**The Branch** asks for the Decision and writes the order of the ship as a tag.
+
+## One Fact of each type
+
+The signs of the level show the exact question that each actor asks:
+
+| Fact | Type | Who writes it | Who asks, and what it does |
+| --- | --- | --- | --- |
+| `Harbor.Power` | Bool | The first Beat | Tower Light and Lever: `is True` |
+| `Harbor.Crates` | Integer | The Loop, with **Add** | The three Cargos: `>= 1`, `2`, `3` |
+| `Harbor.Tide` | Float | The Loop, with **Add** | Water: `>= 0.5`, **Move** 110 up in 4 seconds |
+| `Harbor.Orders` | Gameplay Tag | After the Branch | Flag: `is Orders.Sail` or `is Orders.Stay`, with two materials |
+| `Harbor.Captain` | Object | Who Caused It | Wheel: `is not None`, a lamp |
+| `Harbor.Weather` | Instanced Struct | The first Beat, and again when sailing | Storm: the field `FogDensity > 0.5` |
+
+`Harbor.Weather` uses `ExponentialHeightFogData`, a struct of the engine. The Condition looks at a single field of it, and the others do not matter.
+
+## The level
+
+| Actor | What its Narrative Component has |
+| --- | --- |
+| Lever Zone | **On Overlap**, sends `Harbor.Lever` |
+| Three Crates | **On Overlap**, sends `Harbor.Crate`, with **Only Once** and **Wait For Narrative**. **When** it arrives for it: hidden |
+| Order Zone Sail and Stay | **On Overlap**, sends `Vote.Sail` or `Vote.Stay` |
+| Flag | Two rules in the same actor, one for each order |
+
+## The letter
+
+`BPT_ReadLetter` is a Task that shows its text inside the node. In the graph, the first node looks like a letter.
+
+<ParamTable
+  params={[
+    { name: 'Sender', type: 'String', description: 'Goes in the title of the node: Letter from {Sender}.' },
+    { name: 'Letter', type: 'String', description: 'The text.' },
+    { name: 'Narrative Icon', type: 'Name', default: 'Icons.Comment', description: 'With a violet color, in the Class Defaults.' },
+    { name: 'Narrative Node Widget', type: 'Class', default: 'WBP_LetterNode', description: 'What is drawn below the line of the node.' },
+  ]}
+/>
+
+`WBP_LetterNode` is a common widget with the **Narrative Node Widget** interface:
+
+```text no-numbers
+On Narrative Node Changed (Narrative Object)  >  Cast to BPT_ReadLetter  >  Set Text (Sender, Letter)
+```
+
+The event arrives again at each field that changes, so the letter follows what you type in the Details.
+
+<MediaSlot src="/blueprints/read-letter.txt" alt="BPT_ReadLetter: Event Graph" />
+<MediaSlot src="/blueprints/letter-node.txt" alt="WBP_LetterNode: Event Graph" />
+
+## Try it out
+
+- Set **Count** to 5 in the Loop. The Beat of the flag still asks for 3 crates, and the level has only three: think about what happens before playing.
+- Change the Condition of the Storm to another field of the struct.
+- Clear **Narrative Node Widget** in the first node, and see the default drawing come back.

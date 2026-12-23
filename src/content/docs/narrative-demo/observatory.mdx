@@ -1,0 +1,107 @@
+---
+title: 08 The Observatory
+description: Talk to the keeper, ride a lift that stops halfway, cross a bridge that builds itself and watch the sky. Cutscenes as part of the story.
+manual: narrative-demo
+section: examples
+order: 8
+updatedAt: 2026-12-23
+---
+import Callout from '@components/docs/Callout.astro';
+import FlowGraph from '@components/docs/FlowGraph.astro';
+import ParamTable from '@components/docs/ParamTable.astro';
+import MediaSlot from '@components/media/MediaSlot.astro';
+import graph from '@/content/graphs/observatory.json';
+
+**Level:** `L_08_Observatory`. **Graph:** `NG_Observatory`.
+
+The keeper of the stars opens the roof for you. A lift takes you up, stops halfway and waits for you to touch an orb. A bridge builds itself plank by plank, and on the terrace the sky begins to move.
+
+<MediaSlot src="/media/narrative-demo/observatory-play.mp4" alt="The bridge builds itself, plank by plank" />
+
+## What it teaches
+
+- A cutscene that starts from the story, with actors of the level in it.
+- Skipping, without losing what the scene does to the story.
+- A sequence that the player walks in while it plays.
+- Pausing it from another path of the graph.
+- The same sequence in five actors.
+
+## The graph
+
+<FlowGraph {...graph} caption="NG_Observatory, whole. Each Sequence splits what plays from what listens to it." />
+
+<MediaSlot src="/media/narrative-demo/observatory-graph.png" alt="NG_Observatory in the editor" windowTitle="NG_Observatory" />
+
+### The opening
+
+`LS_Opening` has cameras, so the players stand still and watch.
+
+<ParamTable
+  nameLabel="Play LS_Opening"
+  params={[
+    { name: 'Narrative Roles', type: 'Hero', default: 'Empty', description: 'The pawn of who is watching. In multiplayer, each player sees themselves.' },
+    { name: 'Narrative Roles', type: 'Keeper', default: 'Observatory.Keeper', description: 'The actor of the level that plays this Role.' },
+    { name: 'Narrative Events', type: 'StarsAppear', default: 'Observatory.StarsAppear', description: 'A Marked Frame. Also When Skipped is on.' },
+    { name: 'Skip Narrative Event', type: 'FGameplayTag', default: 'Observatory.Skip', description: 'The key F asks for it.' },
+    { name: 'Seconds Before Skip', type: 'float', default: '1.0', description: 'Before this, F does not count.' },
+  ]}
+/>
+
+At the mark `StarsAppear`, another path of the graph writes `Observatory.Stars`, and 80 stars light up. Who skips before it still gets the event, so the stars are there anyway.
+
+**Completed** and **Skipped** go to the same Beat. If the ending were different for who skips, it would be here.
+
+While the player walks to the keeper, the Beat before has **Load Level Sequence** in **Background Narrative Tasks**. The scene starts without a wait.
+
+### The lift
+
+`LS_Lift` plays with **Player Control** in **Free**: the player walks on the lift while it goes up. Two paths run at the same time:
+
+1. One plays the sequence and waits for its end.
+2. The other waits for the mark `Halfway`, pauses the sequence with **Control Level Sequence**, waits for the orb and continues it.
+
+The lift only leaves when everybody is on it. **Who** is in **Everybody**.
+
+### The bridge and the sky
+
+The bridge is not in the graph. A Beat writes `Observatory.Bridge` when it begins, and the five planks react.
+
+The last sequence is already placed in the level. **Play Level Sequence Actor** finds it by the Role `Observatory.Sky`, and plays it with everything that was chosen there.
+
+## The level
+
+| Actor | What its Narrative Component has |
+| --- | --- |
+| Keeper Lamp, Hint Keeper | **While** `Observatory.Talk` **is expected**: visible |
+| Orb | **While** `Observatory.Orb` **is expected**: a lamp and another material |
+| 80 Stars | **While** `Observatory.Stars is True`: visible |
+| Lift Back Gate, Hall Gate | **While** `Observatory.Moving is True`: visible, so nobody falls |
+| Five Planks | **While** `Observatory.Bridge is True`: **Play Level Sequence**, with `LS_Plank` |
+| Lift, Orb and Terrace Zone | **On Overlap**, with **When Too Early** in **Wait For Narrative** |
+| Sky Sequence | The Role `Observatory.Sky` |
+
+**The hints need no upkeep.** The lamp of the keeper and the light of the orb ask if the story is waiting for that event. They turn on and off by themselves, and the graph never mentions them.
+
+**The planks share one sequence.** Each reaction has **At Narrative Actor** on, so `LS_Plank` happens around each plank, and a different **Play Rate**: 1.6, 1.38, 1.16, 0.94 and 0.72. That is why they arrive one after the other.
+
+## The key that skips
+
+`BP_SkipKey` is an actor of the level that listens to the keyboard:
+
+```text no-numbers
+F (Pressed)  >  Get Player Controller  >  Skip Narrative Sequence
+```
+
+<MediaSlot src="/blueprints/skip-key.txt" alt="BP_SkipKey: Event Graph" />
+
+The function already knows what that player is watching. For a client to skip, `Example.Observatory.Skip` is in **Client Narrative Events**, in the settings of the project.
+
+<Callout variant="tip" title="In your game">
+  Put it in your input instead of in an actor. **Can Skip Narrative Sequence** says when to show "hold to skip".
+</Callout>
+
+## Try it out
+
+- Turn off **Also When Skipped** in the mark, skip the opening right after one second, and look at the sky.
+- Set **Player Control** to **Stand Still** in the lift, and feel the difference.
+- Give the five planks the same **Play Rate**.

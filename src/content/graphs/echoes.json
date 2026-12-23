@@ -11,7 +11,7 @@
     {"id": "n7", "title": "Set Echo.High: True", "kind": "task"},
     {"id": "n8", "title": "Join All", "kind": "flow"},
     {"id": "n9", "title": "Set Cave.Open: True", "kind": "task"},
-    {"id": "n10", "title": "Narrative Outcome", "kind": "terminal"}
+    {"id": "n10", "title": "Narrative Outcome: Completed", "kind": "terminal"}
   ],
   "links": [
     ["n0", "n1"],

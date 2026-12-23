@@ -1,0 +1,68 @@
+---
+title: 03 The Gallery
+description: Follow a guided visit while a secret counts your steps. Two narratives in one level, with different Awareness.
+manual: narrative-demo
+section: examples
+order: 3
+updatedAt: 2026-12-23
+---
+import FlowGraph from '@components/docs/FlowGraph.astro';
+import MediaSlot from '@components/media/MediaSlot.astro';
+import secret from '@/content/graphs/gallery-secret.json';
+import tour from '@/content/graphs/gallery-tour.json';
+
+**Level:** `L_03_Gallery`. **Graphs:** `NG_GalleryTour` and `NG_GallerySecret`.
+
+A curator welcomes you: "Three paintings, no more." There is a fourth one. "The visit is on the screen. Something else is not."
+
+<MediaSlot src="/media/narrative-demo/gallery-play.mp4" alt="A mark is touched, and later a wall that is not there anymore" />
+
+## What it teaches
+
+- Two narratives at the same time, one guided and one hidden.
+- **Awareness** that changes halfway, from Unaware to Hinted to Aware.
+- Talking to a **Role**, and not to an actor.
+- An **Active Narrative Tag** that lights the room.
+
+## The visit
+
+<FlowGraph {...tour} caption="NG_GalleryTour, the narrative of the level." />
+
+<MediaSlot src="/media/narrative-demo/gallery-tour-graph.png" alt="NG_GalleryTour in the editor" windowTitle="NG_GalleryTour" />
+
+It tells the curator that the visit began and that it ended, with **Send Narrative Event** and the **Target Narrative Role** `Gallery.Curator`. The graph does not know which actor is the curator.
+
+The whole narrative has the **Active Narrative Tag** `Gallery.Tour`. The lights of the three paintings are on while it runs, and nothing in the graph turns them on or off.
+
+## The secret
+
+<FlowGraph {...secret} caption="NG_GallerySecret, which begins Unaware." />
+
+<MediaSlot src="/media/narrative-demo/gallery-secret-graph.png" alt="NG_GallerySecret in the editor" windowTitle="NG_GallerySecret" />
+
+| Moment | What the player knows |
+| --- | --- |
+| Before the first mark | Nothing. The narrative is running, and the screen does not show it |
+| After the first mark | That there is something. **Reveal Narrative** goes to **Hinted**, with **Include Past** off |
+| After the other two | Everything, including what already happened. **Include Past** is on |
+
+A Beat of a hidden narrative also has a title and a text. They only appear when the player can know about them, so you write the story once.
+
+## The level
+
+| Actor | What its Narrative Component has |
+| --- | --- |
+| Secret Keeper | **On Start**, with `NG_GallerySecret` in **Narrative To Start** |
+| Dawn, Tide and Ember Area | **On Overlap**, sends `Gallery.Painting`, **Only Once** |
+| Dawn, Tide and Ember Light | **While** `Gallery.Tour` is active: the lamp is on |
+| The Curator | The Role `Gallery.Curator`, and **When** `Gallery.TourDone` arrives for it: a lamp |
+| Mark 1, 2 and 3 | **On Overlap**, sends `Gallery.Shard`, **Only Once**. **When** it arrives for it: a lamp |
+| The Wall That Is Not | **While** `Gallery.SecretOpen is True`: moves away |
+| Hidden Room | **On Overlap**, sends `Gallery.SecretFound`, with **Wait For Narrative** |
+
+**Secret Keeper** is the shortest way to start a second narrative with the level: an empty **Trigger Box** with an **On Start** trigger.
+
+## Try it out
+
+- Begin `NG_GallerySecret` as **Aware** and play again. It becomes a second mission, and no node changed.
+- Remove the first **Reveal Narrative**. The secret now surprises the player only at the end.

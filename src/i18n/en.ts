@@ -163,6 +163,10 @@ export const en = {
 
   'graph.fullscreen': 'Fullscreen',
   'graph.exitFullscreen': 'Exit fullscreen',
+  'graph.panHint': 'Drag to pan · Ctrl + wheel to zoom',
+  'graph.resetView': 'Reset view',
+  'graph.rawText': 'Raw text',
+  'graph.openSource': 'Open source',
   'graph.loading': 'Loading Blueprint graph…',
   'graph.hosted': 'This graph is hosted on blueprintue.com. Nothing is loaded from there until you ask.',
   'graph.load': 'Load graph',

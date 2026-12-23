@@ -1,0 +1,81 @@
+---
+title: Open the project
+description: Clone Narrative Demo, get the assets with Git LFS, add the plugin and play the first example.
+manual: narrative-demo
+section: getting-started
+order: 2
+updatedAt: 2026-12-23
+---
+import Callout from '@components/docs/Callout.astro';
+import FileTree from '@components/docs/FileTree.astro';
+import StepItem from '@components/docs/StepItem.astro';
+import Steps from '@components/docs/Steps.astro';
+
+You need **Unreal Engine 5.8**, the C++ tools for it, Git with **Git LFS**, and access to the two repositories.
+
+<Steps>
+  <StepItem title="Turn on Git LFS">
+    Once per computer:
+
+    ```bash
+    git lfs install
+    ```
+  </StepItem>
+  <StepItem title="Clone the project">
+    ```bash
+    git clone https://github.com/Layoff-Studio/NarrativeDemo
+    ```
+  </StepItem>
+  <StepItem title="Clone the plugin inside it">
+    The plugin does not come with the project. In the folder that was created:
+
+    ```bash
+    git clone https://github.com/Layoff-Studio/narrative-graph Plugins/NarrativeGraph
+    ```
+  </StepItem>
+  <StepItem title="Open it">
+    Open `UnrealPlugins.uproject` and accept to build the missing modules.
+  </StepItem>
+  <StepItem title="Play">
+    Open `L_01_Vault`, in `Content/Maps`, and press **Play**.
+  </StepItem>
+</Steps>
+
+## Where everything is
+
+<FileTree
+  title="NarrativeDemo"
+  nodes={[
+    {
+      name: 'Content',
+      type: 'folder',
+      children: [
+        { name: 'Maps', type: 'folder', comment: 'One level for each example. The Long Night has two' },
+        {
+          name: 'NarrativeExamples',
+          type: 'folder',
+          comment: 'The assets, in one folder for each example',
+          highlight: true,
+          children: [
+            { name: '01_Vault … 08_Observatory', type: 'folder', comment: 'Graphs and Blueprints' },
+            { name: 'Shared', type: 'folder', comment: 'Materials, and the log on the screen' },
+          ],
+        },
+      ],
+    },
+    { name: 'Config', type: 'folder', children: [{ name: 'DefaultGameplayTags.ini', type: 'file', comment: 'The tags, with a comment in each one' }] },
+    { name: 'Plugins', type: 'folder', children: [{ name: 'NarrativeGraph', type: 'folder', comment: 'You clone it here' }] },
+  ]}
+/>
+
+The names say what each asset is: `NG_` for a Narrative Graph, `BPT_` for a Task, `BPC_` for a Condition, `BPN_` for a node and `LS_` for a Level Sequence.
+
+## If something goes wrong
+
+- **The levels are empty or the assets do not open.** They came as small text files, because Git LFS was off. Run `git lfs pull` in the folder of the project.
+- **Unreal says that Narrative Graph is missing.** The plugin has to be in `Plugins/NarrativeGraph`, with `NarrativeGraph.uplugin` right inside it.
+
+<Callout variant="tip" title="Play with the graph open">
+  Open the graph of the example beside the game. You see which node is running and what it is waiting for. See [Watch it
+  run](/docs/narrative-graph/debugging).
+</Callout>
