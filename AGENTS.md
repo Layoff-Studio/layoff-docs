@@ -18,7 +18,7 @@ It supports two first-class modes from the exact same codebase:
 - **No Hardcoding:** Never hardcode plugin names, repo URLs, engine versions, or navigation items inside layouts or components. Always read from `@config/site` or frontmatter.
 - **No Utility-Framework Lock-In:** This project uses **layered Vanilla CSS** (`@layer reset, tokens, base, layout, prose, components, motion, utilities;`) with semantic CSS Custom Properties in `src/styles/tokens.css`. **Do NOT install Tailwind CSS** unless the user explicitly asks for it.
 - **Studio-Grade Restraint:**
-  - Typography is **Inter** for **everything in the UI, headings, labels, badges, tables, and body text** (with OpenType features `cv02`, `cv03`, `cv04`, `cv11`), and **JetBrains Mono** **exclusively for code** (`<pre>`, `<code>`, `<kbd>`, C++/HLSL signatures, file paths, and API symbols). Never apply `font-mono` / `.mono` to regular UI headings, eyebrows, or buttons.
+  - Typography is **Google Sans** for **everything in the UI, headings, labels, badges, tables, and body text** (weights 400 to 700, declared in `src/styles/fonts.css`), and **JetBrains Mono** **exclusively for code** (`<pre>`, `<code>`, `<kbd>`, C++/HLSL signatures, file paths, and API symbols). Never apply `font-mono` / `.mono` to regular UI headings, eyebrows, or buttons.
   - Avoid visual clichés: no purple-on-dark neon gradients, no pulsing "new" pill badges above hero headlines, no gradient text fills on keywords, no distracting grid/mesh wallpaper backgrounds, and no excessive card nesting.
   - Every new UI block MUST look legible and high-contrast in **both** `[data-theme="dark"]` and `[data-theme="light"]`.
   - Every animation MUST stop when motion is off: `getMotionLevel()` from `src/utils/motion.ts` in scripts, `useMotionOff()` in React. Both cover `prefers-reduced-motion` and the reader's own setting.
@@ -77,6 +77,7 @@ It supports two first-class modes from the exact same codebase:
 │   ├── styles/
 │   │   ├── index.css                # Strict CSS cascade layer order
 │   │   ├── tokens.css               # All colors, dark/light surfaces, accent presets, typography
+│   │   ├── fonts.css                # Google Sans, only with the alphabets that the kit uses
 │   │   ├── reset.css / base.css     # Reset, reduced-motion safety, typography, focus rings
 │   │   ├── layout.css               # Rail, workspace bar, docs grid, drawers, inspector, footer
 │   │   ├── components.css           # All kit blocks, media frames, code windows, search, Hub

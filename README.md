@@ -16,7 +16,7 @@ Works effortlessly in **two modes** from the same codebase:
 | --- | --- | --- |
 | **Core Framework** | **Astro 7** (Static Islands) + **TypeScript (strict)** + **React 19** + **MDX** | Fast static documentation with selective hydration for rich interactive blocks |
 | **Workstation Shell** | Command rail, workspace bar, page inspector, mobile drawer | Keyboard-first navigation (`Ctrl/⌘ K`, `/`, `G` + letter), breadcrumbs, dark/light/system themes and a reader-selected accent |
-| **Typography & Design** | **Inter** (optical variable) + **JetBrains Mono** + **Layered Vanilla CSS** | Dark/Light themes, 4 accent presets (`amber`, `cobalt`, `emerald`, `crimson`), zero utility-framework lock-in |
+| **Typography & Design** | **Google Sans** (optical variable) + **JetBrains Mono** + **Layered Vanilla CSS** | Dark/Light themes, 4 accent presets (`amber`, `cobalt`, `emerald`, `crimson`), zero utility-framework lock-in |
 | **IDE Code Formatting** | **Shiki (`one-dark-pro` / `one-light`)** + IDE meta transformer | Language pills, filename bars (`title="..."`), line numbers, line highlights (`{4-7}`), diff highlighting, and Copy button |
 | **Multi-Plugin Hub** | `/hub` (`HubCatalog`) + Sidebar Manual Switcher | Host 1 plugin manual or an entire studio catalog with category/engine filtering and per-manual accent colors |
 | **UE Interactive Blocks** | `BlueprintGraph` (bundled `bue-render`), `BlueprintNode`, `ImageHotspots`, `RenderPassViewer`, `PerfChart`, `CVarTable`, `FileTree`, `ShortcutBar`, `Accordion` | Full interactive pan/zoom Unreal Blueprint graphs from raw `Ctrl+C` UE paste (offline + `blueprintue.com` embed), visual nodes, hotspots, GPU benchmarks, and CVars |
