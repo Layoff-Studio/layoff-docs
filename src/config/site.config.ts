@@ -11,11 +11,11 @@ import type { SiteConfig } from './types';
 
 export const siteConfig: SiteConfig = {
   site: {
-    name: 'Your Plugin',
-    mark: 'YP',
+    name: 'Layoff Studio',
+    mark: 'LS',
     hubLabel: 'All manuals',
-    tagline: 'TODO: what the plugin does, in one line',
-    description: 'TODO: one or two sentences for search engines and link previews.',
+    tagline: 'Documentation in progress.',
+    description: 'Plugin documentation by Layoff Studio.',
     lang: 'en',
   },
 
@@ -58,10 +58,10 @@ export const siteConfig: SiteConfig = {
   manuals: [
     {
       id: 'main',
-      name: 'Your Plugin',
-      tagline: 'TODO: what the plugin does, in one line',
+      name: 'New Plugin',
+      tagline: 'Documentation in progress.',
       category: 'Plugin',
-      version: '1.0.0',
+      version: '0.0.0',
       engineVersions: [],
     },
   ],
@@ -86,7 +86,7 @@ export const siteConfig: SiteConfig = {
   socials: [],
 
   footer: {
-    note: 'Your Plugin',
+    note: 'Layoff Studio',
     links: [
       { label: 'All pages', href: '/docs' },
       { label: 'Changelog', href: '/changelog' },

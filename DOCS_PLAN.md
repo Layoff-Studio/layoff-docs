@@ -40,7 +40,7 @@ Questions for the owner of the plugin:
 
 | Question | Answer |
 | --- | --- |
-| | |
+| Final name, mark, tagline, description and version? `src/config/site.config.ts` still has provisional text (`New Plugin`, `0.0.0`, "Documentation in progress.") | |
 
 ## 3. Pages
 
@@ -61,7 +61,7 @@ writing, review, done.
 
 ## 5. Progress
 
-- [ ] Mode set to `cleared`
+- [x] Mode set to `cleared`
 - [ ] Brief complete, open questions answered or marked as unknown
 - [ ] `src/config/site.config.ts` filled in, no TODO left
 - [ ] `public/favicon.svg` replaced
