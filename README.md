@@ -23,6 +23,7 @@ Works effortlessly in **two modes** from the same codebase:
 | **Media Showcase** | `ScreenshotFrame`, `ImageCompare`, `VideoShowcase`, `MediaGallery` | Fullscreen Lightbox, Before/After render slider, auto-pausing local MP4/WebM loops, and privacy-first YouTube/Vimeo click facades |
 | **Spatial Motion** | Built-in engine + native View Transitions | Weighted scroll reactions, 3D tilting cards, parallax, cascading reveals and directional page transitions. Configurable per site, page, element and reader |
 | **Motion & Particles** | **Motion 15** + **GSAP 3 + ScrollTrigger** + **Lenis** + Canvas `ParticleField` | Viewport reveals, scrubbed scroll choreography, smooth scroll, and 4 High-DPI particle presets (all respect `prefers-reduced-motion`) |
+| **Languages** | `site.locales` + `src/i18n/` | Every page in several languages, with a switcher, a search index for each one and a fallback to the default |
 | **Static Search** | **Pagefind** (`Cmd/Ctrl+K`) + dev fallback | Full-text search scoped per manual, with no external service or API key |
 | **Dev Console** | `/dev` (optional, static) | Drafts an announcement banner and lists page visibility. It has no login and stores nothing: publishing stays in GitHub |
 | **GitHub Pages Ready** | Auto `GITHUB_REPOSITORY` subpath detection + `.nojekyll` + copy-ready workflow in docs | Zero-config subpath handling (`/repo-name/` or custom domain) whenever a fork enables GitHub Pages |
@@ -76,6 +77,7 @@ npm run template:cleared          # Show only your own site; examples stay on di
 npm run template:example          # Show the example site again
 npm run template:remove-examples  # Delete the examples for good (asks for --yes)
 npm run docs:check                # Placeholders, broken links, missing files, inert blocks
+npm run docs:captures             # The same, and every capture that a page still waits for
 npm run verify                    # docs:check + check + build
 ```
 

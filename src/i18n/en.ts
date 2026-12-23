@@ -36,7 +36,7 @@ export const en = {
   'appearance.reduced': 'Your system asks for reduced motion, so the site stays still.',
 
   'home.readManual': 'Read the manual',
-  'home.explore': 'Explore {label}',
+  'home.explore': 'Browse the manuals',
   'home.pickManual': 'Pick a manual',
   'home.empty': 'Nothing published yet',
   'home.emptyText': 'The documentation is on its way.',

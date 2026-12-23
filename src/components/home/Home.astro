@@ -20,7 +20,7 @@ const docCounts = await getDocCounts();
 const { groups, flat } = await getDocsNavigation(isHubMode ? undefined : manuals[0]?.id, locale);
 const hasReleases = (await getCollection('changelog')).length > 0;
 const start = isHubMode ? '/hub' : manuals[0] ? await getManualHref(manuals[0]) : '/docs';
-const primary = { label: isHubMode ? t('home.explore', { label: site.hubLabel }) : t('home.readManual'), href: start };
+const primary = { label: isHubMode ? t('home.explore') : t('home.readManual'), href: start };
 const cover = manuals[0]?.coverImage;
 ---
 

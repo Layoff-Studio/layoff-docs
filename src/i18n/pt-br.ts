@@ -37,7 +37,7 @@ export const ptBr: UiStrings = {
   'appearance.reduced': 'O seu sistema pede menos movimento, por isso o site fica parado.',
 
   'home.readManual': 'Ler o manual',
-  'home.explore': 'Ver {label}',
+  'home.explore': 'Ver os manuais',
   'home.pickManual': 'Escolha um manual',
   'home.empty': 'Nada publicado ainda',
   'home.emptyText': 'A documentação está a caminho.',

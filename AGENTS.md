@@ -44,9 +44,11 @@ It supports two first-class modes from the exact same codebase:
 │   ├── config/site.ts               # Config of the active mode. Components import `@config/site`
 │   ├── config/motion.ts             # Spatial motion tuning: weight per selector, spring physics
 │   ├── config/icons.ts              # Stroke icon paths used by the shell (`IconName`)
+│   ├── i18n/                        # Interface texts, one file per language
 │   ├── content.config.ts            # Zod schemas for `docs` and `changelog` collections
 │   ├── utils/
 │   │   ├── url.ts                   # `withBase()`, `stripBase()`, `isActivePath()`
+│   │   ├── i18n.ts                  # `getI18n(Astro.url)`: language, `t()`, translated config and `link()`
 │   │   ├── nav.ts                   # Hub mode, rail destinations, breadcrumbs
 │   │   └── docs.ts                  # Manual-scoped sidebar builder & prev/next pagination
 │   ├── scripts/motion.ts            # Spatial motion engine: weight, reveal, tilt, parallax, float
@@ -58,16 +60,19 @@ It supports two first-class modes from the exact same codebase:
 │   │   ├── BaseLayout.astro         # HTML shell: command rail, workspace bar, mobile bar, theme boot
 │   │   └── DocsLayout.astro         # Docs shell: manual switcher, sidebar, prose, page inspector
 │   ├── pages/
-│   │   ├── index.astro              # Picks `components/home/Home.astro` or `examples/Home.astro`
-│   │   ├── hub.astro                # Multi-plugin Documentation Hub directory
-│   │   ├── docs/index.astro         # Auto-discovered docs overview
-│   │   ├── docs/[...slug].astro     # Static dynamic route for all MDX docs
-│   │   ├── changelog.astro          # Release timeline (`changes[]` rows from frontmatter)
+│   │   ├── [...locale]/             # Pages that exist in every language. The default one has no prefix
+│   │   │   ├── index.astro           # Picks `components/home/Home.astro` or `examples/Home.astro`
+│   │   │   ├── hub.astro             # Multi-plugin Documentation Hub directory
+│   │   │   ├── docs/index.astro      # Auto-discovered docs overview
+│   │   │   ├── docs/[...slug].astro  # Static dynamic route for all MDX docs
+│   │   │   ├── changelog.astro       # Release timeline (`changes[]` rows from frontmatter)
 │   │   ├── dev/[...slug].astro      # Optional static Dev Console (`features.devConsole`)
-│   │   ├── search-index.json.ts     # Search suggestions, and full search during `npm run dev`
+│   │   │   ├── search-index.json.ts  # Search suggestions, and full search during `npm run dev`
 │   │   └── 404.astro                # Static 404 page for GitHub Pages
 │   ├── content/
 │   │   ├── docs/**/*.{md,mdx}       # Documentation pages (auto-routed & Pagefind-indexed)
+│   │   ├── docs/<locale>/**         # Translations, with the same path as the original
+│   │   ├── graphs/*.json            # Nodes and links of the `FlowGraph` drawings, shared by the languages
 │   │   └── changelog/**/*.{md,mdx}  # Release notes
 │   ├── styles/
 │   │   ├── index.css                # Strict CSS cascade layer order
@@ -101,12 +106,15 @@ Always hydrate React islands (`.tsx`) with `client:visible` (below the fold) or 
 | `RenderPassViewer` | React | Multi-tab viewport pass switcher (3+ render buffers, lighting modes, or states) + Lightbox |
 | `ImageHotspots` | React | Annotated editor screenshot with numbered clickable hotspot pins (`x%`, `y%`, `title`, `description`) |
 | `VideoShowcase` | React | Local auto-pausing `.mp4`/`.webm` (`ambientLoop={true}` for GIF replacement) OR privacy-first YouTube/Vimeo click facade |
+| `MediaSlot` | Astro | A capture that arrives later: a picture, a loop (`.mp4`) or a copied Blueprint (`.txt`). Shows nothing until the file exists, and `npm run docs:captures` lists what is missing |
 | `MediaGallery` | React | Responsive multi-image grid with keyboard-navigable multi-slide Lightbox |
 
 ### Unreal Engine / Game-Dev Documentation Blocks (`src/components/docs/`)
 | Component | Type | Best Use Case |
 | --- | --- | --- |
 | `BlueprintGraph` | React | Full interactive, zoomable/pannable Unreal Blueprint Graph powered by bundled MIT `bue-render` (`public/vendor/bue-render/`). Accepts raw UE `Ctrl+C` clipboard text (`code`), saved files (`src="/blueprints/*.txt"`), or remote `blueprintId` (`blueprintue.com/render/<id>/`). Includes one-click **Copy for UE** + fullscreen. |
+| `FlowGraph` | Astro | Any graph whose nodes are not Blueprint ones, drawn from `nodes` and `links`. Lays itself out at build time and ships no JS |
+| `IconGrid` | Astro | Icons with a name and a line about each one, such as the asset types of a plugin |
 | `BlueprintNode` | Astro | Compact single-node Blueprint API diagram (`kind`: `function \| pure \| event \| macro \| latent`, color-coded pins, optional `cppSignature`) |
 | `PerfChart` | React | Animated GPU/CPU/VRAM/Draw-Call benchmark bar chart comparing Baseline vs Plugin with `%` deltas |
 | `CVarTable` | React | Searchable, category-filterable Console Variable (`r.MyPlugin.*`) table with one-click copy command |
@@ -148,11 +156,21 @@ Always hydrate React islands (`.tsx`) with `client:visible` (below the fold) or 
 
 ---
 
-## 4. IDE Code Block Formatting Conventions
+## 4. Languages, and IDE Code Block Conventions
+
+### Languages
+- `site.lang` is the default language, without a prefix in the address. `site.locales` adds others under `/<code>/`, with the translated texts of the config.
+- A translated page goes in `src/content/docs/<code in lowercase>/`, with the same path, `manual`, `section` and `order` as the original. A page without a translation is shown in the default language, with a note.
+- Write links as `/docs/...` in every language. Markdown links, `FeatureCard` and the shell keep the reader in the language of the page.
+- **No fixed text in a component.** Astro components use `getI18n(Astro.url)`: `t('key')` for texts and `link(path)` for internal pages. React islands use `useTranslate()`. New keys go in `src/i18n/en.ts`, and TypeScript asks for them in the other languages.
+- To add a language: a file in `src/i18n/`, a line in `src/i18n/index.ts`, an entry in `site.locales`, and its pages.
+
+### Code blocks
 
 All Markdown/MDX fenced code blocks use **Shiki** (`one-dark-pro` in dark mode, `one-light` in light mode) with our built-in IDE transformer in `astro.config.mjs`, which renders the whole window (dots, filename, language, Copy) at build time:
 
 - **Add a filename header:** `` ```cpp title="Source/MyPlugin/Public/MySubsystem.h" ``
+- **Tabs inside `CodeTabs`:** MDX removes the indentation of a template string. Begin those lines with `\\t`, or with `\\x20` for spaces.
 - **Highlight specific lines:** `` ```cpp title="MyActor.cpp" {3,7-9} ``
 - **Show diff additions/removals:** Use `` ```diff `` or add `// [!code ++]` / `// [!code --]` inline comments.
 - **Line numbers:** Enabled automatically on multi-line code blocks (`>= 3` lines); pass `no-numbers` in fence metadata to hide them on ASCII diagrams or shell snippets.
@@ -175,7 +193,7 @@ Follow these phases in order when someone asks you to document a plugin with thi
 ### Rules for the content
 - **Facts come from the source.** Names, types, defaults, signatures, CVars, versions and numbers are copied from code, config, the user's notes or their answers. If you cannot find something, write it into part 2 of the plan as a question. Never guess, and never publish a guess marked as one.
 - **No invented numbers.** `PerfChart` needs measurements with hardware, resolution, scene and build. Without them, describe what drives the cost.
-- **No invented media.** Missing captures go into part 4 of the plan. Do not use example images, stock images or empty frames in their place.
+- **No invented media.** Missing captures go into part 4 of the plan, and into the page as a `MediaSlot`. Do not use example images, stock images or empty frames in their place.
 - **Write for the reader:** one page answers one question. The result first, then the steps. Short sentences, the exact names shown in the editor, no marketing words.
 - **Language:** write in the language of the brief and set `site.lang`. File names stay in English, lowercase, with hyphens: they become the URL.
 - **Private things stay private:** nothing listed under "Must NOT be published", no credentials, internal hosts, or personal data found in the source.
@@ -198,6 +216,8 @@ Follow these phases in order when someone asks you to document a plugin with thi
 | A visual change, before and after | `ImageCompare`; three or more states: `RenderPassViewer` |
 | Where things are in a panel | `ImageHotspots` |
 | Movement | `VideoShowcase` with `ambientLoop` |
+| A graph that is not a Blueprint | `FlowGraph` |
+| A capture that does not exist yet | `MediaSlot` |
 | A graph the reader can copy | `BlueprintGraph`; a single node: `BlueprintNode` |
 | The same thing in C++, Blueprint, INI | `CodeTabs` |
 | Properties, parameters, pins | `ParamTable`; console variables: `CVarTable` |
