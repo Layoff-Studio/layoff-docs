@@ -4,7 +4,7 @@ description: As classes públicas do Narrative Graph por módulo, com as funçõ
 manual: narrative-graph
 section: reference
 order: 2
-updatedAt: 2026-12-23
+updatedAt: 2026-12-29
 ---
 import Callout from '@components/docs/Callout.astro';
 
@@ -15,10 +15,12 @@ Todo tipo começa com `Narrative`. As funções abaixo também existem em Bluepr
 | Módulo | Headers principais | O que tem nele |
 | --- | --- | --- |
 | `NarrativeCore` | `NarrativeSettings.h` | As configurações do projeto |
-| `NarrativeGraph` | `NarrativeSubsystem.h`, `NarrativeTask.h`, `NarrativeCondition.h`, `NarrativeNode.h` | O que roda no jogo, e o que você estende |
+| `NarrativeGraph` | `NarrativeSubsystem.h`, `NarrativeTask.h`, `NarrativeCondition.h`, `NarrativeNode.h`, `NarrativeDatabase.h`, `NarrativeDirector.h` | O que roda no jogo, e o que você estende |
 | `NarrativeTasks` | `NarrativeWaitTasks.h`, `NarrativeActionTasks.h`, `NarrativeAudienceTasks.h`, `NarrativeDecisionTask.h` | As Tasks prontas |
 | `NarrativeGameplay` | `NarrativeComponent.h`, `NarrativeTrigger.h`, `NarrativeReaction.h` | A conexão com os actors |
 | `NarrativeSequencer` | `NarrativeSequenceLibrary.h`, `NarrativeSequenceTasks.h` | Cutscenes |
+| `NarrativeEditor` | `NarrativeGraphEditingLibrary.h`, `NarrativeDatabaseEditingLibrary.h` | [Graphs e databases por script](/docs/narrative-graph/scripting), só no editor |
+| `NarrativeToolsets` | `NarrativeToolset.h` | [Ferramentas para assistentes de IA](/docs/narrative-graph/ai-toolset), só no editor e opcional |
 
 ## UNarrativeSubsystem
 
@@ -66,7 +68,21 @@ bool RestoreNarrativeStateOfPlayer(APlayerState* Player, const FNarrativeState& 
 // Players
 void ReportNarrativePlayerArrived(APlayerState* Player);
 void ReportNarrativePlayerLeft(APlayerState* Player);
+TArray<APlayerState*> GetNarrativePlayers() const;
 double GetNarrativeServerTime() const;
+
+// Narrative Databases
+UNarrativeInstance* StartNarrativeEntry(const UNarrativeDatabaseEntry* NarrativeEntry, AActor* Instigator = nullptr);
+UNarrativeDatabaseEntry* FindAvailableNarrativeEntry(const FNarrativeEntryReference& NarrativeEntry, const APlayerState* Player = nullptr) const;
+ENarrativeAvailability GetNarrativeAvailability(const UNarrativeDatabaseEntry* NarrativeEntry, const APlayerState* Player = nullptr) const;
+FNarrativeEntryState GetNarrativeEntryState(const UNarrativeDatabaseEntry* NarrativeEntry, const APlayerState* Player = nullptr) const;
+void SetNarrativeLock(const UNarrativeDatabaseEntry* NarrativeEntry, ENarrativeLock NarrativeLock, const APlayerState* Player = nullptr);
+void ForgetNarrativeEntry(const UNarrativeDatabaseEntry* NarrativeEntry, const APlayerState* Player = nullptr);
+bool AddNarrativeDatabase(UNarrativeDatabase* NarrativeDatabase);
+bool RemoveNarrativeDatabase(UNarrativeDatabase* NarrativeDatabase);
+TArray<UNarrativeDatabase*> GetNarrativeDatabases() const;
+UNarrativeDirector* GetNarrativeDirector(const UNarrativeDatabaseEntry* NarrativeEntry = nullptr) const;
+void UpdateNarrativeAvailability();
 ```
 
 Para escutar em C++, ligue uma função. A escuta termina junto com o seu objeto:
@@ -76,6 +92,8 @@ ListenToNarrativeEvent(Tag, this, &ThisClass::HandleEvent);        // const FNar
 ListenToNarrativeFact(Tag, this, &ThisClass::HandleFact);          // const FNarrativeFactChange&
 ListenToNarrativeDecision(Tag, this, &ThisClass::HandleDecision);  // const FNarrativeDecision&
 ```
+
+**Set** e **Add To Narrative Fact** também aceitam um `bool`, um `double`, uma tag, um objeto e um struct em C++, como em [Facts](/docs/narrative-graph/facts-decisions-events).
 
 ## UNarrativeInstance
 
@@ -100,6 +118,10 @@ bool IsNarrativeTagActive(FGameplayTag Tag) const;
 float GetNarrativeTimeLeft(const FNarrativeTaskView& NarrativeTask) const;
 bool IsNarrativeReady() const;
 FOnNarrativeChanged OnNarrativeChanged;
+
+TArray<FNarrativeEntryView> GetNarrativeEntries() const;
+bool FindNarrativeEntry(const UNarrativeDatabaseEntry* NarrativeEntry, FNarrativeEntryView& OutNarrativeEntryView) const;
+FOnNarrativeEntryChanged OnNarrativeEntryChanged;
 ```
 
 | Struct | O que tem |
@@ -107,6 +129,7 @@ FOnNarrativeChanged OnNarrativeChanged;
 | `FNarrativeView` | `NarrativeId`, `ParentNarrativeId`, `NarrativeGraph`, `NarrativeTitle`, `NarrativeAwareness`, `NarrativeStatus`, `NarrativeOutcome`, `NarrativeBeats` |
 | `FNarrativeBeatView` | `Index`, `NarrativeBeatTitle`, `NarrativeAwareness`, `NarrativeStatus`, `NarrativeTasks`, `Template` |
 | `FNarrativeTaskView` | `Index`, `NarrativeTaskText`, `NarrativeStatus`, `Progress`, `Goal`, `EndTime`, `Template` |
+| `FNarrativeEntryView` | `Index`, `NarrativeEntry`, `NarrativeAwareness`, `NarrativeAvailability`, `LastNarrativeOutcome`, `EndCount` |
 
 ## O que você substitui
 
@@ -119,6 +142,12 @@ virtual void OnNarrativeEvent(const FNarrativeEvent& NarrativeEvent);
 virtual void OnNarrativeAudienceEnter(APlayerController* Player, bool bAlreadyActive);
 virtual void OnNarrativeAudienceUpdate(APlayerController* Player);
 virtual void OnNarrativeAudienceExit(APlayerController* Player);
+virtual bool WantsNarrativeEvent_Implementation(const FNarrativeEvent& NarrativeEvent) const;
+virtual void ReplacePlayerNumbers(TFunctionRef<int32(int32)> FindNumber);
+
+bool bRunsForNarrativeAudience = false;    // Turn it on to use the Audience events
+bool bStaysForNarrativeAudience = false;   // Who arrives after the end also gets them
+bool bIsLateForNarrativeAudience = false;  // Only to read: it had already ended
 ```
 
 ```cpp title="UNarrativeNode"
@@ -130,7 +159,26 @@ virtual void OnNarrativePathEnded(FName Pin);
 virtual void OnNarrativeTaskFinished(UNarrativeTask& NarrativeTask, FName NarrativeOutcome);
 ```
 
-Os outros tipos estão em [Conditions, nodes e outros tipos](/docs/narrative-graph/custom-types).
+```cpp title="UNarrativeDirector"
+virtual bool CanNarrativeStart_Implementation(const UNarrativeDatabaseEntry* NarrativeEntry, const APlayerState* Player, FText& Reason) const;
+virtual bool IsNarrativeTurn_Implementation(const UNarrativeDatabaseEntry* NarrativeEntry, const APlayerState* Player, FText& Reason) const;
+virtual bool AreNarrativeConditionsMet_Implementation(const UNarrativeDatabaseEntry* NarrativeEntry, const APlayerState* Player, FText& Reason) const;
+virtual bool CanNarrativeRepeat_Implementation(const UNarrativeDatabaseEntry* NarrativeEntry, const APlayerState* Player, FText& Reason) const;
+virtual bool HasNarrativeRoom_Implementation(const UNarrativeDatabaseEntry* NarrativeEntry, const APlayerState* Player, FText& Reason) const;
+virtual bool ShouldNarrativeStartByItself_Implementation(const UNarrativeDatabaseEntry* NarrativeEntry, const APlayerState* Player) const;
+virtual TArray<FNarrativeCandidate> ChooseNarratives_Implementation(const TArray<FNarrativeCandidate>& Candidates);
+virtual float GetNarrativeWeight_Implementation(const UNarrativeDatabaseEntry* NarrativeEntry, const APlayerState* Player) const;
+virtual ENarrativeStateFlags GetWatchedState() const;
+```
+
+O [Director](/docs/narrative-graph/director) tem uma página só dele. Os outros tipos estão em [Conditions, nodes e outros tipos](/docs/narrative-graph/custom-types).
+
+## Interfaces
+
+| Interface | Para quê |
+| --- | --- |
+| `INarrativeListener` | Um actor ou um component que [escuta os eventos](/docs/narrative-graph/blueprint-and-cpp) com ele como Target |
+| `INarrativeReferencer` | Um actor ou um component que diz o que faz, para a janela [Narrative References](/docs/narrative-graph/references-window) |
 
 ## Nomes dos pinos
 
@@ -145,7 +193,8 @@ NarrativePins::In    NarrativePins::Out    NarrativePins::Completed    Narrative
 | `NodeTitle` | Classe | O título, com os valores: `"Give {Item} x{Count}"` |
 | `NarrativeIcon`, `NarrativeIconColor` | Classe | O ícone e a cor dele |
 | `NarrativeNodeStyle` | Classe de node | `Beat`, `Task`, `Condition`, `Story`, `Flow` ou `StartAndEnd` |
-| `HideFromToolbox` | Classe | Não aparece na Toolbox |
+| `HideFromToolbox` | Classe | Não aparece na Toolbox. Em uma Function Library, vale para todas as funções dela |
+| `NarrativeTask`, `NarrativeCondition` | Função de uma library | Aparece na Toolbox como uma Task ou uma Condition |
 | `RequiredField` | Campo | Vazio vira erro ao compilar |
 | `OnlyWrittenHere` | Campo | Nunca oferece o botão de elo |
 | `DefaultLayer` | Array de um node | A lista que recebe o que for solto no node |

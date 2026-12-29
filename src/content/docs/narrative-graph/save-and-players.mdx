@@ -4,7 +4,7 @@ description: Continue a story after closing the game, try a hard part again, and
 manual: narrative-graph
 section: features
 order: 12
-updatedAt: 2026-12-23
+updatedAt: 2026-12-29
 ---
 import Accordion from '@components/docs/Accordion';
 import Callout from '@components/docs/Callout.astro';
@@ -22,6 +22,7 @@ The plugin knows everything that a narrative needs to continue later: what is ac
 | A player drops and returns | Everything is as it was |
 | Everybody leaves | It pauses, and continues when somebody returns |
 | The pawn dies and respawns | Nothing changes. The narrative belongs to the player |
+| There is a [Narrative Database](/docs/narrative-graph/database) | What already happened, the locks and the **Save Game** variables of the Director go along |
 
 Only closing the game needs a choice.
 
@@ -59,8 +60,9 @@ UNarrativeFunctionLibrary::RestoreNarrativeState(this, MySaveGame->Narrative);`,
 />
 
 - Both can be called at any moment, even inside an event of the narrative.
-- In the menu, before the level, **Restore Narrative State** waits for the level where it was saved. To continue in the current one, turn off **Wait For Its Level**.
-- For a new game, call **Reset Narrative State**.
+- In the menu, before the level, **Restore Narrative State** waits for the level where it was saved. To continue in the current one, turn off **Wait For Its Level**. While it waits, a menu that did not tell any story yet does not save over it.
+- The first time that somebody plays, the variable is empty and **Restore Narrative State** returns false. **Is Narrative State Valid** asks it before.
+- For a new game, call **Reset Narrative State**. It forgets everything, and clears what the Storage kept.
 
 ### Your own Storage
 
@@ -82,6 +84,7 @@ What already ended never runs again: the cutscene does not play twice, and the i
 | Wait For Narrative Event, Wait For Narrative Events | Keeps counting from where it was |
 | Wait For Narrative Decision | The votes and the time come back |
 | Spawn Actor, with **Until Task Ends** | Creates the actor again |
+| Destroy Actor | Does not run again. An actor that was placed in the level comes back with it |
 | Play Level Sequence | By its **When Resumed** |
 | A reaction of an actor | Arrives as **Already Active**, so the door is already open, without an animation |
 | A trigger with **Only Once** | Remembers that it already worked |
@@ -109,7 +112,7 @@ It is in **Narrative Player Policy**: in the graph, with nothing selected, or fo
 <ParamTable
   params={[
     { name: 'When Player Leaves', type: 'ENarrativeLeaveAction', default: 'Keep Place', description: 'Or gives up the place, pauses the narrative or ends it.' },
-    { name: 'Seconds To Keep Place', type: 'float', default: '0', description: 'How long the place waits. Zero waits for the whole match.' },
+    { name: 'Seconds To Keep Place', type: 'float', default: '0', description: 'How long the place waits. It counts again each time that they leave, and after loading. Zero waits for the whole match.' },
     { name: 'When Everybody Leaves', type: 'ENarrativeEmptyAction', default: 'Pause', description: 'Or continues, or ends.' },
     { name: 'When Player Returns', type: 'ENarrativeReturnAction', default: 'Continue', description: 'Or returns to the Checkpoint, starts over or only watches.' },
     { name: 'When Player Joins', type: 'ENarrativeParticipation', default: 'Takes Part', description: 'Or only watches, waits for the next Beat or stays out.' },
@@ -121,7 +124,7 @@ It is in **Narrative Player Policy**: in the graph, with nothing selected, or fo
 
 None of them fits? Make a Blueprint of **Narrative Player Policy**. Each situation is an event that you can replace.
 
-**One story in many levels:** choose the same graph as the narrative of each level, and set **When Level Changes** to **Continue**. It goes from one level to the other without starting over. [The Long Night](/docs/narrative-demo/long-night) does it with a mountain and a cave.
+**One story in many levels:** choose the same graph as the narrative of each level, and set **When Level Changes** to **Continue**. It goes from one level to the other without starting over. The example [The Long Night](/docs/narrative-demo/long-night) does it with a mountain and a cave.
 
 <Accordion
   client:visible
@@ -135,7 +138,12 @@ None of them fits? Make a Blueprint of **Narrative Player Policy**. Each situati
     {
       title: 'The progress of a single player',
       content:
-        'A narrative with the Audience Who Started It belongs to one player. Get Narrative State Of Player and Restore Narrative State Of Player, on the server, keep it with the profile. Or use the Narrative State component in the Player State, with Scope in This Player. Facts and Decisions belong to the world, and do not go along.',
+        'A narrative with the Audience Who Started It belongs to one player. Get Narrative State Of Player and Restore Narrative State Of Player, on the server, keep it with the profile. Or use the Narrative State component in the Player State or in the Pawn, with Scope in This Player. What the player brings takes the place of what they had there, and nothing is duplicated. Facts and Decisions belong to the world, and do not go along. The server decides if it accepts what a player brought.',
+    },
+    {
+      title: 'My C++ Task keeps the number of a player',
+      content:
+        'FindPlayerNumber gives each player a number, which is another one in another match. If your Task keeps it in a Save Game variable, write ReplacePlayerNumbers, and change each number for the one that FindNumber returns. Blueprint does not use these numbers.',
     },
     {
       title: 'I changed the graph after somebody saved',

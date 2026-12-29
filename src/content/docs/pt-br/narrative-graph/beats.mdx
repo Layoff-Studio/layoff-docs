@@ -4,7 +4,7 @@ description: Um Beat é um momento da história. Conheça as cinco listas dele, 
 manual: narrative-graph
 section: features
 order: 2
-updatedAt: 2026-12-23
+updatedAt: 2026-12-29
 ---
 import Callout from '@components/docs/Callout.astro';
 import FlowGraph from '@components/docs/FlowGraph.astro';
@@ -69,8 +69,10 @@ O Beat sai por **Completed** ou **Failed**. Duas coisas acrescentam outras:
 ## Bom saber
 
 - **Enter** é para o que prepara o momento, como abrir um portão. **Complete** é para o que ele deixa para trás, como um Fact.
-- Uma sombra que anda por ali só enquanto o Beat roda é um **Spawn Actor** em **Background Narrative Tasks**, com **Lifetime** em **Until Task Ends**. [The Last Station](/docs/narrative-demo/station) faz isso.
+- Uma sombra que anda por ali só enquanto o Beat roda é um **Spawn Actor** em **Background Narrative Tasks**, com **Lifetime** em **Until Task Ends**. O exemplo [The Last Station](/docs/narrative-demo/station) faz isso.
 - O clique direito em uma Task da lista tem **Remove**, **Move Up**, **Move Down** e **Go to Definition**.
+- Uma Task ou Condition sozinha pode ser [copiada para outro Beat](/docs/narrative-graph/editor).
+- Depois que as **Narrative Tasks** são cumpridas, o **Stop When Narrative Conditions Fail** não interrompe mais o Beat.
 
 <Callout variant="tip" title="Um Beat ou vários?">
   O que acontece junto, ou em uma ordem fixa, cabe em um Beat. Use outro quando o caminho se divide, ou quando o jogador

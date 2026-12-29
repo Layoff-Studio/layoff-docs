@@ -4,7 +4,7 @@ description: Make a Task in Blueprint or C++, choose its outputs, title and icon
 manual: narrative-graph
 section: guides
 order: 2
-updatedAt: 2026-12-23
+updatedAt: 2026-12-29
 ---
 import Callout from '@components/docs/Callout.astro';
 import CodeTabs from '@components/docs/CodeTabs';
@@ -32,7 +32,7 @@ A Task of yours appears in the Toolbox beside the ones of the plugin, and works 
   </StepItem>
 </Steps>
 
-This is a whole Task, from [The Old Lighthouse](/docs/narrative-demo/lighthouse):
+This is a whole Task, from the example [The Old Lighthouse](/docs/narrative-demo/lighthouse):
 
 <MediaSlot
   src="/blueprints/show-subtitle.txt"
@@ -91,6 +91,25 @@ void UGiveItemTask::OnNarrativeTaskEnter()
 
 Call `Super` in the enter and exit functions, so that a Blueprint made from your Task also receives the events.
 
+## From a function
+
+Something simple does not need a class. A function of a **Function Library** can appear in the Toolbox, and its parameters become the fields. In Blueprint, check **Narrative Task** in the details of the function, under **Narrative**. In C++, it is a meta:
+
+```cpp title="InventoryLibrary.h"
+UFUNCTION(BlueprintCallable, Category = "Inventory", meta = (NarrativeTask, DisplayName = "Give Item", NodeTitle = "Give {Item} x{Count}", NarrativeIcon = "Icons.Plus"))
+static void GiveItem(AActor* Receiver, FGameplayTag Item, int32 Count = 1);
+```
+
+| The function | The Task |
+| --- | --- |
+| Returns nothing | Leaves through **Completed** |
+| Returns a `bool` | Leaves through **Completed** for a yes, and through **Failed** for a no |
+| Is latent, as **Delay** | Waits until it finishes |
+
+- **Narrative Condition**, or the `NarrativeCondition` meta, does the same for a function that returns a `bool`. A function can be both.
+- An actor is never chosen inside an asset. Use the link button beside the field: a Role, or who caused it. The compiler warns when it is empty.
+- To wait for an event, to show progress or to keep something in the save, make a Task.
+
 ## How it lives
 
 | Event | When |
@@ -131,6 +150,7 @@ Timers, **Delay** and events of the Task are canceled by themselves when it ends
     { name: 'Narrative Icon Color', type: 'FLinearColor', description: 'Off, it is the color of its kind.' },
     { name: 'Narrative Node Widget', type: 'TSoftClassPtr<UObject>', description: 'A widget of yours in place of the content of the node.' },
     { name: 'Can Resume', type: 'bool', default: 'true', description: 'Turn it off when the Task makes no sense from the middle. The narrative then goes back to its last Checkpoint.' },
+    { name: 'Stays For Narrative Audience', type: 'bool', default: 'false', description: 'Who arrives after it ended also hears about it. For a Task that leaves something in the level, and never for a moment.' },
   ]}
 />
 
@@ -142,7 +162,7 @@ The same choices in C++ are metas:
 | `NarrativeIcon`, `NarrativeIconColor` | The icon, and a color such as `"#A884FF"` |
 | `RequiredField` | In a field, empty becomes an error when compiling |
 | `OnlyWrittenHere` | In a field, never offers the link button |
-| `HideFromToolbox` | Does not appear in the Toolbox |
+| `HideFromToolbox` | Does not appear in the Toolbox. In a Function Library, it is for all of its functions |
 | `AllowOtherOptions` | In an `FString` with `GetOptions`, you can type when the list is empty |
 
 ## Make it continue after a save
@@ -156,4 +176,4 @@ Mark as **Save Game** (`UPROPERTY(SaveGame)`) the variables that should come bac
 
 ## Show something to each player
 
-The logic of a Task runs on the server. For sound, camera or screen, use **On Narrative Audience Enter**, which runs on the machine of each player. The vision of [The Last Station](/docs/narrative-demo/station) is one node: **Start Camera Fade**, on the **Player** that comes with the event. The details are in [Multiplayer](/docs/narrative-graph/multiplayer).
+The logic of a Task runs on the server. For sound, camera or screen, use **On Narrative Audience Enter**, which runs on the machine of each player. The vision of the example [The Last Station](/docs/narrative-demo/station) is one node: **Start Camera Fade**, on the **Player** that comes with the event. The details, and what to do for who arrives late, are in [Multiplayer](/docs/narrative-graph/multiplayer).

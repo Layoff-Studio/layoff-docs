@@ -1,10 +1,10 @@
 ---
 title: Tasks
-description: As 22 Tasks prontas do Narrative Graph, o que cada campo faz e com qual valor ele começa.
+description: As 27 Tasks prontas do Narrative Graph, o que cada campo faz e com qual valor ele começa.
 manual: narrative-graph
 section: features
 order: 4
-updatedAt: 2026-12-23
+updatedAt: 2026-12-29
 ---
 import Callout from '@components/docs/Callout.astro';
 import ParamTable from '@components/docs/ParamTable.astro';
@@ -21,11 +21,13 @@ Uma Task é algo que acontece, ou que precisa acontecer. Ela funciona nas listas
 | Para esperar | Para agir na história | Para agir no level |
 | --- | --- | --- |
 | Wait | Set Narrative Fact | Spawn Actor |
-| Wait For Narrative Event | Set Narrative Variable | Set Data Layer |
-| Wait For Narrative Events | Record Narrative Decision | Play Sound |
-| Wait For Narrative Decision | Assign Narrative Role | Show View |
-| Wait For Distance | Send Narrative Event | Play Level Sequence, e mais quatro em [Cutscenes](/docs/narrative-graph/cutscenes) |
-| Wait For Narrative Condition | Start Narrative | Log Message |
+| Wait For Narrative Event | Set Narrative Variable | Destroy Actor |
+| Wait For Narrative Events | Record Narrative Decision | Set Data Layer |
+| Wait For Narrative Decision | Assign Narrative Role | Play Sound |
+| Wait For Distance | Send Narrative Event | Show View |
+| Wait For Narrative Condition | Start Narrative, Stop Narrative | Fade Screen |
+| | Start Narrative Entry, Set Narrative Lock | Play Level Sequence, e mais quatro em [Cutscenes](/docs/narrative-graph/cutscenes) |
+| | | Log Message |
 
 ## Em toda Task
 
@@ -165,9 +167,36 @@ Espera até que todas as Conditions em **Narrative Conditions** sejam verdadeira
 
 ### Send Narrative Event e Start Narrative
 
-**Send Narrative Event** avisa o jogo que algo aconteceu. Com **Target Narrative Role**, só quem faz aquele Role é o alvo. **Start Narrative** começa outro graph e segue em frente sem esperar. Para esperar, use um [Subgraph](/docs/narrative-graph/flow-nodes).
+**Send Narrative Event** avisa o jogo que algo aconteceu. Com **Target Narrative Role**, só quem faz aquele Role é o alvo. Se ninguém faz, o evento sai sem Target, com um aviso. **Start Narrative** começa outro graph e segue em frente sem esperar. Para esperar, use um [Subgraph](/docs/narrative-graph/flow-nodes).
 
 As duas falam em nome de quem fez a narrativa chegar ali. Se ninguém fez, em nome de quem a começou.
+
+### Stop Narrative
+
+Para as narrativas de um graph que estão rodando agora, onde quer que estejam. Sai por **Failed** quando não havia nenhuma.
+
+<ParamTable
+  params={[
+    { name: 'Narrative Graph', type: 'UNarrativeGraph*', required: true, description: 'Qual delas. Com o graph em que esta Task está, a narrativa termina aqui.' },
+  ]}
+/>
+
+- O que para não tem nenhum Outcome. Um **Narrative Subgraph** que esperava por ela sai por **Failed**, então nada fica preso.
+- A partir de uma narrativa de um jogador só, ela para a desse jogador, e as dos outros continuam.
+- Para terminar a narrativa com um resultado, use um **Narrative Outcome**.
+
+### Start Narrative Entry e Set Narrative Lock
+
+Elas são para um [Narrative Database](/docs/narrative-graph/database). **Start Narrative Entry** começa uma narrativa dele, ou a primeira de um grupo que puder, e segue em frente sem esperar. Sai por **Failed** quando nenhuma está disponível. **Set Narrative Lock** passa por cima das regras:
+
+<ParamTable
+  nameLabel="Set Narrative Lock"
+  params={[
+    { name: 'Narrative Entry', type: 'FNarrativeEntryReference', required: true, description: 'Uma narrativa, ou um grupo inteiro.' },
+    { name: 'Narrative Lock', type: 'ENarrativeLock', default: 'Unlocked', description: 'Unlocked, Locked ou Follow The Rules.' },
+    { name: 'Only Who Caused It', type: 'bool', default: 'false', description: 'Só para quem fez a narrativa chegar aqui, quando cada jogador tem o próprio progresso.' },
+  ]}
+/>
 
 ## Agir no level
 
@@ -183,11 +212,25 @@ As duas falam em nome de quem fez a narrativa chegar ali. Se ninguém fez, em no
   ]}
 />
 
+### Destroy Actor
+
+Tira do level quem faz um Role. Sai por **Failed** quando ninguém faz.
+
+<ParamTable
+  params={[
+    { name: 'Narrative Role', type: 'FGameplayTag', required: true, description: 'Quando vários actors do level o compartilham, só o primeiro é destruído.' },
+  ]}
+/>
+
+- **O que um jogador controla nunca é destruído**, porque o jogador ficaria preso sem ele. A Task avisa no log e sai por **Failed**. Para derrotar um jogador, envie um evento ao seu jogo.
+- Em multiplayer, o actor precisa ter **Replicates** ligado para sumir também nos clientes. O log avisa.
+- **Um actor que foi colocado no level volta quando o level abre de novo**, também depois de carregar um save, e a Task não roda outra vez. Para algo que some para sempre, escreva um Fact e use a reação **Set Visibility** no actor.
+
 ### Set Data Layer
 
 <ParamTable
   params={[
-    { name: 'Data Layers', type: 'TArray<UDataLayerAsset*>', required: true, description: 'Partes de um level com World Partition.' },
+    { name: 'Data Layers', type: 'TArray<UDataLayerAsset*>', required: true, description: 'Partes de um level com World Partition, do tipo Runtime. Todas mudam, e o log diz qual não é deste level.' },
     { name: 'State', type: 'EDataLayerRuntimeState', default: 'Activated', description: 'Carrega ou descarrega essas partes.' },
   ]}
 />
@@ -198,7 +241,7 @@ As duas falam em nome de quem fez a narrativa chegar ali. Se ninguém fez, em no
   params={[
     { name: 'Sound', type: 'USoundBase*', required: true, description: 'Toca na tela de cada jogador que pode ouvir, conforme o Seen By.' },
     { name: 'At Narrative Role', type: 'FGameplayTag', description: 'Vem de quem faz este Role. None toca igual em todo lugar, como uma voz ou uma música.' },
-    { name: 'Wait Until End', type: 'bool', default: 'false', description: 'A narrativa só segue depois do som.' },
+    { name: 'Wait Until End', type: 'bool', default: 'false', description: 'A narrativa só segue depois do som. Ninguém sabe quanto dura um MetaSound de tocar uma vez, então ela não espera por ele: use um Wait depois.' },
     { name: 'Seconds To Fade Out', type: 'float', default: '0.5', description: 'Quando a Task é parada no meio do som.' },
   ]}
 />
@@ -213,10 +256,27 @@ As duas falam em nome de quem fez a narrativa chegar ali. Se ninguém fez, em no
   ]}
 />
 
+### Fade Screen
+
+Cobre a tela de cada jogador com uma cor, e a devolve.
+
+<ParamTable
+  params={[
+    { name: 'Color', type: 'FLinearColor', default: 'Black', description: 'O que cobre a tela.' },
+    { name: 'Opacity', type: 'float', default: '1.0', description: 'O quanto do jogo ela esconde. Menos de um deixa ver o jogo por trás, como em um clarão.' },
+    { name: 'Seconds To Fade In', type: 'float', default: '0.5', description: 'Para cobrir.' },
+    { name: 'Duration', type: 'float', default: '1.0 s', description: 'Quanto tempo fica coberta. Zero vai até outra coisa parar a Task, para as Background Narrative Tasks de um Beat.' },
+    { name: 'Seconds To Fade Out', type: 'float', default: '0.5', description: 'Para devolver a tela, também quando a Task é parada no meio.' },
+  ]}
+/>
+
+Ninguém fica preso no escuro: a tela volta de qualquer jeito que a Task termine. Um fade que o seu jogo começou depois não é mexido. Quem chega depois encontra uma tela que continua coberta, e não vê o resto de um clarão.
+
 ### Log Message
 
 Escreve **Message** no log e, com **Show On Screen**, na tela. Serve para acompanhar a história enquanto você monta.
 
 <Callout variant="tip" title="Falta alguma?">
-  Fazer uma Task pede um Blueprint com dois nodes. Veja [Criar a sua Task](/docs/narrative-graph/custom-tasks).
+  Fazer uma Task pede um Blueprint com dois nodes, e uma função sua também pode ser uma. Veja [Criar a sua
+  Task](/docs/narrative-graph/custom-tasks).
 </Callout>

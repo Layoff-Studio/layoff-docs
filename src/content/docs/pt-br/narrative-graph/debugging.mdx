@@ -4,7 +4,7 @@ description: Acompanhe uma história no graph durante o Play, pare com breakpoin
 manual: narrative-graph
 section: help
 order: 1
-updatedAt: 2026-12-23
+updatedAt: 2026-12-29
 ---
 import Callout from '@components/docs/Callout.astro';
 import ShortcutBar from '@components/docs/ShortcutBar.astro';
@@ -28,7 +28,7 @@ Deixe o graph aberto enquanto você joga. Ele mostra onde a história está, e u
 
 Os fios por onde a história passou ficam acesos. A lista de um Beat mostra o progresso de cada Task na própria linha. Quando a história passa de novo pelo mesmo node, o balão diz `time 2`.
 
-- Com mais de uma narrativa do mesmo graph, escolha qual na barra. Com mais de uma janela de Play, o nome diz de qual janela ela é.
+- Com mais de uma narrativa do mesmo graph, escolha qual na barra. Com mais de uma janela de Play, o nome diz de qual janela ela é. O botão ao lado seleciona no level quem começou aquela narrativa.
 - Quando ela termina, o graph continua mostrando por onde ela passou, até outra começar ou o Play acabar.
 - Durante o Play, o graph é só leitura.
 
@@ -65,9 +65,14 @@ Salvar e dar Play já compilam sozinhos. Com erro, a narrativa não começa. Com
 | **Fill** Narrative Event Tag **in** Beat | Preencher o campo |
 | **is empty in** Beat | Escolher uma Task para a entrada vazia, ou remover |
 | **does not exist anymore** | A classe foi apagada. Os valores ficam guardados, e voltam se ela voltar |
-| **This pin does not exist anymore** | Uma saída sumiu. Religar o fio vermelho em outra |
+| **does not have** X **anymore** | Uma saída sumiu. Religar o fio vermelho em outra |
 | **comes from** X, **which does not exist anymore** | A variável de onde vinha o valor foi apagada. Escolher outra no botão de elo |
 | **comes from** X, **which is of another type** | O tipo da variável mudou, e não serve mais ali |
+| **can only be written there** | Esse campo não pode pegar o valor de outro lugar. Escolher **Written Here** no botão de elo |
+| **uses the variable** X, **which does not exist in this graph** | Escolher outra, ou criar essa em **Narrative Variables** |
+| **calls** X, **which does not exist anymore** | A função de uma library foi apagada ou renomeada |
+| **is always empty** | Falta um actor de uma função. Clicar no botão de elo ao lado dele, e escolher quem é |
+| **has more than one output called** X | Duas opções de um node têm o mesmo nome, e dividem o mesmo caminho |
 | **never calls Finish Narrative Task** | A Task nunca termina, e a narrativa para nela |
 | **finishes with** X, **which is not one of its Outcomes** | O nome não existe na lista da Task |
 | **is noticed by every player of the narrative** | Um lembrete: uma narrativa que ninguém conhece tem um som ou uma câmera para todos. Se não for de propósito, mude o **Seen By** |
@@ -77,4 +82,4 @@ Salvar e dar Play já compilam sozinhos. Com erro, a narrativa não começa. Com
   Os breakpoints do Blueprint dela funcionam como sempre.
 </Callout>
 
-Se a história não anda, vá para [Solução de problemas](/docs/narrative-graph/troubleshooting).
+Se a história não anda, vá para [Solução de problemas](/docs/narrative-graph/troubleshooting). Para ver quais narrativas podem começar, use [a janela do database](/docs/narrative-graph/database-window) durante o Play.

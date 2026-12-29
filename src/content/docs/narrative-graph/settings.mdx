@@ -4,7 +4,7 @@ description: Every option of Narrative Graph with its default value, for the pro
 manual: narrative-graph
 section: reference
 order: 1
-updatedAt: 2026-12-23
+updatedAt: 2026-12-29
 ---
 import ParamTable from '@components/docs/ParamTable.astro';
 
@@ -18,7 +18,7 @@ Saved in `Config/DefaultGame.ini`, under `[/Script/NarrativeCore.NarrativeSettin
 
 <ParamTable
   params={[
-    { name: 'Max Steps Per Frame', type: 'int32', default: '1000', description: 'Times in a row that the flow can pass through the same node before it is stopped as an endless loop.' },
+    { name: 'Max Steps Per Frame', type: 'int32', default: '1000', description: 'Times in a row that the flow can pass through the same node, or that an event can cause another one, before it is stopped as an endless loop.' },
   ]}
 />
 
@@ -31,6 +31,15 @@ Saved in `Config/DefaultGame.ini`, under `[/Script/NarrativeCore.NarrativeSettin
     { name: 'Replicate Narratives', type: 'bool', default: 'true', description: 'Turn it off when the project already does it in its own way.' },
     { name: 'Max Client Narrative Events Per Second', type: 'int32', default: '10', description: 'More than this from the same player is refused.' },
     { name: 'Narrative Player Rules', type: 'class', default: 'None', description: 'Who each player is, and what they can ask for.' },
+  ]}
+/>
+
+### Database
+
+<ParamTable
+  params={[
+    { name: 'Narrative Databases', type: 'TArray<FSoftObjectPath>', description: 'The Narrative Databases of the whole game. A level can have another one, and the game can add more while it runs.' },
+    { name: 'Narrative Director', type: 'class', default: 'None', description: 'Decides for every Narrative Database without a Director of its own. None uses the one of the plugin.' },
   ]}
 />
 
@@ -64,7 +73,8 @@ Saved in `Config/DefaultEditor.ini`. It never goes to the packaged game.
     { name: 'Play Compile Sound', type: 'bool', default: 'false', description: 'Plays a sound when you press Compile. On, it shows the two sounds.' },
     { name: 'Success Sound, Error Sound', type: 'USoundBase', default: 'Sounds of Unreal', description: 'The sound of each result.' },
     { name: 'Show World Narrative In Toolbar', type: 'bool', default: 'true', description: 'The drop-down beside the Play button.' },
-    { name: 'Node Shortcuts', type: 'list', default: '12 keys', description: 'The key that places each node. It accepts nodes, Tasks and Conditions of yours. With a repeated key, the last one of the list wins.' },
+    { name: 'Warn About Asset Manager', type: 'bool', default: 'true', description: 'Tells when the project has a Narrative Database and the Asset Manager does not know about it, with a button that adds it.' },
+    { name: 'Narrative Node Shortcuts', type: 'list', default: '12 keys', description: 'The key that places each node. It accepts nodes, Tasks and Conditions of yours. With a repeated key, the last one of the list wins.' },
     { name: 'Graph Colors', type: 'FLinearColor', default: 'One for each kind', description: 'Beat, Task, Condition, Story, Flow, and Start And End.' },
   ]}
 />

@@ -4,7 +4,7 @@ description: Descubra por que uma história não começa, não conta ou não apa
 manual: narrative-graph
 section: help
 order: 2
-updatedAt: 2026-12-23
+updatedAt: 2026-12-29
 ---
 import Accordion from '@components/docs/Accordion';
 
@@ -29,6 +29,16 @@ Filtre o **Output Log** por `LogNarrative`. Ele conta cada passo de cada narrati
       title: 'A contagem nunca fecha',
       content:
         'Provavelmente alguém pegou um item antes de a narrativa pedir, e ele não pode ser pego de novo. No trigger do item, mude When Too Early para Wait For Narrative ou Count Later.',
+    },
+    {
+      title: 'Uma narrativa do meu Narrative Database não começa',
+      content:
+        'Selecione a narrativa na janela do database durante o Play. Why It Is Locked diz qual regra falta. Se o database não está em uso, escolha onde ele funciona em Works In.',
+    },
+    {
+      title: 'Quem chega depois vê um item que já foi pego',
+      content:
+        'Uma regra When é só um momento. Escreva um Fact com a reação Set Narrative Fact, e esconda o item com uma regra While que pergunta por ele.',
     },
     {
       title: 'Um actor não reage',
@@ -72,6 +82,38 @@ Filtre o **Output Log** por `LogNarrative`. Ele conta cada passo de cada narrati
 | `... has no Narrative Event and no Narrative To Start` | O trigger funcionou, e não tem o que enviar |
 | `... happened too early, and does not count yet` | O trigger está esperando a narrativa, ou uma das Conditions dele |
 | `... sent ... only once, and too early` | O evento se perdeu, e aquela narrativa nunca vai contá-lo. Mude o **When Too Early** |
+| `The reaction ... of ... never changes` | A regra está sem Condition ou sem evento, ou com um campo deles vazio. O motivo vem depois |
+
+### A história
+
+| No log | O que significa |
+| --- | --- |
+| `... passed through ... more than 1000 times in a row and was stopped` | Há um loop que nunca espera. A mensagem diz qual é o node |
+| `... reached the end of every path without an Outcome` | A narrativa terminou sozinha. Coloque um **Narrative Outcome** se não era de propósito |
+| `... comes from ..., and there is nothing there now` | Um campo ligado não achou nenhum valor, e usou o que está escrito nele |
+
+### Tasks
+
+| No log | O que fazer |
+| --- | --- |
+| `Nobody plays ... now, so there is nothing to destroy` | Nenhum actor faz esse Role neste momento. O **Destroy Actor** sai por **Failed** |
+| `... is of a player, who would be stuck without it` | O **Destroy Actor** nunca destrói o que um jogador controla. Envie um evento ao seu jogo |
+| `... does not replicate, so the clients still see it` | Ligue **Replicates** no actor que é destruído |
+| `... is not one that this level can change` | A Data Layer precisa ser deste level, e do tipo Runtime |
+| `Nobody knows how long ... is before it plays` | **Wait Until End** não espera um MetaSound de tocar uma vez. Use um **Wait** depois |
+
+### Narrative Database
+
+| No log | O que significa |
+| --- | --- |
+| `... did not start, because it is not available. ...` | A regra que falta vem logo depois |
+| `... its Narrative Database is not in use, or it is not enabled` | Escolha onde ele funciona em **Works In**, e confira se a narrativa está ligada |
+| `... nobody said who is starting it` | Ela é **Each Player**, e há mais de um jogador. Passe um jogador como Instigator |
+| `A client can not start ...` | Comece no servidor, ou ligue **Players Can Start** |
+| `... wait for each other`, `... which is off` | Ela nunca abriria sozinha. Veja **Problems**, na janela |
+| `... never agree about what is available` | Uma só abre quando a outra fecha, sem fim. Olhe o **Available When** delas |
+| `... is not in use, because ... was loaded inside another level` | Só o database do level principal é usado. Use **Add Narrative Database** |
+| `... and a bot has no progress of its own` | Um cadeado de cada jogador foi usado com um bot |
 
 ### Multiplayer
 
@@ -101,8 +143,13 @@ Filtre o **Output Log** por `LogNarrative`. Ele conta cada passo de cada narrati
 | `Nobody plays ... now` | Nenhum actor do level faz esse Role neste momento |
 | `... has nobody called ... to be replaced` | Esse nome não existe mais na sequência |
 | `... has no mark called ...` | O Marked Frame foi renomeado ou apagado |
+| `... is not playing, so nothing changes in it` | Algo pediu para pausar ou mudar uma cena que já acabou |
 | `Only the server can skip ...` | Adicione o evento em **Client Narrative Events** |
 
 ## Em um cliente
 
 O comando de console `Narrative.Known`, em uma janela de Play, escreve no log o que cada jogador daquela janela sabe. É o jeito mais rápido de separar um problema da história de um problema da sua interface.
+
+## Pedir ajuda
+
+Se nada aqui resolver, pergunte no [Discord do estúdio](https://discord.gg/uwDHqK89ew). Diga a versão do plugin e da Unreal, e leve as linhas do `LogNarrative`.

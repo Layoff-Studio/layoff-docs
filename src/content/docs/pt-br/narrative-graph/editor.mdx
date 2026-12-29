@@ -4,7 +4,7 @@ description: Como desenhar, ler e organizar um Narrative Graph, com a Toolbox, o
 manual: narrative-graph
 section: features
 order: 1
-updatedAt: 2026-12-23
+updatedAt: 2026-12-29
 ---
 import FlowGraph from '@components/docs/FlowGraph.astro';
 import ParamTable from '@components/docs/ParamTable.astro';
@@ -33,7 +33,7 @@ A linha colorida que atravessa cada node é a história indo de um pino ao outro
 | Beat, Story | Âmbar | Um momento da história, ou algo que muda a própria história | Narrative Beat, Reveal Narrative, nodes do seu projeto |
 | Task | Azul | Algo que acontece, ou que precisa acontecer | Wait, Spawn Actor, Play Sound |
 | Condition | Verde | Uma pergunta de sim ou não | Narrative Fact, Distance |
-| Flow | Cinza | Só o caminho | Branch, Sequence, Loop, Narrative Checkpoint |
+| Flow | Cinza | Só o caminho | Branch, Sequence, Loop, Narrative Checkpoint, Narrative Subgraph |
 | Start And End | Vermelho | Onde começa e como termina | Start, Narrative Outcome |
 
 As cores estão em **Project Settings > Plugins > Narrative Settings > Graph Colors**.
@@ -45,8 +45,19 @@ As cores estão em **Project Settings > Plugins > Narrative Settings > Graph Col
 - Dê **duplo clique** em um item para abrir o Blueprint ou o código dele.
 - **New** cria uma Task, uma Condition ou um node seu, em Blueprint ou C++.
 - Uma Condition solta em um lugar vazio vira um **Branch** com ela dentro.
+- A letra em uma moldura, ao lado de um item, é o atalho dele. Os que são do seu projeto têm o desenho de um Blueprint.
 
 <MediaSlot src="/media/narrative-graph/toolbox-drag.mp4" alt="Uma Task arrastada da Toolbox para um Beat" />
+
+## Copiar só uma Task ou Condition
+
+Selecione a Task dentro do node dela, e use **Ctrl+C** ou **Ctrl+X**. **Ctrl+V** a coloca:
+
+- embaixo de outra, quando uma Task ou uma Condition está selecionada;
+- na lista de outro node, quando esse node está selecionado;
+- no graph vazio, como um node só dela.
+
+**Delete** apaga só o que está selecionado, e o Beat fica. Uma cópia vale também entre graphs e entre projetos. Se ela usa um Blueprint que o outro projeto não tem, o resto é colado e um aviso diz o que faltou.
 
 ## Organizar
 
@@ -88,10 +99,11 @@ Com nada selecionado, o Details mostra o próprio graph:
     { keys: ['Q'], action: 'Endireita os fios' },
     { keys: ['Shift', 'W A S D'], action: 'Alinha os nodes' },
     { keys: ['F2'], action: 'Renomeia o Beat' },
-    { keys: ['Ctrl', 'C X V D'], action: 'Copia, recorta, cola e duplica', context: 'Vale também entre graphs e entre projetos' },
+    { keys: ['Ctrl', 'C X V D'], action: 'Copia, recorta, cola e duplica', context: 'Nodes, ou só uma Task ou Condition' },
     { keys: ['Shift', 'Delete'], action: 'Apaga, e liga o que vinha antes ao que vinha depois' },
     { keys: ['Alt', 'F'], action: 'Organiza os nodes selecionados, ou o graph inteiro' },
     { keys: ['Alt', 'Shift', 'F'], action: 'Organiza o graph inteiro' },
+    { keys: ['Duplo clique'], action: 'Cria um ponto que desvia um fio', context: 'No fio' },
   ]}
 />
 
@@ -133,3 +145,5 @@ Puxando um fio, basta apertar a tecla: o node já nasce ligado. Para trocar uma 
 Os fios, os espaços e as teclas estão em **Editor Preferences > Plugins > Narrative Graph**. São de cada pessoa e não mudam nenhum asset. A lista completa está em [Configurações](/docs/narrative-graph/settings).
 
 Durante o Play o graph é só leitura, porque o que está rodando depende dele. Veja [Ver rodando](/docs/narrative-graph/debugging).
+
+Para saber quais actors do level usam um graph, veja [Quem usa uma narrativa](/docs/narrative-graph/references-window).

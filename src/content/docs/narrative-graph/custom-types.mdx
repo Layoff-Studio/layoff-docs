@@ -4,7 +4,7 @@ description: Extend every other part of Narrative Graph in Blueprint or C++, fro
 manual: narrative-graph
 section: guides
 order: 3
-updatedAt: 2026-12-23
+updatedAt: 2026-12-29
 ---
 import Callout from '@components/docs/Callout.astro';
 import CodeTabs from '@components/docs/CodeTabs';
@@ -24,9 +24,10 @@ What comes with the plugin uses the same public classes that you extend. This is
 | Narrative Audience | `IsInNarrativeAudience_Implementation` | Is In Narrative Audience |
 | Narrative Player Policy | `OnNarrativePlayerLeft_Implementation` and the others | On Narrative Player Left and the others |
 | Narrative Player Rules | `GetNarrativePlayerId_Implementation`, `CanSendNarrativeEvent_Implementation` | Get Narrative Player Id, Can Send Narrative Event |
+| Narrative Director | `CanNarrativeStart_Implementation` and the other rules | Can Narrative Start and the other rules |
 | Narrative Storage | `SaveNarrativeState_Implementation`, `LoadNarrativeState_Implementation`, `ClearNarrativeState_Implementation` | Save, Load and Clear Narrative State |
 
-Tasks have [their own page](/docs/narrative-graph/custom-tasks). The icon, the title and the required fields work in the same way in all of them.
+Tasks have [their own page](/docs/narrative-graph/custom-tasks), and so does the [Director](/docs/narrative-graph/director). A simple Task or Condition can also be [a function](/docs/narrative-graph/custom-tasks). The icon, the title and the required fields work in the same way in all of them.
 
 ## A Condition
 
@@ -56,7 +57,7 @@ It only answers, and can be asked at any moment, so it should not change anythin
   ]}
 />
 
-The Blueprint one is `BPC_PlayerNearRole`, from [The Old Lighthouse](/docs/narrative-demo/lighthouse).
+The Blueprint one is `BPC_PlayerNearRole`, from the example [The Old Lighthouse](/docs/narrative-demo/lighthouse).
 
 It is checked five times per second, and at each change of a Fact, a Decision or a Role. If the answer only depends on those, turn off **Check Periodically**. In C++, `GetWatchedState` says what it depends on.
 
@@ -70,7 +71,7 @@ Make a node when you need several outputs, or to continue through one while it i
 - **Start Narrative Task** runs a Task of a list of yours, and **On Narrative Task Finished** tells its end. A node with an array of Tasks or Conditions gets the same lists as the Beat.
 - **Narrative Node Style** says which kind of node it is, and gives it the color.
 
-The countdown of [The Old Lighthouse](/docs/narrative-demo/lighthouse) follows **Tick** a few times, and then **Finished**:
+The countdown of the example [The Old Lighthouse](/docs/narrative-demo/lighthouse) follows **Tick** a few times, and then **Finished**:
 
 <MediaSlot src="/blueprints/countdown.txt" alt="BPN_Countdown: Event Graph" />
 <MediaSlot src="/blueprints/countdown-step.txt" alt="BPN_Countdown: Step" />
@@ -126,7 +127,7 @@ To show something that a list cannot show, such as the face of who speaks:
   windowTitle="NG_Harbor"
 />
 
-The name, the line and the pins stay the same. The widget only exists in the editor, and the packaged game does not load it because of the graph. [The Harbor](/docs/narrative-demo/harbor) has one.
+The name, the line and the pins stay the same. The widget only exists in the editor, and the packaged game does not load it because of the graph. The example [The Harbor](/docs/narrative-demo/harbor) has one.
 
 <Callout variant="note" title="Names to avoid in your fields">
   Unreal complains about a variable with the same name as one of the class that it extends. The ones of the plugin always

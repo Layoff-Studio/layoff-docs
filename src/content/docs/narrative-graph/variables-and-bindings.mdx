@@ -4,7 +4,7 @@ description: Keep values that belong to a single narrative, and let any field ta
 manual: narrative-graph
 section: features
 order: 7
-updatedAt: 2026-12-23
+updatedAt: 2026-12-29
 ---
 import Callout from '@components/docs/Callout.astro';
 import MediaSlot from '@components/media/MediaSlot.astro';
@@ -45,11 +45,12 @@ Almost every field of a node, a Task or a Condition has a link button beside it,
 
 - The menu only shows what fits in that field.
 - The field shows the source in blue, and the title of the node shows it in brackets: `Wait For Station.Candle ([Candles])`.
-- **Written Here** goes back to the value that was written.
+- **Written Here** goes back to the value that was written. With many nodes selected and different values, the field shows **Multiple Values**, and **Written Here** brings all of them back.
+- Some fields never have the link: the ones that decide the inputs and outputs of a node, such as the **Output Count** of a Sequence, because the drawing of the graph depends on them.
 
 ## When the value is read
 
-A Task and a node read it when they start, and again when they continue after loading. A Condition reads it at each question. If there is nothing there at that moment, the value written in the field is used, and the log tells you.
+A Task and a node read it when they start, and again when they continue after loading. A Condition reads it at each question. If there is nothing there at that moment, the value written in the field is used, and the log tells you. A number that does not fit in the field becomes the largest one that does.
 
 ## In your own classes
 
@@ -58,7 +59,7 @@ It works in your Tasks too, without code. In C++, two metas change it:
 - `OnlyWrittenHere`, in a field, never offers the link.
 - `NarrativeEventData`, in a struct, makes it appear in **Narrative Event Data**. The structs created in the editor appear by themselves.
 
-<Callout variant="tip" title="See it in an example">
-  In [The Last Station](/docs/narrative-demo/station), the number of hits that the group can take is a variable. It
+<Callout variant="tip" title="In an example">
+  In the story of [The Last Station](/docs/narrative-demo/station), the number of hits that the group can take is a variable. It
   depends on how many players there are, and on a secret that they may have found.
 </Callout>

@@ -4,7 +4,7 @@ description: Faça qualquer actor avisar a narrativa do que aconteceu com ele, e
 manual: narrative-graph
 section: features
 order: 8
-updatedAt: 2026-12-23
+updatedAt: 2026-12-29
 ---
 import Accordion from '@components/docs/Accordion';
 import Callout from '@components/docs/Callout.astro';
@@ -48,7 +48,7 @@ O drop-down ao lado do **Play** escolhe a narrativa que começa com o level, dep
 | On Overlap | Algo entrou na colisão dele, ou já estava lá quando ele apareceu |
 | On Leave | Algo saiu da colisão dele. Quem some lá dentro não saiu |
 | On Damage | Tomou dano |
-| On Destroyed | Foi destruído. Trocar de level ou fechar o jogo não conta |
+| On Destroyed | Foi destruído. Trocar de level, fechar o jogo ou remover só o component não conta |
 | On Dispatcher | Um **Event Dispatcher** que o actor, ou um component dele, já tem foi chamado |
 
 O **On Dispatcher** é o mais útil em um projeto que já existe. Se a sua interação já chama `OnUsed`, basta escolhê-lo na lista. Um actor nos parâmetros vai junto, como quem causou.
@@ -57,7 +57,8 @@ O **On Dispatcher** é o mais útil em um projeto que já existe. Se a sua inter
   params={[
     { name: 'Narrative Event', type: 'FGameplayTag', description: 'O evento a enviar. O actor vai como o Target dele.' },
     { name: 'Narrative To Start', type: 'UNarrativeGraph*', default: 'None', description: 'Uma narrativa para começar. O trigger pode ter os dois.' },
-    { name: 'Only Once', type: 'bool', default: 'false', description: 'Funciona só na primeira vez. Um actor colocado no level é lembrado, também depois de carregar um save.' },
+    { name: 'Narrative Entry To Start', type: 'FNarrativeEntryReference', default: 'None', description: 'Uma narrativa de um Narrative Database para começar. O trigger só funciona enquanto ela está disponível.' },
+    { name: 'Only Once', type: 'bool', default: 'false', description: 'Funciona só na primeira vez. Um actor colocado no level é lembrado, também depois de carregar um save, e depois que a parte do mapa dele descarrega e volta.' },
     { name: 'When Too Early', type: 'ENarrativeEarlyTrigger', default: 'Send Anyway', description: 'O que fazer quando nenhuma narrativa está esperando o evento ainda.' },
     { name: 'Narrative Conditions', type: 'TArray<UNarrativeCondition*>', description: 'Ele só funciona enquanto todas forem verdadeiras. Quem ainda está lá quando elas passam a valer conta na hora.' },
     { name: 'Only Players', type: 'bool', default: 'true', description: 'Em On Overlap e On Leave, ignora tudo que não é controlado por um jogador.' },
@@ -74,7 +75,7 @@ Um jogador rápido pega o primeiro item enquanto a história ainda está na aber
 | Wait For Narrative | O trigger ainda não funciona. O item continua lá, e o **Only Once** não se gasta |
 | Count Later | O level reage na hora, e a próxima narrativa que esperar aquele evento já o conta |
 
-Com **Wait For Narrative**, quem já está dentro da área conta assim que a narrativa pedir. [The Old Lighthouse](/docs/narrative-demo/lighthouse) usa isso nos três fusíveis.
+Com **Wait For Narrative**, quem já está dentro da área conta assim que a narrativa pedir. Uma visita conta uma vez: se o próximo Beat pedir o mesmo evento, quem ficou parado ali precisa entrar de novo. O exemplo [The Old Lighthouse](/docs/narrative-demo/lighthouse) usa isso nos três fusíveis.
 
 ## Reactions
 
@@ -93,6 +94,7 @@ O **While** pergunta as mesmas [Conditions](/docs/narrative-graph/conditions) do
 | Activate Component | Liga ou desliga uma luz, som, partícula ou malha |
 | Move | Leva o actor, ou um component dele, até outro lugar, e traz de volta |
 | Set Material | Troca o material de uma malha, e devolve o de antes |
+| Set Narrative Fact | Muda um Fact, ou soma em um número. Isso fica depois |
 | Call Event | Chama um evento do próprio Blueprint |
 | Play Animation, Play Sound | Toca no actor |
 | Play Level Sequence | Toca uma sequência com o actor nela, e de trás para a frente no fim. Veja [Cutscenes](/docs/narrative-graph/cutscenes) |
@@ -109,11 +111,16 @@ O **While** pergunta as mesmas [Conditions](/docs/narrative-graph/conditions) do
     {
       title: 'Move',
       content:
-        'Offset e Rotation seguem a direção do próprio objeto. Seconds (1.0) é o tempo para ir e para voltar, e Easing (Ease In Out) é como ele se move. Sem um Component Name, o actor inteiro se move. Se a regra mudar no meio do caminho, ele volta de onde está.',
+        'Offset e Rotation seguem a direção do próprio objeto. Rotation gira o ângulo inteiro, então 360 é uma volta completa. Seconds (1.0) é o tempo para ir e para voltar, e Easing (Ease In Out) é como ele se move. Sem um Component Name, o actor inteiro se move. Se a regra mudar no meio do caminho, ele volta de onde está.',
     },
     {
       title: 'Set Material',
       content: 'Material, e o Slot (0) da malha. Sem um Component Name, usa a primeira malha do actor.',
+    },
+    {
+      title: 'Set Narrative Fact',
+      content:
+        'Os mesmos campos da Task: Narrative Fact, Value Type (Bool), Operation (Set) e o valor. Em um While, ele muda o Fact uma vez, quando a regra passa a ser verdadeira. Carregar um save, ou abrir o level de novo, com a regra ainda verdadeira não soma outra vez. Quando a regra deixa de ser verdadeira, o Fact continua como está. Só o servidor faz isso.',
     },
     {
       title: 'Call Event',
@@ -135,9 +142,24 @@ O **While** pergunta as mesmas [Conditions](/docs/narrative-graph/conditions) do
   ]}
 />
 
-- Duas regras podem pedir a mesma coisa. A luz só apaga quando nenhuma delas pedir mais.
+- Duas regras podem pedir a mesma coisa. A luz só apaga quando nenhuma delas pedir mais. No **Set Material**, a última que começou é a que aparece, e no **Move** as distâncias se somam.
+- Uma regra que nunca pode funcionar, como uma sem Condition, avisa no log quando você dá Play.
 - Um actor criado durante o jogo já nasce com a aparência certa.
 - Para reagir com nodes, use os eventos do component: **On Narrative Reaction Begin**, **On Narrative Reaction End** e **On Narrative Event Received**.
+
+### Lembrar o que aconteceu com um actor
+
+O **When** é só um momento. Ele esconde um item de quem está ali, e quem chega depois o vê de novo. Duas regras no mesmo actor fazem isso durar:
+
+| Regra | Reaction |
+| --- | --- |
+| **When** `Lighthouse.FusePicked`, com **Only When Target** | **Set Narrative Fact** `Lighthouse.Fuse.One`: true |
+| **While** `Lighthouse.Fuse.One is True` | **Set Visibility**, com **Visible** desligado |
+
+Agora quem chega depois não vê o item, e quem carrega um save também não. Não precisa de graph, de Blueprint nem de código.
+
+- Se o Fact deve voltar, use outra regra com a pergunta contrária.
+- Um Fact é do mundo inteiro. Em uma regra com **Seen By** em **Each Player**, ele não muda, e o log avisa.
 
 ## Sem o component
 

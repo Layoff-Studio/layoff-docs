@@ -4,7 +4,7 @@ description: Toque as suas Level Sequences a partir da história, escolha quem a
 manual: narrative-graph
 section: features
 order: 10
-updatedAt: 2026-12-23
+updatedAt: 2026-12-29
 ---
 import Accordion from '@components/docs/Accordion';
 import CodeTabs from '@components/docs/CodeTabs';
@@ -51,7 +51,7 @@ O nome vem de uma lista, com os actors da sequência e os **Binding Tags** dela.
 
 No Sequencer, crie um **Marked Frame** e dê um nome a ele. Em **Narrative Events**, ligue esse nome a um evento. O graph espera por ele e os actors reagem a ele, como a qualquer outro.
 
-**Also When Skipped** vem ligado: quem pula a cena antes da marca também recebe o evento, então a história não perde nada. Desligue para o que só faz sentido na hora, como um susto.
+**Also When Skipped** vem ligado: quem pula a cena antes da marca também recebe o evento, então a história não perde nada. Desligue para o que só faz sentido na hora, como um susto. A marca onde a cena começa também conta.
 
 ## Deixar os jogadores pularem
 
@@ -90,8 +90,8 @@ Quem pula sai por **Skipped**, e o level fica como se a cena tivesse ido até o 
 | --- | --- |
 | Play Level Sequence | Toca para cada jogador, todos no mesmo ponto, e espera o fim |
 | Control Level Sequence | De outro caminho: pausa, continua, vai a uma marca, muda a velocidade, pula ou para |
-| Wait For Level Sequence | Espera uma marca, ou o fim |
-| Play Level Sequence Actor | Toca uma que já está no level |
+| Wait For Level Sequence | Espera uma marca, ou o fim. Uma que já acabou não faz esperar |
+| Play Level Sequence Actor | Toca uma que já está no level. Em multiplayer, ligue o **Replicate Playback** dela |
 | Load Level Sequence | Deixa carregada. Coloque nas **Background Narrative Tasks** do Beat anterior, e uma cena pesada começa sem espera |
 
 <ParamTable
@@ -119,10 +119,31 @@ Quem pula sai por **Skipped**, e o level fica como se a cena tivesse ido até o 
     {
       title: 'Campos avançados',
       content:
-        'From Mark e To Mark tocam só um trecho da sequência. Plays On Server (true) também move o level em um servidor dedicado. When Finished (None) diz o que acontece com o que a cena moveu. Go To End When Stopped (false) deixa o level como no fim quando outra coisa para a Task. When Resumed (Continue) diz o que acontece ao carregar um save no meio: continuar, começar de novo ou ir para o fim.',
+        'From Mark e To Mark tocam só um trecho da sequência. Plays On Server (true) também move o level em um servidor dedicado. When Finished (None) diz o que acontece com o que a cena moveu. Go To End When Stopped (false) deixa o level como no fim quando outra coisa para a Task. Stays For Late Players (true) dá a quem chega depois do fim o level como a cena o deixou. When Resumed (Continue) diz o que acontece ao carregar um save no meio: continuar, começar de novo ou ir para o fim.',
     },
   ]}
 />
+
+O **Control Level Sequence** também funciona enquanto a cena ainda está carregando. Se outro caminho pede para pausar ou mudar a velocidade antes de ela aparecer, ela já começa assim. Pular nesse momento também funciona: a narrativa espera a cena chegar e vai para o fim dela, e as marcas com **Also When Skipped** enviam os eventos.
+
+## Com vários jogadores
+
+- Cada máquina toca a própria cópia, e o servidor só diz em que ponto ela está. Quem demora para carregar não atrasa os outros.
+- **Seen By** diz quem assiste: todos, só quem sabe da narrativa, ou só quem a causou. Os outros continuam jogando. Em tela dividida, os jogadores da mesma tela assistem juntos.
+- **Cada jogador só vê o próprio corpo.** Se a cena move quem assiste, todos os pawns vão para o mesmo lugar. Cada tela esconde os pawns dos outros que assistem, com o que eles carregam, e só enquanto a cena dura. Quem não assiste continua à vista.
+- Para cada um voltar para onde estava, escolha **Restore State** em **When Finished**, na section de Transform do jogador.
+- **Plays On Server** também move o level em um servidor dedicado. Deixe ligado para uma porta por onde se passa.
+
+### Quem chega depois
+
+| Quando chega | O que encontra |
+| --- | --- |
+| No meio da cena | Entra naquele ponto |
+| Depois do fim | O level como a cena o deixou: o portão está aberto, e o elevador já está em cima |
+
+Quem chega depois do fim não vê a cena, não perde a câmera, não sai do lugar, e nenhuma marca envia o evento de novo. Vale também para uma cena que foi pulada ou parada no meio. Se várias cenas moveram o mesmo actor, vale a última.
+
+Isso é para os mesmos jogadores da cena, pela **Narrative Audience** e pelo **Seen By**. Para desligar em uma cena, desmarque **Stays For Late Players**.
 
 ## Em um actor
 
@@ -131,7 +152,8 @@ A reação **Play Level Sequence**, no [Narrative Component](/docs/narrative-gra
 ## Bom saber
 
 - A track de **Transform** também escreve a escala. Se quem entra na cena tem outro tamanho, desligue **Scale** em **Transform Channels**, na track.
-- Cada máquina toca a própria cópia, e o servidor só diz em que ponto ela está. Quem entra no meio entra naquele ponto.
-- O que precisa valer para todos depois da cena, como uma porta aberta, é melhor em um Fact com uma reação. Funciona também para quem não assistiu e depois de carregar um save.
+- O que precisa valer para todos depois da cena, como uma porta aberta, é melhor em um Fact com uma reação. Funciona também para quem não participa da narrativa, depois de carregar um save, e em uma parte do mundo que só é carregada mais tarde.
+- **Um save no meio** guarda o ponto exato. O que a narrativa pediu também volta: uma cena que ela pausou continua pausada, com a velocidade que ela escolheu. As marcas que já passaram não enviam o evento de novo, a não ser que a cena comece de novo.
+- Na Task, no servidor, há também **Set Narrative Sequence Paused**, **Set Narrative Sequence Play Rate**, **Go To Narrative Sequence Mark** e **Stop Narrative Sequence**.
 
-[The Observatory](/docs/narrative-demo/observatory) usa tudo isto em uma história curta.
+O exemplo [The Observatory](/docs/narrative-demo/observatory) usa quase tudo isto em uma história curta.

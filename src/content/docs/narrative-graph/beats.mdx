@@ -4,7 +4,7 @@ description: A Beat is a moment of the story. Learn its five lists, when it ends
 manual: narrative-graph
 section: features
 order: 2
-updatedAt: 2026-12-23
+updatedAt: 2026-12-29
 ---
 import Callout from '@components/docs/Callout.astro';
 import FlowGraph from '@components/docs/FlowGraph.astro';
@@ -69,8 +69,10 @@ The Beat leaves through **Completed** or **Failed**. Two things add others:
 ## Good to know
 
 - **Enter** is for what prepares the moment, such as opening a gate. **Complete** is for what it leaves behind, such as a Fact.
-- A shade that walks around only while the Beat runs is a **Spawn Actor** in **Background Narrative Tasks**, with **Lifetime** set to **Until Task Ends**. [The Last Station](/docs/narrative-demo/station) does it.
+- A shade that walks around only while the Beat runs is a **Spawn Actor** in **Background Narrative Tasks**, with **Lifetime** set to **Until Task Ends**. The example [The Last Station](/docs/narrative-demo/station) does it.
 - Right-click a Task in the list for **Remove**, **Move Up**, **Move Down** and **Go to Definition**.
+- A single Task or Condition can be [copied to another Beat](/docs/narrative-graph/editor).
+- After the **Narrative Tasks** are done, **Stop When Narrative Conditions Fail** does not interrupt the Beat anymore.
 
 <Callout variant="tip" title="One Beat or many?">
   Things that happen together, or in a fixed order, fit in one Beat. Use another one when the path splits, or when the

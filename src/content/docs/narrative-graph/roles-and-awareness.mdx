@@ -4,7 +4,7 @@ description: Say who takes part in a story without pointing to an actor, and cho
 manual: narrative-graph
 section: features
 order: 9
-updatedAt: 2026-12-23
+updatedAt: 2026-12-29
 ---
 import Callout from '@components/docs/Callout.astro';
 import FlowGraph from '@components/docs/FlowGraph.astro';
@@ -19,6 +19,7 @@ A Role is a tag that says **who** somebody is. The graph talks to `Guard.Captain
 - **Send Narrative Event** and **Wait For Narrative Event** have a **Target Narrative Role**: tell the captain, or count only what happens to the captain.
 - **Wait For Distance**, **Play Sound**, **Show View** and **Spawn Actor** use a Role as a place.
 - **Assign Narrative Role** changes it during the story: "from now on, the bearer is who took the crystal".
+- **Destroy Actor** takes who plays it out of the level. If another actor of the level has the same Role, it plays it from then on.
 - The **Narrative Role** Condition says if somebody plays it, and **Get Narrative Role** returns the actor.
 
 ### Roles that the narrative finds by itself
@@ -58,7 +59,7 @@ Each narrative begins with the one of its settings. A Beat or a Task can have an
 
 ## Reveal it halfway
 
-**Reveal Narrative** changes the Awareness while the story runs. This is the secret of [The Gallery](/docs/narrative-demo/gallery): it begins hidden, becomes a hint at the first mark, and opens up at the end:
+**Reveal Narrative** changes the Awareness while the story runs. This is the secret of the example [The Gallery](/docs/narrative-demo/gallery): it begins hidden, becomes a hint at the first mark, and opens up at the end:
 
 <FlowGraph {...secret} />
 

@@ -4,7 +4,7 @@ description: Crie, mude e compile Narrative Graphs com Python, um Editor Utility
 manual: narrative-graph
 section: guides
 order: 4
-updatedAt: 2026-12-23
+updatedAt: 2026-12-29
 ---
 import Callout from '@components/docs/Callout.astro';
 import FlowGraph from '@components/docs/FlowGraph.astro';
@@ -38,8 +38,34 @@ messages = library.compile_narrative_graph(graph)
 | Format Narrative Graph | O mesmo que o botão **Format** |
 | Compile Narrative Graph | Compila, e devolve o que o Compiler Results mostraria. Em Python, um erro devolve `None` |
 | Set World Narrative, Get World Narrative | A narrativa que começa com um level |
+| Set Narrative Function, Choose Narrative Function, Set Narrative Function Parameter | Transforma uma função de Blueprint em Task ou Condition, e escolhe qual um node chama |
 
 **Ctrl+Z** desfaz cada mudança, como no graph. Durante o Play, nada muda.
+
+## Um Narrative Database
+
+A **Narrative Database Editing Library** faz o mesmo com um [Narrative Database](/docs/narrative-graph/database): os grupos, as narrativas, as colunas e onde ele funciona.
+
+```python title="Preencher um capítulo"
+import unreal
+library = unreal.NarrativeDatabaseEditingLibrary
+
+database = unreal.load_asset("/Game/Narrative/NDB_Story")
+chapter = library.add_narrative_group(database, "Chapter 1")
+chapter.set_editor_property("narrative_order", unreal.NarrativeOrder.IN_ORDER)
+entry = library.add_narrative_entry(chapter, unreal.load_asset("/Game/Narrative/NG_Harbor"))
+library.set_narrative_column(entry, "Reward", "50")
+```
+
+| Função | O que faz |
+| --- | --- |
+| Add Narrative Group, Add Narrative Entry, Remove From Narrative Database | Os grupos e as narrativas |
+| Add Narrative Condition | Uma Condition no **Available When** de um deles |
+| Add Narrative Column, Remove Narrative Column, Set Narrative Column | As suas colunas, e os valores delas |
+| Make Narrative Entry Reference | O que um campo que escolhe uma narrativa recebe |
+| Set Narrative Database Of Level, Set Narrative Database Of Project | Onde ele funciona |
+
+`"Reward"` precisa ser uma coluna que já existe. Um assistente de IA também pode fazer tudo isto, com o graph como um texto: veja [Assistentes de IA](/docs/narrative-graph/ai-toolset).
 
 ## Em C++, para o jogo
 

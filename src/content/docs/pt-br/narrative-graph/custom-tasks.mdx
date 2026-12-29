@@ -4,7 +4,7 @@ description: Faça uma Task em Blueprint ou C++, escolha as saídas, o título e
 manual: narrative-graph
 section: guides
 order: 2
-updatedAt: 2026-12-23
+updatedAt: 2026-12-29
 ---
 import Callout from '@components/docs/Callout.astro';
 import CodeTabs from '@components/docs/CodeTabs';
@@ -32,7 +32,7 @@ Uma Task sua aparece na Toolbox ao lado das do plugin, e funciona nos mesmos lug
   </StepItem>
 </Steps>
 
-Esta é uma Task inteira, de [The Old Lighthouse](/docs/narrative-demo/lighthouse):
+Esta é uma Task inteira, do exemplo [The Old Lighthouse](/docs/narrative-demo/lighthouse):
 
 <MediaSlot
   src="/blueprints/show-subtitle.txt"
@@ -91,6 +91,25 @@ void UGiveItemTask::OnNarrativeTaskEnter()
 
 Chame o `Super` nas funções de Enter e Exit, para que um Blueprint feito em cima da sua Task também receba os eventos.
 
+## A partir de uma função
+
+Algo simples não precisa de uma classe. Uma função de uma **Function Library** pode aparecer na Toolbox, e os parâmetros dela viram os campos. Em Blueprint, marque **Narrative Task** nos detalhes da função, em **Narrative**. Em C++, é uma meta:
+
+```cpp title="InventoryLibrary.h"
+UFUNCTION(BlueprintCallable, Category = "Inventory", meta = (NarrativeTask, DisplayName = "Give Item", NodeTitle = "Give {Item} x{Count}", NarrativeIcon = "Icons.Plus"))
+static void GiveItem(AActor* Receiver, FGameplayTag Item, int32 Count = 1);
+```
+
+| A função | A Task |
+| --- | --- |
+| Não devolve nada | Sai por **Completed** |
+| Devolve um `bool` | Sai por **Completed** em um sim, e por **Failed** em um não |
+| É latente, como o **Delay** | Espera ela terminar |
+
+- **Narrative Condition**, ou a meta `NarrativeCondition`, faz o mesmo com uma função que devolve um `bool`. Uma função pode ser as duas.
+- Um actor nunca é escolhido dentro de um asset. Use o botão de elo ao lado do campo: um Role, ou quem causou. O compilador avisa quando ele está vazio.
+- Para esperar um evento, mostrar progresso ou guardar algo no save, faça uma Task.
+
 ## Como ela vive
 
 | Evento | Quando |
@@ -131,6 +150,7 @@ Timers, **Delay** e eventos da Task são cancelados sozinhos quando ela termina.
     { name: 'Narrative Icon Color', type: 'FLinearColor', description: 'Desligada, é a cor do tipo.' },
     { name: 'Narrative Node Widget', type: 'TSoftClassPtr<UObject>', description: 'Uma widget sua no lugar do conteúdo do node.' },
     { name: 'Can Resume', type: 'bool', default: 'true', description: 'Desligue quando a Task não faz sentido começando do meio. A narrativa então volta ao último Checkpoint.' },
+    { name: 'Stays For Narrative Audience', type: 'bool', default: 'false', description: 'Quem chega depois do fim também fica sabendo dela. Para uma Task que deixa algo no level, e nunca para um momento.' },
   ]}
 />
 
@@ -142,7 +162,7 @@ As mesmas escolhas, em C++, são metas:
 | `NarrativeIcon`, `NarrativeIconColor` | O ícone, e uma cor como `"#A884FF"` |
 | `RequiredField` | Em um campo, vazio vira erro ao compilar |
 | `OnlyWrittenHere` | Em um campo, nunca oferece o botão de elo |
-| `HideFromToolbox` | Não aparece na Toolbox |
+| `HideFromToolbox` | Não aparece na Toolbox. Em uma Function Library, vale para todas as funções dela |
 | `AllowOtherOptions` | Em um `FString` com `GetOptions`, dá para escrever quando a lista está vazia |
 
 ## Fazer ela continuar depois de um save
@@ -156,4 +176,4 @@ Marque como **Save Game** (`UPROPERTY(SaveGame)`) as variáveis que devem voltar
 
 ## Mostrar algo a cada jogador
 
-A lógica de uma Task roda no servidor. Para som, câmera ou tela, use **On Narrative Audience Enter**, que roda na máquina de cada jogador. A visão de [The Last Station](/docs/narrative-demo/station) é um node só: **Start Camera Fade**, no **Player** que vem com o evento. Os detalhes estão em [Multiplayer](/docs/narrative-graph/multiplayer).
+A lógica de uma Task roda no servidor. Para som, câmera ou tela, use **On Narrative Audience Enter**, que roda na máquina de cada jogador. A visão do exemplo [The Last Station](/docs/narrative-demo/station) é um node só: **Start Camera Fade**, no **Player** que vem com o evento. Os detalhes, e o que fazer por quem chega depois, estão em [Multiplayer](/docs/narrative-graph/multiplayer).

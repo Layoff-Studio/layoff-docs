@@ -4,7 +4,7 @@ description: Todas as opções do Narrative Graph com o valor padrão de cada um
 manual: narrative-graph
 section: reference
 order: 1
-updatedAt: 2026-12-23
+updatedAt: 2026-12-29
 ---
 import ParamTable from '@components/docs/ParamTable.astro';
 
@@ -18,7 +18,7 @@ Fica salvo em `Config/DefaultGame.ini`, em `[/Script/NarrativeCore.NarrativeSett
 
 <ParamTable
   params={[
-    { name: 'Max Steps Per Frame', type: 'int32', default: '1000', description: 'Quantas vezes seguidas o fluxo pode passar pelo mesmo node antes de ser parado como um loop sem fim.' },
+    { name: 'Max Steps Per Frame', type: 'int32', default: '1000', description: 'Quantas vezes seguidas o fluxo pode passar pelo mesmo node, ou um evento pode causar outro, antes de ser parado como um loop sem fim.' },
   ]}
 />
 
@@ -31,6 +31,15 @@ Fica salvo em `Config/DefaultGame.ini`, em `[/Script/NarrativeCore.NarrativeSett
     { name: 'Replicate Narratives', type: 'bool', default: 'true', description: 'Desligue quando o projeto já faz isso do jeito dele.' },
     { name: 'Max Client Narrative Events Per Second', type: 'int32', default: '10', description: 'Mais do que isso do mesmo jogador é recusado.' },
     { name: 'Narrative Player Rules', type: 'class', default: 'None', description: 'Quem é cada jogador, e o que ele pode pedir.' },
+  ]}
+/>
+
+### Database
+
+<ParamTable
+  params={[
+    { name: 'Narrative Databases', type: 'TArray<FSoftObjectPath>', description: 'Os Narrative Databases do jogo inteiro. Um level pode ter outro, e o jogo pode adicionar mais enquanto roda.' },
+    { name: 'Narrative Director', type: 'class', default: 'None', description: 'Decide por todo Narrative Database sem um Director próprio. None usa o do plugin.' },
   ]}
 />
 
@@ -64,7 +73,8 @@ Fica salvo em `Config/DefaultEditor.ini`. Nunca vai para o jogo empacotado.
     { name: 'Play Compile Sound', type: 'bool', default: 'false', description: 'Toca um som ao apertar Compile. Ligado, mostra os dois sons.' },
     { name: 'Success Sound, Error Sound', type: 'USoundBase', default: 'Os sons da Unreal', description: 'O som de cada resultado.' },
     { name: 'Show World Narrative In Toolbar', type: 'bool', default: 'true', description: 'O drop-down ao lado do botão Play.' },
-    { name: 'Node Shortcuts', type: 'list', default: '12 teclas', description: 'A tecla que coloca cada node. Aceita os seus nodes, Tasks e Conditions. Com uma tecla repetida, vale a última da lista.' },
+    { name: 'Warn About Asset Manager', type: 'bool', default: 'true', description: 'Avisa quando o projeto tem um Narrative Database e o Asset Manager não o conhece, com um botão que o adiciona.' },
+    { name: 'Narrative Node Shortcuts', type: 'list', default: '12 teclas', description: 'A tecla que coloca cada node. Aceita os seus nodes, Tasks e Conditions. Com uma tecla repetida, vale a última da lista.' },
     { name: 'Graph Colors', type: 'FLinearColor', default: 'Uma para cada tipo', description: 'Beat, Task, Condition, Story, Flow, e Start And End.' },
   ]}
 />

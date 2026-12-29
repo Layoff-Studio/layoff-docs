@@ -4,7 +4,7 @@ description: Create, change and compile Narrative Graphs with Python, an Editor 
 manual: narrative-graph
 section: guides
 order: 4
-updatedAt: 2026-12-23
+updatedAt: 2026-12-29
 ---
 import Callout from '@components/docs/Callout.astro';
 import FlowGraph from '@components/docs/FlowGraph.astro';
@@ -38,8 +38,34 @@ messages = library.compile_narrative_graph(graph)
 | Format Narrative Graph | The same as the **Format** button |
 | Compile Narrative Graph | Compiles, and returns what the Compiler Results would show. In Python, an error returns `None` |
 | Set World Narrative, Get World Narrative | The narrative that starts with a level |
+| Set Narrative Function, Choose Narrative Function, Set Narrative Function Parameter | Turns a Blueprint function into a Task or a Condition, and chooses which one a node calls |
 
 **Ctrl+Z** undoes each change, as in the graph. During Play, nothing changes.
+
+## A Narrative Database
+
+The **Narrative Database Editing Library** does the same with a [Narrative Database](/docs/narrative-graph/database): its groups, narratives, columns and where it works.
+
+```python title="Fill a chapter"
+import unreal
+library = unreal.NarrativeDatabaseEditingLibrary
+
+database = unreal.load_asset("/Game/Narrative/NDB_Story")
+chapter = library.add_narrative_group(database, "Chapter 1")
+chapter.set_editor_property("narrative_order", unreal.NarrativeOrder.IN_ORDER)
+entry = library.add_narrative_entry(chapter, unreal.load_asset("/Game/Narrative/NG_Harbor"))
+library.set_narrative_column(entry, "Reward", "50")
+```
+
+| Function | What it does |
+| --- | --- |
+| Add Narrative Group, Add Narrative Entry, Remove From Narrative Database | The groups and the narratives |
+| Add Narrative Condition | A Condition in the **Available When** of one of them |
+| Add Narrative Column, Remove Narrative Column, Set Narrative Column | Your columns, and their values |
+| Make Narrative Entry Reference | What a field that chooses a narrative receives |
+| Set Narrative Database Of Level, Set Narrative Database Of Project | Where it works |
+
+`"Reward"` has to be a column that exists already. An AI assistant can also do all of this, with the graph as a text: see [AI assistants](/docs/narrative-graph/ai-toolset).
 
 ## In C++, for the game
 

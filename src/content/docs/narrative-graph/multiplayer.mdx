@@ -4,7 +4,7 @@ description: Choose who takes part in a narrative, let each player find out by t
 manual: narrative-graph
 section: features
 order: 11
-updatedAt: 2026-12-23
+updatedAt: 2026-12-29
 ---
 import Callout from '@components/docs/Callout.astro';
 import CodeTabs from '@components/docs/CodeTabs';
@@ -17,7 +17,8 @@ The server runs the narrative, and each player only receives what they can know.
 | Situation | What happens without any setup |
 | --- | --- |
 | Somebody joins in the middle | They see everything as it is, and nothing is announced as new |
-| Somebody leaves and returns | They still know what they knew |
+| Somebody leaves and returns | They still know what they knew, and what is only theirs pauses in the meantime |
+| Somebody returns before the old connection drops | It is the same person. Nothing pauses, ends or starts again |
 | Split screen | Each player of the screen knows what is theirs |
 | Reactions of an actor of the level | They appear for everybody, even if the actor does not replicate |
 
@@ -71,7 +72,9 @@ Everything that the interface can show is in the **Narrative Player Subsystem**,
 | Ended | Announce the end. **Narrative Outcome** says how it went |
 | Removed | Take it off the screen |
 
-A complete example, in a widget, is in [The log on the screen](/docs/narrative-demo/on-screen-log).
+The narratives of a [Narrative Database](/docs/narrative-graph/database) that this player can know about come from **Get Narrative Entries** and **On Narrative Entry Changed**, in the same place.
+
+The nodes of a widget that does this are in [The log on the screen](/docs/narrative-demo/on-screen-log).
 
 <Callout variant="warning" title="Always read from the Narrative Player Subsystem">
   On the machine of the host, the Narrative Subsystem has the whole narrative, with its secrets.
@@ -87,7 +90,17 @@ A Task runs on the server. For something that each player sees or hears on their
 | On Narrative Audience Update | The Task called **Update Narrative Audience**, and its variables already have the new value |
 | On Narrative Audience Exit | It ended, or the player no longer takes part |
 
-**Seen By** says who: **Everyone**, **Who Knows** or **Who Caused It**. Variables marked as **Replicated** go with it. In C++, turn on `bRunsForNarrativeAudience` in the constructor. **Play Sound**, **Show View** and the cutscenes are made with these same events.
+**Seen By** says who: **Everyone**, **Who Knows** or **Who Caused It**. Variables marked as **Replicated** go with it. In C++, turn on `bRunsForNarrativeAudience` in the constructor. **Play Sound**, **Show View**, **Fade Screen** and the cutscenes are made with these same events.
+
+- **Already Active** is on for who arrived in the middle, so that nothing is repeated.
+- **Get Narrative Audience Players** says, on the server, who is seeing or hearing it now.
+- It is only to show something. The Task cannot be finished there, and the log warns who tries.
+
+### For who arrives after the end
+
+Who arrives after a Task ended hears nothing, because the moment is over. If a Task of yours **leaves something** on the machine of each player, such as a door that it opened, turn on **Stays For Narrative Audience** in its Class Defaults. Who arrives late then receives **On Narrative Audience Enter**, with **Already Active**, and right after it **On Narrative Audience Exit**, with the last values.
+
+**Is Late For Narrative Audience** is true in this case, so that the Task only shows how things ended, without a sound or an animation. If the same Task ran many times with the same actors, they only receive the last one. The cutscenes do it with **Stays For Late Players**.
 
 ## Reactions of actors
 
@@ -98,6 +111,8 @@ A Task runs on the server. For something that each player sees or hears on their
 | Only On Server | In the reaction, advanced. For what Unreal already takes to the clients, such as creating an actor |
 
 - **Each Player** only changes the look. The actor is still there for everybody, with its collision.
+- **When** is a moment, and who arrives later did not see it. The **Set Narrative Fact** reaction [keeps it in a Fact](/docs/narrative-graph/actors).
+- **Call Event** runs on every machine. If the event is already a Multicast, it is only called on the server, so that it does not run twice.
 - An actor created during the game needs **Replicates** turned on. Without it, only the server sees its reactions, and the log warns you.
 
 ## What a client can know and ask
@@ -120,9 +135,11 @@ ClientNarrativeEvents=(GameplayTags=((TagName="Example.Island.Bell"),(TagName="E
   ]}
 />
 
-The same **Send Narrative Event** works on both sides. From a client, only the tag and the **Target** go. Who sent it is always the player, and the amount is always 1. More than 10 per second from the same player are refused.
+The same **Send Narrative Event** works on both sides. From a client, only the tag and the **Target** go. Who sent it is always the player, and the amount is always 1. More than 10 per second from the same player are refused. If a trigger of the server already tells it, such as an **On Overlap**, do not send it from the client too, because it would count twice.
 
-For a last word about each request, such as if the player is close enough to the target, make a Blueprint of **Narrative Player Rules** with **Can Send Narrative Event**. Its other function, **Get Narrative Player Id**, says who each person is when the project has its own accounts.
+A client can also ask for a narrative of a [Narrative Database](/docs/narrative-graph/database), when it has **Players Can Start**.
+
+For a last word about each request, such as if the player is close enough to the target, make a Blueprint of **Narrative Player Rules** with **Can Send Narrative Event**. Its other function, **Get Narrative Player Id**, says who each person is when the project has its own accounts. Without an id, Unreal cannot know that who returned is the same person, and the log says so.
 
 ## See what arrived
 

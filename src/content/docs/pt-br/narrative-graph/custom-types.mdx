@@ -4,7 +4,7 @@ description: Estenda as outras partes do Narrative Graph em Blueprint ou C++, de
 manual: narrative-graph
 section: guides
 order: 3
-updatedAt: 2026-12-23
+updatedAt: 2026-12-29
 ---
 import Callout from '@components/docs/Callout.astro';
 import CodeTabs from '@components/docs/CodeTabs';
@@ -24,9 +24,10 @@ O que vem com o plugin usa as mesmas classes públicas que você estende. É aqu
 | Narrative Audience | `IsInNarrativeAudience_Implementation` | Is In Narrative Audience |
 | Narrative Player Policy | `OnNarrativePlayerLeft_Implementation` e as outras | On Narrative Player Left e as outras |
 | Narrative Player Rules | `GetNarrativePlayerId_Implementation`, `CanSendNarrativeEvent_Implementation` | Get Narrative Player Id, Can Send Narrative Event |
+| Narrative Director | `CanNarrativeStart_Implementation` e as outras regras | Can Narrative Start e as outras regras |
 | Narrative Storage | `SaveNarrativeState_Implementation`, `LoadNarrativeState_Implementation`, `ClearNarrativeState_Implementation` | Save, Load e Clear Narrative State |
 
-As Tasks têm [uma página só delas](/docs/narrative-graph/custom-tasks). O ícone, o título e os campos obrigatórios funcionam do mesmo jeito em todos.
+As Tasks têm [uma página só delas](/docs/narrative-graph/custom-tasks), e o [Director](/docs/narrative-graph/director) também. Uma Task ou Condition simples também pode ser [uma função](/docs/narrative-graph/custom-tasks). O ícone, o título e os campos obrigatórios funcionam do mesmo jeito em todos.
 
 ## Uma Condition
 
@@ -56,7 +57,7 @@ Ela só responde, e pode ser perguntada a qualquer momento, então não deve mud
   ]}
 />
 
-A de Blueprint é a `BPC_PlayerNearRole`, de [The Old Lighthouse](/docs/narrative-demo/lighthouse).
+A de Blueprint é a `BPC_PlayerNearRole`, do exemplo [The Old Lighthouse](/docs/narrative-demo/lighthouse).
 
 Ela é conferida cinco vezes por segundo, e a cada mudança de um Fact, uma Decision ou um Role. Se a resposta só depende disso, desligue **Check Periodically**. Em C++, `GetWatchedState` diz do que ela depende.
 
@@ -70,7 +71,7 @@ Faça um node quando precisar de várias saídas, ou de seguir por uma enquanto 
 - **Start Narrative Task** roda uma Task de uma lista sua, e **On Narrative Task Finished** avisa o fim dela. Um node com um array de Tasks ou Conditions ganha as mesmas listas do Beat.
 - **Narrative Node Style** diz de que tipo é o node, e dá a cor a ele.
 
-A contagem regressiva de [The Old Lighthouse](/docs/narrative-demo/lighthouse) segue por **Tick** algumas vezes, e depois por **Finished**:
+A contagem regressiva do exemplo [The Old Lighthouse](/docs/narrative-demo/lighthouse) segue por **Tick** algumas vezes, e depois por **Finished**:
 
 <MediaSlot src="/blueprints/countdown.txt" alt="BPN_Countdown: Event Graph" />
 <MediaSlot src="/blueprints/countdown-step.txt" alt="BPN_Countdown: Step" />
@@ -126,7 +127,7 @@ Para mostrar algo que uma lista não mostra, como o rosto de quem fala:
   windowTitle="NG_Harbor"
 />
 
-O nome, a linha e os pinos continuam os mesmos. A widget só existe no editor, e o jogo empacotado não a carrega por causa do graph. [The Harbor](/docs/narrative-demo/harbor) tem uma.
+O nome, a linha e os pinos continuam os mesmos. A widget só existe no editor, e o jogo empacotado não a carrega por causa do graph. O exemplo [The Harbor](/docs/narrative-demo/harbor) tem uma.
 
 <Callout variant="note" title="Nomes a evitar nos seus campos">
   A Unreal reclama de uma variável com o mesmo nome de uma da classe que ela estende. As do plugin sempre levam

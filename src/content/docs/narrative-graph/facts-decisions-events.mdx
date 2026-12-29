@@ -4,7 +4,7 @@ description: The three ways in which the game and the narratives talk, when to u
 manual: narrative-graph
 section: features
 order: 6
-updatedAt: 2026-12-23
+updatedAt: 2026-12-29
 ---
 import Callout from '@components/docs/Callout.astro';
 import CodeTabs from '@components/docs/CodeTabs';
@@ -98,14 +98,17 @@ const FNarrativeFactValue Weather = Narrative->GetNarrativeFactValue(MyGameTags:
 Set Narrative Fact As Gameplay Tag | As Object | As Instanced Struct
 
 Get Narrative Fact As ...         the same types
-Listen To Narrative Fact As ...   the same types`,
+Listen To Narrative Fact As ...   the same types, but Instanced Struct`,
     },
   ]}
 />
 
+- To listen to an **Instanced Struct**, use **On Narrative Fact Changed**, in the Narrative Subsystem.
 - A Fact that was never set is false, zero and nothing, so you can ask before anybody writes it.
 - Types talk to each other: any number but zero, any tag and any object count as true.
 - **Object** keeps the path. An asset or an actor placed in the level is still valid after loading. An actor created during the game only counts while it exists. For those, prefer a [Role](/docs/narrative-graph/roles-and-awareness).
+
+A graph writes a Fact with the **Set Narrative Fact** Task, asks about it with the **Narrative Fact** Condition and chooses a path with [Switch On Narrative Fact](/docs/narrative-graph/flow-nodes). An actor writes one without any graph, with the [reaction of the same name](/docs/narrative-graph/actors).
 
 ## Decisions
 

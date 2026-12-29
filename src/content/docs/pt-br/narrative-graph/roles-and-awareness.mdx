@@ -4,7 +4,7 @@ description: Diga quem participa de uma história sem apontar para um actor, e e
 manual: narrative-graph
 section: features
 order: 9
-updatedAt: 2026-12-23
+updatedAt: 2026-12-29
 ---
 import Callout from '@components/docs/Callout.astro';
 import FlowGraph from '@components/docs/FlowGraph.astro';
@@ -19,6 +19,7 @@ Um Role é uma tag que diz **quem** alguém é. O graph fala com `Guard.Captain`
 - **Send Narrative Event** e **Wait For Narrative Event** têm um **Target Narrative Role**: avisar o capitão, ou contar só o que acontece com ele.
 - **Wait For Distance**, **Play Sound**, **Show View** e **Spawn Actor** usam um Role como lugar.
 - **Assign Narrative Role** muda isso durante a história: "daqui em diante, o portador é quem pegou o cristal".
+- **Destroy Actor** tira do level quem faz o Role. Se outro actor do level tem o mesmo Role, passa a ser ele.
 - A Condition **Narrative Role** diz se alguém faz aquele Role, e **Get Narrative Role** devolve o actor.
 
 ### Roles que a narrativa encontra sozinha
@@ -58,7 +59,7 @@ Cada narrativa começa com o das configurações dela. Um Beat ou uma Task podem
 
 ## Revelar no meio do caminho
 
-**Reveal Narrative** muda o Awareness enquanto a história roda. Este é o segredo de [The Gallery](/docs/narrative-demo/gallery): começa escondido, vira uma pista na primeira marca e se abre no fim:
+**Reveal Narrative** muda o Awareness enquanto a história roda. Este é o segredo do exemplo [The Gallery](/docs/narrative-demo/gallery): começa escondido, vira uma pista na primeira marca e se abre no fim:
 
 <FlowGraph {...secret} />
 
