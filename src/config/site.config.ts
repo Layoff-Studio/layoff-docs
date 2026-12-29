@@ -32,7 +32,7 @@ export const siteConfig: SiteConfig = {
               tagline: 'Um graph feito para narrativa. O jogo sempre sabe, o jogador só quando você quer.',
             },
             'narrative-demo': {
-              tagline: 'Oito exemplos jogáveis do Narrative Graph, explicados node por node.',
+              tagline: 'Oito histórias feitas com o Narrative Graph, explicadas node por node. O projeto ainda não está disponível para baixar.',
               category: 'Exemplos',
             },
           },
@@ -60,8 +60,9 @@ export const siteConfig: SiteConfig = {
 
   engine: {
     name: 'Unreal Engine',
-    versions: ['UE 5.8'],
-    platforms: [],
+    versions: ['UE 5.8', 'UE 5.9'],
+    // Only what was tested. The plugin also allows Mac and Linux: see the page about the installation.
+    platforms: ['Windows'],
     // repositoryUrl: 'https://github.com/<owner>/<repo>',
     // editDocsBaseUrl: 'https://github.com/<owner>/<repo>/edit/main/src/content/docs',
   },
@@ -100,16 +101,16 @@ export const siteConfig: SiteConfig = {
       name: 'Narrative Graph',
       tagline: 'A graph made for narrative. The game always knows, the player only when you want.',
       category: 'Plugin',
-      version: '0.1',
-      status: 'preview',
-      engineVersions: ['UE 5.8'],
+      version: '1.0.0',
+      status: 'stable',
+      engineVersions: ['UE 5.8', 'UE 5.9'],
       entryHref: '/docs/narrative-graph/overview',
       accent: 'amber',
     },
     {
       id: 'narrative-demo',
       name: 'Narrative Demo',
-      tagline: 'Eight playable examples of Narrative Graph, explained node by node.',
+      tagline: 'Eight stories made with Narrative Graph, explained node by node. The project is not available to download yet.',
       category: 'Examples',
       version: '0.1',
       status: 'preview',
@@ -137,7 +138,7 @@ export const siteConfig: SiteConfig = {
     { id: 'help', label: 'Help', order: 6 },
   ],
 
-  socials: [],
+  socials: [{ label: 'Discord', href: 'https://discord.gg/uwDHqK89ew' }],
 
   footer: {
     note: 'Layoff Studios',

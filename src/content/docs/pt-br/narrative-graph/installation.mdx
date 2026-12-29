@@ -1,10 +1,10 @@
 ---
 title: Instalação
-description: Adicione o Narrative Graph a um projeto da Unreal Engine 5.8, confira se ele funciona e ligue os módulos dele quando escrever C++.
+description: Adicione o Narrative Graph a um projeto da Unreal Engine 5.8 ou 5.9, confira se ele funciona e ligue os módulos dele quando escrever C++.
 manual: narrative-graph
 section: getting-started
 order: 2
-updatedAt: 2026-12-23
+updatedAt: 2026-12-29
 ---
 import Callout from '@components/docs/Callout.astro';
 import CodeTabs from '@components/docs/CodeTabs';
@@ -14,31 +14,36 @@ import Steps from '@components/docs/Steps.astro';
 
 ## O que você precisa
 
-- **Unreal Engine 5.8.** É a versão em que o plugin é feito e testado.
-- **Um projeto C++**, porque o plugin vem como código-fonte. Em um projeto Blueprint, **Tools > New C++ Class** cria o que falta.
-- Acesso ao repositório do plugin.
+- **Unreal Engine 5.8 ou 5.9.** O plugin é compilado e testado nas duas.
+- **Windows**, que é onde ele foi testado. O plugin também permite Mac e Linux, que não foram testados.
 
-O único outro plugin que ele usa é o **Engine Asset Definitions**, que já vem com a engine.
+O único outro plugin de que ele precisa é o **Engine Asset Definitions**, que vem com a engine e já está ligado. As ferramentas para [assistentes de IA](/docs/narrative-graph/ai-toolset) são opcionais, e usam outro.
+
+<Callout variant="note" title="Onde conseguir">
+  O Narrative Graph vai estar no Fab. A página dele ainda não é pública, e o link vem para cá quando for.
+</Callout>
 
 ## Adicionar a um projeto
 
 <Steps>
-  <StepItem title="Feche o editor e clone o plugin">
-    Na pasta do seu projeto:
-
-    ```bash
-    git clone https://github.com/Layoff-Studio/narrative-graph Plugins/NarrativeGraph
-    ```
-
-    A pasta precisa ficar como `Plugins/NarrativeGraph`, com o `NarrativeGraph.uplugin` logo dentro dela.
+  <StepItem title="Instale na engine">
+    Um plugin de código do Fab é instalado pela biblioteca do Epic Games Launcher, com **Install to Engine**. Escolha a versão do seu projeto.
   </StepItem>
-  <StepItem title="Abra o projeto">
-    A Unreal pergunta se deve compilar os módulos que faltam. Aceite, ou compile o projeto pela sua IDE.
+  <StepItem title="Ligue">
+    Abra o projeto. Em **Edit > Plugins**, procure por **Narrative Graph**, na categoria **Narrative**, e marque a caixa dele.
   </StepItem>
-  <StepItem title="Confira se ele está ligado">
-    Em **Edit > Plugins**, procure por **Narrative Graph**. Ele está na categoria **Narrative**.
+  <StepItem title="Reinicie o editor">
+    A Unreal pede isso.
   </StepItem>
 </Steps>
+
+### Na pasta do projeto
+
+O plugin vem com o código-fonte, então ele também pode ficar dentro de um projeto, para uma equipe que guarda tudo no controle de versão. A Unreal então o compila junto com o projeto:
+
+1. Feche o editor, e copie a pasta do plugin para `Plugins/NarrativeGraph`, com o `NarrativeGraph.uplugin` logo dentro dela.
+2. O projeto precisa de C++. Em um de Blueprint, **Tools > New C++ Class** cria o que falta.
+3. Abra o projeto, e aceite compilar os módulos que faltam.
 
 ## Conferir se funciona
 
@@ -67,8 +72,8 @@ O jogo só leva os de Runtime. O graph que você desenha e o editor ficam fora d
         { name: 'NarrativeGameplay', type: 'folder', badge: 'Runtime', comment: 'Component, triggers e reações' },
         { name: 'NarrativeSequencer', type: 'folder', badge: 'Runtime', comment: 'Cutscenes' },
         { name: 'NarrativeNodes', type: 'folder', badge: 'UncookedOnly', comment: 'O graph que você desenha, e o compilador dele' },
-        { name: 'NarrativeEditor', type: 'folder', badge: 'Editor', comment: 'A janela do asset' },
-        { name: 'NarrativeTests', type: 'folder', badge: 'Editor', comment: 'Testes automáticos' },
+        { name: 'NarrativeEditor', type: 'folder', badge: 'Editor', comment: 'As janelas dos assets, e as ferramentas' },
+        { name: 'NarrativeToolsets', type: 'folder', badge: 'Editor', comment: 'Ferramentas para assistentes de IA. Só carrega quando o plugin da Unreal de que elas precisam está ligado' },
       ],
     },
   ]}

@@ -1,0 +1,41 @@
+---
+version: '1.0.0'
+title: 'Narrative Graph 1.0.0, a primeira versão estável'
+date: 2026-12-29
+engineVersions: ['UE 5.8', 'UE 5.9']
+tag: 'release'
+summary: 'O Narrative Graph não é mais experimental, e funciona na Unreal Engine 5.8 e na 5.9. Esta lista compara com a versão 0.1, que estes manuais descreviam antes.'
+changes:
+  - type: added
+    text: 'Unreal Engine 5.9, junto com a 5.8.'
+  - type: added
+    text: 'Narrative Database: as narrativas de um jogo em um asset só, com quando cada uma pode começar e quem começa. A janela dele mostra tudo como uma List ou um Map.'
+  - type: added
+    text: 'Narrative Director: escolhe o que acontece a seguir, e cada regra dele pode ser trocada em Blueprint ou C++.'
+  - type: added
+    text: 'Janela Narrative References: todos os actors de um level que começam uma narrativa, enviam algo a ela ou reagem a ela.'
+  - type: added
+    text: 'Tasks: Fade Screen, Stop Narrative, Destroy Actor, Start Narrative Entry e Set Narrative Lock.'
+  - type: added
+    text: 'Switch On Narrative Fact, um node com uma saída para cada valor, e a Condition Narrative Availability.'
+  - type: added
+    text: 'Set Narrative Fact, uma reação que lembra o que aconteceu com um actor.'
+  - type: added
+    text: 'Stays For Late Players no Play Level Sequence, e Stays For Narrative Audience nas Tasks de um projeto: quem chega depois do fim encontra o que ficou.'
+  - type: added
+    text: 'Uma função de uma Function Library pode ser uma Task ou uma Condition.'
+  - type: added
+    text: 'Uma Task ou Condition sozinha pode ser recortada, copiada e colada.'
+  - type: added
+    text: 'Ferramentas opcionais para assistentes de IA, pelo servidor MCP experimental da Unreal.'
+  - type: changed
+    text: 'Em uma cutscene que move todo mundo, cada jogador só vê o próprio corpo.'
+  - type: changed
+    text: 'O Control Level Sequence e o pular também funcionam enquanto a cena ainda está carregando.'
+  - type: fixed
+    text: 'A reação Move gira o ângulo inteiro, também acima de 180 graus.'
+  - type: fixed
+    text: 'O Set Data Layer muda todas as Data Layers da lista dele.'
+  - type: fixed
+    text: 'Cada opção nova de um Random tem uma saída própria.'
+---

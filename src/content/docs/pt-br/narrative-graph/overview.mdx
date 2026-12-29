@@ -4,7 +4,7 @@ description: Um graph para a Unreal Engine que roda histórias, segredos e objet
 manual: narrative-graph
 section: getting-started
 order: 1
-updatedAt: 2026-12-23
+updatedAt: 2026-12-29
 ---
 import Callout from '@components/docs/Callout.astro';
 import FeatureCard from '@components/docs/FeatureCard.astro';
@@ -32,6 +32,7 @@ Esta é uma narrativa completa. O jogador encontra três lugares sem saber que a
 - **Ele se conecta ao que você já tem.** Não exige classe base, GameMode, PlayerState nem World Settings do plugin.
 - **Blueprint e C++ podem fazer o mesmo.** Uma Task feita em qualquer um dos dois aparece na Toolbox do mesmo jeito.
 - **Multiplayer e save fazem parte dele.** O mesmo graph roda em single player e em um servidor dedicado, e continua do meio depois de carregar.
+- **Ele sabe quando cada história pode começar.** Um [Narrative Database](/docs/narrative-graph/database) reúne as narrativas do jogo inteiro, com a ordem e as regras delas. É opcional.
 
 ## As palavras do plugin
 
@@ -49,6 +50,8 @@ Esta é uma narrativa completa. O jogador encontra três lugares sem saber que a
 | Audience | Quem participa de uma narrativa |
 | Awareness | O quanto o jogador sabe |
 | Outcome | Como uma narrativa terminou |
+| Narrative Database | As narrativas de um jogo, e quando cada uma pode começar |
+| Director | Quem decide sobre um database, e escolhe o que acontece a seguir |
 
 ## Os assets que você pode criar
 
@@ -57,6 +60,8 @@ Tudo abaixo está no menu **Narrative** do Content Browser ou nos campos do plug
 <IconGrid
   items={[
     { src: '/media/narrative-graph/icons/graph.svg', title: 'Narrative Graph', description: 'A própria história' },
+    { src: '/media/narrative-graph/icons/database.svg', title: 'Narrative Database', description: 'As narrativas de um jogo, e quando cada uma pode começar' },
+    { src: '/media/narrative-graph/icons/director.svg', title: 'Narrative Director', description: 'O que decide sobre um database, e escolhe o que acontece a seguir' },
     { src: '/media/narrative-graph/icons/task.svg', title: 'Narrative Task', description: 'Algo que acontece, ou que precisa acontecer' },
     { src: '/media/narrative-graph/icons/condition.svg', title: 'Narrative Condition', description: 'Uma pergunta que escolhe o caminho' },
     { src: '/media/narrative-graph/icons/node.svg', title: 'Narrative Node', description: 'Um passo do fluxo, com os próprios pinos' },
@@ -75,8 +80,9 @@ Tudo abaixo está no menu **Narrative** do Content Browser ou nos campos do plug
 
 O Narrative Graph conta a história e se conecta ao seu jogo. Ele não substitui os sistemas que um projeto já tem. Não há minimapa, inventário, IA de NPC, lip sync nem widget nele. O seu jogo envia um Event, reage a um estado, faz uma pergunta ou roda uma Task sua, e essas quatro pontes funcionam com qualquer sistema.
 
-<Callout variant="warning" title="Versão experimental">
-  A versão 0.1 está marcada como experimental, então nomes e comportamento ainda podem mudar.
+<Callout variant="note" title="Versão 1.0.0">
+  É a primeira versão estável, para a Unreal Engine 5.8 e 5.9. Ela foi testada no Windows. O plugin também permite Mac e
+  Linux, que não foram testados. Para ajuda, há o [Discord do estúdio](https://discord.gg/uwDHqK89ew).
 </Callout>
 
 ## Para onde ir agora
@@ -84,5 +90,5 @@ O Narrative Graph conta a história e se conecta ao seu jogo. Ele não substitui
 <div class="card-grid">
   <FeatureCard title="Instale" description="Adicione o plugin a um projeto e ligue os módulos dele." href="/docs/narrative-graph/installation" />
   <FeatureCard title="A sua primeira narrativa" description="Monte o segredo acima, sem código." href="/docs/narrative-graph/first-narrative" />
-  <FeatureCard title="Veja os exemplos" description="Oito levels jogáveis, explicados node por node." href="/docs/narrative-demo/overview" />
+  <FeatureCard title="Leia os exemplos" description="Oito histórias, explicadas node por node. O projeto delas ainda não está disponível para baixar." href="/docs/narrative-demo/overview" />
 </div>

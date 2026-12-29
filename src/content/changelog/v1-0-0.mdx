@@ -1,0 +1,41 @@
+---
+version: '1.0.0'
+title: 'Narrative Graph 1.0.0, the first stable version'
+date: 2026-12-29
+engineVersions: ['UE 5.8', 'UE 5.9']
+tag: 'release'
+summary: 'Narrative Graph is not experimental anymore, and works in Unreal Engine 5.8 and 5.9. This list compares it with version 0.1, which these manuals described before.'
+changes:
+  - type: added
+    text: 'Unreal Engine 5.9, together with 5.8.'
+  - type: added
+    text: 'Narrative Database: the narratives of a game in one asset, with when each one can start and who starts it. Its window shows them as a List or as a Map.'
+  - type: added
+    text: 'Narrative Director: chooses what happens next, and each of its rules can be replaced in Blueprint or C++.'
+  - type: added
+    text: 'Narrative References window: every actor of a level that starts a narrative, sends something to it or reacts to it.'
+  - type: added
+    text: 'Tasks: Fade Screen, Stop Narrative, Destroy Actor, Start Narrative Entry and Set Narrative Lock.'
+  - type: added
+    text: 'Switch On Narrative Fact, a node with an output for each value, and the Narrative Availability Condition.'
+  - type: added
+    text: 'Set Narrative Fact, a reaction that remembers what happened to an actor.'
+  - type: added
+    text: 'Stays For Late Players in Play Level Sequence, and Stays For Narrative Audience in the Tasks of a project: who arrives after the end finds what was left.'
+  - type: added
+    text: 'A function of a Function Library can be a Task or a Condition.'
+  - type: added
+    text: 'A single Task or Condition can be cut, copied and pasted.'
+  - type: added
+    text: 'Optional tools for AI assistants, through the experimental MCP server of Unreal.'
+  - type: changed
+    text: 'In a cutscene that moves everybody, each player only sees their own body.'
+  - type: changed
+    text: 'Control Level Sequence and skipping also work while the scene is still loading.'
+  - type: fixed
+    text: 'The Move reaction turns the whole angle, also above 180 degrees.'
+  - type: fixed
+    text: 'Set Data Layer changes every Data Layer of its list.'
+  - type: fixed
+    text: 'Each new option of a Random has an output of its own.'
+---
