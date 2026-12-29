@@ -1,16 +1,21 @@
 ---
 title: The examples
-description: Eight playable levels made with Narrative Graph. Choose one by what you want to learn, and see how each story was built.
+description: Eight stories made with Narrative Graph, explained node by node. Choose one by what you want to learn, and see how it was built.
 manual: narrative-demo
 section: getting-started
 order: 1
-updatedAt: 2026-12-23
+updatedAt: 2026-12-29
 ---
 import Callout from '@components/docs/Callout.astro';
 import FeatureCard from '@components/docs/FeatureCard.astro';
 import MediaSlot from '@components/media/MediaSlot.astro';
 
-Narrative Demo is an Unreal project with small stories made with [Narrative Graph](/docs/narrative-graph/overview). Each one is a level that you can play in a few minutes, and shows a part of the plugin.
+Narrative Demo is an Unreal project with small stories made with [Narrative Graph](/docs/narrative-graph/overview). Each one is a level that takes a few minutes, and shows a part of the plugin.
+
+<Callout variant="warning" title="The project is not available to download yet">
+  It does not come with Narrative Graph, and nothing is missing in your installation. These pages explain each story with
+  its graph, its actors and its Blueprints, so you can read them without the project and build the same thing in yours.
+</Callout>
 
 They grow in difficulty. The first ones have a single graph and no code. The last ones join several narratives, multiplayer, save and cutscenes.
 
@@ -50,7 +55,6 @@ Each page has the same parts: what you play, the graph, how the level is connect
 
 Every tag of the examples begins with `Example.`. The drawings show the last two parts, as the editor does: `Vault.Step` is `Example.Vault.Step`.
 
-<Callout variant="note" title="No C++ in the examples">
-  Everything here is made with the graph and Blueprints. The project has only an empty C++ module, so that the plugin can
-  be built. For the same things in C++, see [Talk to the narratives](/docs/narrative-graph/blueprint-and-cpp).
-</Callout>
+Everything here is made with the graph and Blueprints. For the same things in C++, see [Talk to the narratives](/docs/narrative-graph/blueprint-and-cpp).
+
+The project is still changing inside the studio, so names of assets and small details can be different when it comes out.

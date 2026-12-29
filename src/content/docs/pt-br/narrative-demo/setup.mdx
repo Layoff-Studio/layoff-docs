@@ -1,81 +1,36 @@
 ---
-title: Abrir o projeto
-description: Clone o Narrative Demo, baixe os assets com o Git LFS, adicione o plugin e jogue o primeiro exemplo.
+title: O projeto
+description: O Narrative Demo ainda não está disponível para baixar. O que dá para fazer sem ele, e o que significam os nomes destas páginas.
 manual: narrative-demo
 section: getting-started
 order: 2
-updatedAt: 2026-12-23
+updatedAt: 2026-12-29
 ---
 import Callout from '@components/docs/Callout.astro';
-import FileTree from '@components/docs/FileTree.astro';
-import StepItem from '@components/docs/StepItem.astro';
-import Steps from '@components/docs/Steps.astro';
 
-Você precisa da **Unreal Engine 5.8**, das ferramentas de C++ para ela, do Git com **Git LFS** e de acesso aos dois repositórios.
+<Callout variant="warning" title="Ainda não está disponível para baixar">
+  O projeto da Unreal destes exemplos está só dentro do estúdio por enquanto. Ele não vem com o Narrative Graph, e não está
+  no Fab. Se você tem o plugin, não há nada para procurar: estas páginas são o que existe dele hoje.
+</Callout>
 
-<Steps>
-  <StepItem title="Ligue o Git LFS">
-    Uma vez por computador:
+## O que dá para fazer sem ele
 
-    ```bash
-    git lfs install
-    ```
-  </StepItem>
-  <StepItem title="Clone o projeto">
-    ```bash
-    git clone https://github.com/Layoff-Studio/NarrativeDemo
-    ```
-  </StepItem>
-  <StepItem title="Clone o plugin dentro dele">
-    O plugin não vem junto com o projeto. Na pasta que foi criada:
+- **Montar a sua primeira narrativa.** [A sua primeira narrativa](/docs/narrative-graph/first-narrative) vai de um level vazio até um segredo que funciona, sem nenhum asset dos exemplos.
+- **Ler um exemplo com o seu editor aberto.** Cada página tem o graph inteiro, o que o component de cada actor tem, e os Blueprints. As Tasks e as Conditions do plugin têm os mesmos nomes na sua Toolbox.
+- **Refazer os Blueprints dele.** Cada um está desenhado na página, node por node, com as variáveis. Alguns usam outros assets do projeto, então monte no seu em vez de só colar.
 
-    ```bash
-    git clone https://github.com/Layoff-Studio/narrative-graph Plugins/NarrativeGraph
-    ```
-  </StepItem>
-  <StepItem title="Abra">
-    Abra `UnrealPlugins.uproject` e aceite compilar os módulos que faltam.
-  </StepItem>
-  <StepItem title="Jogue">
-    Abra `L_01_Vault`, em `Content/Maps`, e aperte **Play**.
-  </StepItem>
-</Steps>
+## Os nomes destas páginas
 
-## Onde fica cada coisa
+| Começa com | O que é |
+| --- | --- |
+| `L_` | Um level |
+| `NG_` | Um Narrative Graph |
+| `BPT_`, `BPC_`, `BPN_` | Uma Task, uma Condition e um node feitos em Blueprint |
+| `BP_` | Um actor, ou outro Blueprint |
+| `LS_` | Uma Level Sequence |
+| `Example.` | Uma gameplay tag dos exemplos |
 
-<FileTree
-  title="NarrativeDemo"
-  nodes={[
-    {
-      name: 'Content',
-      type: 'folder',
-      children: [
-        { name: 'Maps', type: 'folder', comment: 'Um level para cada exemplo. The Long Night tem dois' },
-        {
-          name: 'NarrativeExamples',
-          type: 'folder',
-          comment: 'Os assets, em uma pasta para cada exemplo',
-          highlight: true,
-          children: [
-            { name: '01_Vault … 08_Observatory', type: 'folder', comment: 'Graphs e Blueprints' },
-            { name: 'Shared', type: 'folder', comment: 'Materiais, e o log na tela' },
-          ],
-        },
-      ],
-    },
-    { name: 'Config', type: 'folder', children: [{ name: 'DefaultGameplayTags.ini', type: 'file', comment: 'As tags, com um comentário em cada uma' }] },
-    { name: 'Plugins', type: 'folder', children: [{ name: 'NarrativeGraph', type: 'folder', comment: 'Você clona aqui' }] },
-  ]}
-/>
-
-Os nomes dizem o que é cada asset: `NG_` para um Narrative Graph, `BPT_` para uma Task, `BPC_` para uma Condition, `BPN_` para um node e `LS_` para uma Level Sequence.
-
-## Se algo der errado
-
-- **Os levels estão vazios ou os assets não abrem.** Eles vieram como pequenos arquivos de texto, porque o Git LFS estava desligado. Rode `git lfs pull` na pasta do projeto.
-- **A Unreal diz que falta o Narrative Graph.** O plugin precisa estar em `Plugins/NarrativeGraph`, com o `NarrativeGraph.uplugin` direto dentro dessa pasta.
-
-<Callout variant="tip" title="Jogue com o graph aberto">
-  Abra o graph do exemplo ao lado do jogo. Você vê qual node está rodando e o que ele está esperando. Veja [Ver
+<Callout variant="tip" title="Veja a sua própria história rodando">
+  Abra o seu graph ao lado do jogo. Você vê qual node está rodando e o que ele está esperando. Veja [Ver
   rodando](/docs/narrative-graph/debugging).
 </Callout>

@@ -1,16 +1,21 @@
 ---
 title: Os exemplos
-description: Oito levels jogáveis feitos com o Narrative Graph. Escolha um pelo que você quer aprender e veja como cada história foi montada.
+description: Oito histórias feitas com o Narrative Graph, explicadas node por node. Escolha uma pelo que você quer aprender e veja como ela foi montada.
 manual: narrative-demo
 section: getting-started
 order: 1
-updatedAt: 2026-12-23
+updatedAt: 2026-12-29
 ---
 import Callout from '@components/docs/Callout.astro';
 import FeatureCard from '@components/docs/FeatureCard.astro';
 import MediaSlot from '@components/media/MediaSlot.astro';
 
-Narrative Demo é um projeto da Unreal com pequenas histórias feitas com o [Narrative Graph](/docs/narrative-graph/overview). Cada uma é um level que se joga em poucos minutos e mostra uma parte do plugin.
+Narrative Demo é um projeto da Unreal com pequenas histórias feitas com o [Narrative Graph](/docs/narrative-graph/overview). Cada uma é um level de poucos minutos e mostra uma parte do plugin.
+
+<Callout variant="warning" title="O projeto ainda não está disponível para baixar">
+  Ele não vem com o Narrative Graph, e não falta nada na sua instalação. Estas páginas explicam cada história com o graph,
+  os actors e os Blueprints dela, então dá para ler sem o projeto e montar o mesmo no seu.
+</Callout>
 
 A dificuldade cresce. Os primeiros têm um graph só e nenhum código. Os últimos juntam várias narrativas, multiplayer, save e cutscenes.
 
@@ -50,7 +55,6 @@ Cada página tem as mesmas partes: o que você joga, o graph, como o level se li
 
 Toda tag dos exemplos começa com `Example.`. Os desenhos mostram as duas últimas partes, como o editor faz: `Vault.Step` é `Example.Vault.Step`.
 
-<Callout variant="note" title="Sem C++ nos exemplos">
-  Tudo aqui é feito com o graph e com Blueprints. O projeto tem só um módulo C++ vazio, para o plugin poder ser compilado.
-  Para fazer o mesmo em C++, veja [Falar com as narrativas](/docs/narrative-graph/blueprint-and-cpp).
-</Callout>
+Tudo aqui é feito com o graph e com Blueprints. Para fazer o mesmo em C++, veja [Falar com as narrativas](/docs/narrative-graph/blueprint-and-cpp).
+
+O projeto ainda está mudando dentro do estúdio, então nomes de assets e pequenos detalhes podem ser outros quando ele sair.
