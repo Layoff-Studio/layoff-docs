@@ -9,6 +9,8 @@ cannot find, and waits for your OK on part 3 before writing pages.
 
 ---
 
+> **2026-12-29:** o manual do Narrative Graph saiu deste site. O plugin é da Spike Plugins, e o manual dele fica em https://spikeleez.github.io/spike-plugins-docs/docs/narrative-graph/overview/ . Aqui fica só o da Narrative Demo.
+
 ## 1. Brief
 
 | Question | Answer |
@@ -16,7 +18,7 @@ cannot find, and waits for your OK on part 3 before writing pages.
 | Plugin name | Narrative Graph, e os exemplos em Narrative Demo |
 | What it does, in one sentence | A graph made for narrative. The game always knows, the player only when you want. (`NarrativeGraph.uplugin`) |
 | Who reads this (artists, designers, programmers, all) | Todos: quem monta a história no graph e quem estende em Blueprint ou C++ |
-| Where the source is (folder or repository) | `Layoff-Studio/narrative-graph` e `Layoff-Studio/NarrativeDemo`, branch `master`. A versão 1.0.0 foi lida em 2026-12-29 |
+| Where the source is (folder or repository) | `spikeleez/narrative-graph` e `Layoff-Studio/NarrativeDemo`, branch `master`. A versão 1.0.0 foi lida em 2026-12-29 |
 | Engine versions and platforms | UE 5.8 e 5.9. Testado no Windows. O plugin também permite Mac e Linux, sem teste |
 | Current version | 1.0.0, estável (`NarrativeGraph.uplugin`) |
 | Language of the documentation (`en`, `pt-BR`, ...) | `en` por padrão e `pt-BR`, com um seletor de idioma no site |
@@ -70,39 +72,6 @@ writing, review, done.
 `FlowGraph` desenha nodes e fios a partir de dados, com cor por tipo de node. Os dados estão em
 `src/content/graphs/`. Os 18 graphs dos exemplos foram lidos dos assets do `NarrativeDemo`.
 
-### Narrative Graph (`narrative-graph/`)
-
-| # | File in `src/content/docs/` | Title | Section | What the reader can do afterwards | Template | Blocks | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `narrative-graph/overview.mdx` | O que é o Narrative Graph | getting-started | Dizer se serve ao projeto, e conhecer os termos | overview | FlowGraph, FeatureCard | done |
-| 2 | `narrative-graph/installation.mdx` | Instalação | getting-started | Ligar o plugin e os módulos no `Build.cs` | installation | Steps, FileTree, CodeTabs | done |
-| 3 | `narrative-graph/first-narrative.mdx` | A primeira narrativa | getting-started | Montar um segredo do começo ao fim, sem código | quickstart | Steps, FlowGraph, VideoShowcase | done |
-| 4 | `narrative-graph/editor.mdx` | O editor | features | Usar a janela, a Toolbox, o Format e os atalhos | feature | ImageHotspots, ShortcutBar, VideoShowcase | done |
-| 5 | `narrative-graph/beats.mdx` | Narrative Beat | features | Montar um momento da história com Tasks e Conditions | feature | FlowGraph, ScreenshotFrame, ParamTable | done |
-| 6 | `narrative-graph/flow-nodes.mdx` | Nodes de fluxo | features | Escolher o node certo para cada caminho | reference | FlowGraph, ParamTable | done |
-| 7 | `narrative-graph/tasks.mdx` | Tasks prontas | features | Achar a Task e preencher os campos | reference | ParamTable, ScreenshotFrame | done |
-| 8 | `narrative-graph/conditions.mdx` | Conditions prontas | features | Perguntar algo ao mundo, no graph e nos actors | reference | ParamTable, FlowGraph | done |
-| 9 | `narrative-graph/facts-decisions-events.mdx` | Facts, Decisions e Events | features | Guardar e ler o que o mundo lembra | feature | CodeTabs, FlowGraph | done |
-| 10 | `narrative-graph/variables-and-bindings.mdx` | Variáveis e valores ligados | features | Fazer um campo vir de outro lugar | feature | ScreenshotFrame, ParamTable | done |
-| 11 | `narrative-graph/actors.mdx` | Ligar actors | features | Fazer um actor avisar e reagir em dois passos | feature | Steps, ParamTable, VideoShowcase | done |
-| 12 | `narrative-graph/roles-and-awareness.mdx` | Roles e Awareness | features | Dizer quem participa e o que o jogador sabe | feature | FlowGraph, ParamTable | done |
-| 13 | `narrative-graph/cutscenes.mdx` | Cutscenes | features | Tocar, pular e esperar uma Level Sequence | feature | Steps, ParamTable, VideoShowcase | done |
-| 14 | `narrative-graph/multiplayer.mdx` | Multiplayer | features | Escolher quem participa, e o que cada um vê | feature | ParamTable, CodeTabs, Callout | done |
-| 15 | `narrative-graph/save-and-players.mdx` | Save, checkpoints e jogadores | features | Salvar, voltar e tratar quem sai | feature | CodeTabs, ParamTable | done |
-| 16 | `narrative-graph/blueprint-and-cpp.mdx` | Falar com as narrativas | guides | Começar, avisar e escutar em Blueprint e C++ | feature | CodeTabs, BlueprintNode | done |
-| 17 | `narrative-graph/custom-tasks.mdx` | Criar a sua Task | guides | Ter uma Task própria na Toolbox | feature | Steps, CodeTabs, ParamTable | done |
-| 18 | `narrative-graph/custom-types.mdx` | Criar Conditions, nodes e outros tipos | guides | Estender qualquer parte do plugin | feature | CodeTabs, ParamTable, ScreenshotFrame | done |
-| 19 | `narrative-graph/scripting.mdx` | Montar graphs por script | guides | Gerar narrativas em Python e C++ | feature | CodeTabs, ParamTable | done |
-| 20 | `narrative-graph/settings.mdx` | Configurações | reference | Consultar cada opção e o padrão dela | reference | ParamTable | done |
-| 21 | `narrative-graph/cpp-reference.mdx` | Referência de C++ | reference | Achar a classe, a função e a meta | reference | FileTree, ParamTable | done |
-| 22 | `narrative-graph/debugging.mdx` | Ver rodando e depurar | help | Acompanhar no Play e usar breakpoints | feature | ScreenshotFrame, ShortcutBar | done |
-| 23 | `narrative-graph/troubleshooting.mdx` | Problemas e soluções | help | Resolver pela mensagem que apareceu | troubleshooting | Accordion | done |
-| 35 | `narrative-graph/database.mdx` | Narrative Database | features | Dizer quando cada narrativa pode começar, e quem começa | feature | Steps, ParamTable, CodeTabs, MediaSlot | done |
-| 36 | `narrative-graph/database-window.mdx` | A janela do database | features | Usar a List, o Map e os botões durante o Play | feature | ShortcutBar, MediaSlot | done |
-| 37 | `narrative-graph/director.mdx` | Narrative Director | features | Deixar o Director escolher, e trocar uma regra | feature | Steps, ParamTable, CodeTabs, MediaSlot | done |
-| 38 | `narrative-graph/references-window.mdx` | Quem usa uma narrativa | features | Achar os actors de uma narrativa, e o que nunca vai funcionar | feature | MediaSlot | done |
-| 39 | `narrative-graph/ai-toolset.mdx` | Assistentes de IA | guides | Ligar as ferramentas opcionais e saber o que elas fazem | feature | Steps, CodeTabs | done |
-
 ### Narrative Demo (`narrative-demo/`)
 
 O projeto ainda não pode ser baixado. A página 25 diz isso, no lugar dos passos para abrir.
@@ -144,31 +113,6 @@ npm run docs:captures
 - Vídeos em MP4 (H.264), 1920x1080, 30 fps, de 5 a 15 segundos, sem áudio. Eles tocam em loop, então termine perto de como começou.
 - Graph inteiro: abra o asset, aperte **Format**, depois **Home** para enquadrar tudo, sem nada selecionado.
 - Sem nome de usuário, caminho do disco ou notificação aparecendo.
-
-### Narrative Graph: `public/media/narrative-graph/`
-
-| File | Open | What it must show | Ready |
-| --- | --- | --- | --- |
-| `editor-window.png` | `NarrativeGraph_Lighthouse` | A janela inteira do asset: Toolbox à esquerda, graph no meio, Details à direita com o Beat "Bring the light back" selecionado | |
-| `first-narrative.mp4` | Um level novo, montado pela página "Your first narrative" | O jogador passa pelos três Trigger Box e o cubo some no terceiro | |
-| `toolbox-drag.mp4` | Um graph com Start e um Beat vazio | Arrastar **Wait For Narrative Event** da Toolbox até o Beat, com a linha azul aparecendo antes de soltar | |
-| `format.mp4` | Uma cópia de `NarrativeGraph_LastStation`, com os nodes bagunçados | Um clique em **Format**, e o graph se organizando | |
-| `beat-layers.png` | Um Beat com as cinco listas preenchidas | Só o node, em zoom 1:1. Pode ser igual ao desenho da página: Conditions, Enter, Tasks, Background e Complete | |
-| `task-details.png` | `NarrativeGraph_Lighthouse`, Task `Wait For Lighthouse.Fuse (3)` | Só o painel Details, com todos os campos visíveis | |
-| `value-source-menu.png` | `NarrativeGraph_TheWait`, Task `Wait For Station.Shade` | O Details com o menu do elo aberto ao lado de **Count** | |
-| `component-details.png` | `L_Lighthouse`, actor `Fuse 1` | O Details do Narrative Component, com o trigger e a reação abertos | |
-| `actor-reaction.mp4` | `L_Station` | Os três breakers ligados e o portão se abrindo | |
-| `sequence-task.png` | `NarrativeGraph_Observatory`, Task `Play LS_Opening`, e o Sequencer com `LS_Opening` | O Details da Task ao lado do Sequencer, com a marca `StarsAppear` visível | |
-| `new-task-class.png` | `NarrativeTask_ReadLetter`, **Class Defaults** | O painel com Outcomes, Title Format, Icon e Node Widget | |
-| `node-widget.png` | `NarrativeGraph_Harbor` | O primeiro node, com a carta desenhada dentro, e um pedaço do fio | |
-| `play-debug.png` | `NarrativeGraph_LastStation`, durante o Play | O balão `In progress` em cima de um breaker, com os fios já percorridos acesos | |
-| `breakpoint.png` | `NarrativeGraph_Vault`, com **F9** no Beat, durante o Play | O jogo parado, com a seta em cima do node e a borda vermelha | |
-| `database-list.png` | `NarrativeDatabase_Crossroads`, na **List** | A janela inteira: os grupos com as narrativas, as colunas até a última do projeto, e os detalhes de **The End** à direita, com as frases visíveis | |
-| `database-map.png` | O mesmo, no **Map**, depois de **Arrange** e **Home** | Só o desenho, com as caixas dos grupos, os fios cheios de um capítulo até o próximo e pelo menos um cartão tracejado | |
-| `database-connect.mp4` | Uma cópia dele, no **Map**, com duas narrativas soltas | Um fio arrastado do fim de um cartão até o outro, e o segundo mudando de lugar para esperar pelo primeiro | |
-| `database-play.png` | O mesmo asset, com `L_Crossroads` em Play, antes do primeiro capítulo | **The End** selecionada: **Why It Is Locked** com as linhas do que falta, **What Happened** com pelo menos três acontecimentos, e a List com **Status**, **Right Now** e **Times** | |
-| `director-rules.png` | `NarrativeDirector_Crossroads`, **My Blueprint > Functions > Override** | O menu **Override** aberto, com as regras visíveis | |
-| `references-window.png` | `L_Crossroads`, janela **Narrative References**, com **Fire** selecionado | A lista com vários grupos, a primeira linha com a **World Narrative**, e os detalhes do **Fire** com **Set Off By** à vista | |
 
 ### Narrative Demo, levels e jogo: `public/media/narrative-demo/`
 

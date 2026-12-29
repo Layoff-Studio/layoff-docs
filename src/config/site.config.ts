@@ -28,9 +28,6 @@ export const siteConfig: SiteConfig = {
               'Manuais das ferramentas para Unreal Engine da Layoff Studios, com nodes, exemplos, Blueprint e C++.',
           },
           manuals: {
-            'narrative-graph': {
-              tagline: 'Um graph feito para narrativa. O jogo sempre sabe, o jogador só quando você quer.',
-            },
             'narrative-demo': {
               tagline: 'Oito histórias feitas com o Narrative Graph, explicadas node por node. O projeto ainda não está disponível para baixar.',
               category: 'Exemplos',
@@ -40,7 +37,6 @@ export const siteConfig: SiteConfig = {
             '/': { label: 'Início' },
             '/hub': { label: 'Todos os manuais', shortLabel: 'Manuais' },
             '/docs': { label: 'Documentação', shortLabel: 'Docs' },
-            '/changelog': { label: 'Novidades', shortLabel: 'Novidades' },
           },
           sections: {
             'getting-started': 'Primeiros passos',
@@ -51,7 +47,7 @@ export const siteConfig: SiteConfig = {
             help: 'Ajuda',
           },
           footer: {
-            links: { '/docs': 'Todas as páginas', '/changelog': 'Novidades' },
+            links: { '/docs': 'Todas as páginas' },
           },
         },
       },
@@ -60,8 +56,8 @@ export const siteConfig: SiteConfig = {
 
   engine: {
     name: 'Unreal Engine',
-    versions: ['UE 5.8', 'UE 5.9'],
-    // Only what was tested. The plugin also allows Mac and Linux: see the page about the installation.
+    versions: ['UE 5.8'],
+    // Only what was tested
     platforms: ['Windows'],
     // repositoryUrl: 'https://github.com/<owner>/<repo>',
     // editDocsBaseUrl: 'https://github.com/<owner>/<repo>/edit/main/src/content/docs',
@@ -97,17 +93,6 @@ export const siteConfig: SiteConfig = {
 
   manuals: [
     {
-      id: 'narrative-graph',
-      name: 'Narrative Graph',
-      tagline: 'A graph made for narrative. The game always knows, the player only when you want.',
-      category: 'Plugin',
-      version: '1.0.0',
-      status: 'stable',
-      engineVersions: ['UE 5.8', 'UE 5.9'],
-      entryHref: '/docs/narrative-graph/overview',
-      accent: 'amber',
-    },
-    {
       id: 'narrative-demo',
       name: 'Narrative Demo',
       tagline: 'Eight stories made with Narrative Graph, explained node by node. The project is not available to download yet.',
@@ -124,7 +109,6 @@ export const siteConfig: SiteConfig = {
     { label: 'Home', href: '/', icon: 'home', shortcut: 'g' },
     { label: 'All manuals', shortLabel: 'Hub', href: '/hub', icon: 'grid', shortcut: 'h', requires: 'hub' },
     { label: 'Documentation', shortLabel: 'Docs', href: '/docs', icon: 'book', shortcut: 'd' },
-    { label: 'Changelog', shortLabel: 'Log', href: '/changelog', icon: 'clock', shortcut: 'c' },
     { label: 'Dev Console', shortLabel: 'Dev', href: '/dev', icon: 'code', shortcut: 'e', requires: 'devConsole' },
   ],
 
@@ -144,7 +128,6 @@ export const siteConfig: SiteConfig = {
     note: 'Layoff Studios',
     links: [
       { label: 'All pages', href: '/docs' },
-      { label: 'Changelog', href: '/changelog' },
     ],
   },
 };
