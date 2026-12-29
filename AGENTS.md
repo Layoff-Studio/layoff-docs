@@ -162,6 +162,7 @@ Always hydrate React islands (`.tsx`) with `client:visible` (below the fold) or 
 ### Languages
 - `site.lang` is the default language, without a prefix in the address. `site.locales` adds others under `/<code>/`, with the translated texts of the config.
 - A translated page goes in `src/content/docs/<code in lowercase>/`, with the same path, `manual`, `section` and `order` as the original. A page without a translation is shown in the default language, with a note.
+- A translated release goes in `src/content/changelog/<code in lowercase>/`, with the same file name as the original.
 - Write links as `/docs/...` in every language. Markdown links, `FeatureCard` and the shell keep the reader in the language of the page.
 - **No fixed text in a component.** Astro components use `getI18n(Astro.url)`: `t('key')` for texts and `link(path)` for internal pages. React islands use `useTranslate()`. New keys go in `src/i18n/en.ts`, and TypeScript asks for them in the other languages.
 - To add a language: a file in `src/i18n/`, a line in `src/i18n/index.ts`, an entry in `site.locales`, and its pages.
@@ -252,5 +253,5 @@ Then open the site with `npm run dev` and look at every new page in dark and lig
 
 ### Later changes
 - New page: add a row to part 3, then phase 5 for that row.
-- New release: copy `templates/pages/release.mdx` into `src/content/changelog/`, update `version` in the config, and update the pages it affects.
+- New release: copy `templates/pages/release.mdx` into `src/content/changelog/`, and its translations into `src/content/changelog/<locale>/`, update `version` in the config, and update the pages it affects.
 - Changes to the kit itself (components, styles, motion) follow sections 1 to 4. Verify them in both modes: `TEMPLATE_MODE=example npm run build` and `TEMPLATE_MODE=cleared npm run build`.

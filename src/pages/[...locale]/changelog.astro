@@ -1,7 +1,7 @@
 ---
-import { getCollection, render } from 'astro:content';
+import { render } from 'astro:content';
 import BaseLayout from '@layouts/BaseLayout.astro';
-import { formatDate } from '@utils/docs';
+import { formatDate, getPublishedReleases } from '@utils/docs';
 import { getI18n, getLocalePaths } from '@utils/i18n';
 
 export const getStaticPaths = getLocalePaths;
@@ -9,7 +9,7 @@ export const getStaticPaths = getLocalePaths;
 const { locale, t, config } = getI18n(Astro.url);
 
 const byVersion = (a: string, b: string) => b.localeCompare(a, 'en', { numeric: true });
-const entries = (await getCollection('changelog')).sort(
+const entries = (await getPublishedReleases(locale)).sort(
   (a, b) =>
     b.data.date.getTime() - a.data.date.getTime() || byVersion(a.data.version, b.data.version)
 );

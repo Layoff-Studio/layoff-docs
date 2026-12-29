@@ -102,6 +102,19 @@ export async function getPublishedDocs(manualId?: string, locale = defaultLocale
   });
 }
 
+/** Every release in one language, from `changelog/` and its translations in `changelog/<locale>/`. */
+export async function getPublishedReleases(locale = defaultLocale): Promise<CollectionEntry<'changelog'>[]> {
+  const entries = await getCollection('changelog');
+  const releases = new Map(
+    entries.filter(({ id }) => getDocLocale(id) === defaultLocale).map((entry) => [entry.id, entry])
+  );
+  for (const entry of locale === defaultLocale ? [] : entries) {
+    const key = getDocKey(entry.id);
+    if (getDocLocale(entry.id) === locale && releases.has(key)) releases.set(key, entry);
+  }
+  return [...releases.values()];
+}
+
 function formatSectionLabel(sectionId: string): string {
   return sectionId
     .split('-')
