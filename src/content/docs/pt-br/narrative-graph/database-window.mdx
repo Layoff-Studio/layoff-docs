@@ -1,0 +1,134 @@
+---
+title: A janela do database
+description: Veja as narrativas de um database como uma List ou um Map, ligue uma à outra, ache o que nunca abriria e teste durante o Play.
+manual: narrative-graph
+section: features
+order: 14
+updatedAt: 2026-12-29
+---
+import ShortcutBar from '@components/docs/ShortcutBar.astro';
+import MediaSlot from '@components/media/MediaSlot.astro';
+
+Dê um duplo clique em um [Narrative Database](/docs/narrative-graph/database) para abrir a janela dele. Ela mostra as mesmas narrativas de dois jeitos, e **List | Map**, na barra, vai de um para o outro sem perder a seleção.
+
+| | Melhor para |
+| --- | --- |
+| List | Ver e mudar muitas de uma vez, como em uma planilha |
+| Map | Entender a história: o que abre o quê |
+
+Acima dos dois ficam a busca e os filtros: **Secrets**, que são as que o jogador não conhece, **Each Player**, **Off** e **Problems**. O número ao lado de cada um diz quantas são.
+
+## List
+
+Cada linha é uma narrativa, dentro do grupo dela.
+
+| Coluna | O que diz |
+| --- | --- |
+| Narrative | O nome. Renomear aqui só muda o nome neste database |
+| Available When | O que precisa ser verdade, com as mesmas Conditions de um graph |
+| Start | Quem começa, ou a chance que o Director dá para ela |
+| Repeat | Se pode acontecer de novo |
+| As suas | Uma recompensa, um ícone, a dificuldade: o que o seu jogo precisar saber |
+
+- **A linha do grupo** tem as regras dele: a ordem, quantas de uma vez, de quem é o progresso e quem começa. O que você escolheu fica em destaque, e o padrão fica apagado. Clique em uma para trocar.
+- **+ Condition** aparece com o mouse na linha, ou na linha selecionada. A primeira opção, **After A Narrative**, só abre a narrativa quando outra termina.
+- **Clique em uma Condition** para mudar os campos dela ou remover.
+- **A caixa à direita** da linha selecionada, quando desligada, mantém a narrativa na lista e fora do jogo.
+- **Várias linhas selecionadas** mudam juntas, também nas suas colunas.
+
+## Map
+
+Cada narrativa é um cartão, dentro da caixa do grupo dela. O que vem antes fica à esquerda.
+
+<MediaSlot
+  src="/media/narrative-graph/database-map.png"
+  alt="O Map de um Narrative Database, com fios de uma narrativa até a próxima"
+  windowTitle="Narrative Database"
+/>
+
+| Faça | O que acontece |
+| --- | --- |
+| Arraste do fim de um cartão até qualquer parte de outro | O segundo passa a esperar o fim do primeiro |
+| Solte o fio em um lugar vazio | Você escolhe a narrativa que vai esperar |
+| **Alt** e clique em um fio, ou **Alt** e arraste por cima de vários | Eles deixam de esperar |
+| Arraste um cartão | Muda a ordem, ou o grupo |
+| Arraste a caixa de um grupo | Ela fica onde você deixou, para a equipe toda |
+| **Arrange** | Cada grupo volta para o melhor lugar |
+| **Find** | Leva até uma narrativa, ou mostra tudo |
+
+- **Um fio cheio** espera o fim. **Um fio tracejado** é outra regra, com o texto dela no meio.
+- **Um cartão tracejado** é um segredo: o jogador não sabe que ele existe.
+- **O fio de uma ordem não corta.** Ele vem do **In Order** do grupo.
+- **Um círculo é recusado.** Duas narrativas que esperam uma pela outra nunca abririam. Se o círculo vier de outro lugar, ele aparece em **Problems**.
+
+O fio e o **Available When** são a mesma coisa. Mudar em um muda no outro.
+
+<MediaSlot src="/media/narrative-graph/database-connect.mp4" alt="Um fio arrastado de uma narrativa até outra, no Map" />
+
+## Problems
+
+Um triângulo amarelo marca o que não vai funcionar, e o texto dele diz por quê. O mesmo aviso sai no Output Log quando você dá Play, e na validação de assets da Unreal.
+
+| Aviso | O que fazer |
+| --- | --- |
+| Ela espera uma narrativa que está desligada | Ligue aquela, ou tire a Condition |
+| Duas esperam uma pela outra | Tire a espera de uma delas |
+| A narrativa que ela esperava foi apagada | Escolha outra na Condition |
+| Um campo da Condition está vazio | Preencha |
+| Ela começa sozinha de novo assim que acaba | Dê um **Seconds Before Repeat** |
+
+## Details
+
+À direita, a narrativa selecionada é explicada em frases, antes dos campos dela:
+
+> Opens after **The First Flame** ends. Waits for **a trigger, a Task or your code** to start it. Happens **once**, for **everyone**.
+
+Os campos vêm como **Availability**, **Start**, **Connections**, as suas **Columns** e, fechado, **Advanced**, com o graph, o título e as tags.
+
+**Connections** mostra o que está ligado a ela: o que abre depois (**Opens Next**), quem a começa no level aberto (**Started By**) e quem só pergunta por ela (**Watched By**). Um clique leva até lá.
+
+**Database Settings**, na barra, mostra o Director, o **Only Starts When Available** e as colunas.
+
+## Durante o Play
+
+Nada pode ser editado, como em um graph, e a janela mostra o jogo.
+
+<MediaSlot
+  src="/media/narrative-graph/database-play.png"
+  alt="A janela do database durante o Play, com os motivos de uma narrativa trancada"
+  windowTitle="Durante o Play"
+/>
+
+- **List** troca as colunas por **Status**, **Right Now** e **Times**. **Map** acende o que já aconteceu.
+- **Why It Is Locked** tem uma linha para cada regra, com o que já foi cumprido e o que falta. Em uma que está disponível, o nome é **Why It Can Start**.
+- **What Happened** tem tudo o que aconteceu neste Play, com a hora e o motivo.
+- Os filtros passam a ser **Active**, **Available**, **Locked** e **Ended**.
+
+Estes botões testam o fim de um jogo sem jogar tudo:
+
+| Botão | O que faz |
+| --- | --- |
+| Start Now | Começa, quando ela está disponível |
+| Unlock | A ordem e as Conditions dela não importam mais |
+| Lock | Ninguém pode começar |
+| Follow The Rules | Tira o cadeado |
+| Forget | Como se ela nunca tivesse começado |
+
+Com mais de um jogador, escolha à direita de quem é o progresso mostrado. **Start Now** começa no nome desse jogador.
+
+## Atalhos
+
+<ShortcutBar
+  title="Na janela"
+  items={[
+    { keys: ['F'], action: 'Vai até o que está selecionado', context: 'No Map' },
+    { keys: ['Home'], action: 'Mostra tudo, ou vai até o que está selecionado', context: 'No Map' },
+    { keys: ['Ctrl', 'C V'], action: 'Copia e cola', context: 'Vale também entre dois databases' },
+  ]}
+/>
+
+- Dá para arrastar vários assets de uma vez do Content Browser.
+- Um duplo clique em uma narrativa abre o graph dela.
+- Uma cópia é outra narrativa, com progresso próprio. Dentro de um grupo copiado, as narrativas esperam umas pelas outras, e não pelas antigas.
+
+Para preencher um database a partir de uma planilha, veja [Montar graphs por script](/docs/narrative-graph/scripting).
